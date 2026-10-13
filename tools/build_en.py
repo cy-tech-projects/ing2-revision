@@ -26,6 +26,8 @@ T = [
     # --- structure, chemins, langue ---
     ('<html lang="fr">', '<html lang="en">'),
     ('<script src="data/', '<script src="../data/en/'),
+    ('<script src="js/', '<script src="../js/'),
+    ('href="fiches/ch${ch.num}.pdf" target="_blank" rel="noopener">Fiche PDF (LaTeX)</a>', 'href="../fiches/ch${ch.num}.pdf" target="_blank" rel="noopener">PDF sheet (LaTeX, in French)</a>'),
     ('src="img/${id}.webp"', 'src="../img/${id}.webp"'),
     ('`Chapitre ${m[1]} · slide ${m[2]}`', '`Chapter ${m[1]} · slide ${m[2]}`'),
     ('toLocaleString("fr-FR"', 'toLocaleString("en-GB"'),
