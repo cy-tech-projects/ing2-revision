@@ -413,6 +413,7 @@ svg .axis { stroke: var(--muted); stroke-width: 1; }
     </a>
     <nav class="nav" id="nav"></nav>
     <div class="side-foot">
+      <a class="btn sm" id="langLink" href="en/index.html" hreflang="en" lang="en">🇬🇧 English version</a>
       <span>Progression enregistrée dans ce navigateur uniquement.</span>
       <div><button class="btn sm ghost" id="resetBtn">Réinitialiser la progression</button></div>
       <div id="resetBox"></div>
@@ -1529,6 +1530,7 @@ function render() {
   else if (r.view === "exam") bindExam();
   else if (r.view === "errors") bindErrors();
   if (key !== lastRouteKey) { window.scrollTo({ top: 0 }); lastRouteKey = key; }
+  const ll = $("#langLink"); if (ll) ll.href = ll.getAttribute("href").split("#")[0] + location.hash;
   setMenu(false);
   document.title = "Révisions Equity Markets";
 }
