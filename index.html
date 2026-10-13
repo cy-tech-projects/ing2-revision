@@ -364,6 +364,40 @@ svg .axis { stroke: var(--muted); stroke-width: 1; }
 .step .sa p { margin: 4px 0; }
 .step .row { margin-top: 8px; }
 .typechip { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* ---------- fiche chandeliers ---------- */
+.sheet { display: grid; gap: 18px; }
+.anat { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 8px; }
+@media (max-width: 860px) { .anat { grid-template-columns: minmax(0, 1fr); } }
+.ctable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ctable th, .ctable td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: middle; }
+.ctable th { background: var(--surface-2); font-family: var(--f-display); }
+.ctable a { color: var(--ink); text-decoration: none; }
+.ctable .mini { width: 1%; padding: 2px 8px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin-top: 70px; }
+@media (max-width: 560px) { .ccard { grid-template-columns: minmax(0, 1fr); } }
+.ccard-figs { display: grid; gap: 10px; justify-items: center; }
+.cfig { display: grid; gap: 4px; justify-items: center; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.cfig small { color: var(--muted); font-size: 11.5px; font-family: var(--f-mono); }
+.cname { font-size: 19px; font-weight: 800; margin: 6px 0 8px; }
+.cname small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sheet.quiz .cname { cursor: pointer; filter: blur(7px); user-select: none; }
+.sheet.quiz .cname.shown { filter: none; }
+.sheet.quiz .cslide { display: none; }
+.ccard dl { margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.ccard dt { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-top: 6px; }
+.ccard dd { margin: 0; }
+.cslide { margin-top: 10px; font-size: 13.5px; }
+.cslide summary { cursor: pointer; color: var(--accent); }
+@media print {
+  .side, .topbar, .tabs, .noprint, .scrim, .cslide { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; }
+  body { background: #fff; }
+  .ccard, .panel { break-inside: avoid; }
+  .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 </style>
 </head>
 <body>
@@ -400,6 +434,7 @@ const FIG = (id, cap, cls = "") => {
 <script src="data/ch2.js"></script>
 <script src="data/ch2-practice.js"></script>
 <script src="data/ch3.js"></script>
+<script src="data/ch3-candles.js"></script>
 <script src="data/ch3-practice.js"></script>
 <script src="data/ch4.js"></script>
 <script src="data/ch4-practice.js"></script>
@@ -439,6 +474,7 @@ const QBYID = Object.fromEntries(ALLQ.map(q => [q.id, q]));
 const OBYID = Object.fromEntries(CHAPTERS.flatMap(c => c.open).map(o => [o.id, o]));
 const secName = (ch, sid) => (ch.sections.find(s => s.id === sid) || {}).t || "";
 const TABS = [["cours", "Fiche de cours"], ["defs", "Définitions"], ["qcm", "QCM"], ["open", "Questions ouvertes"], ["etudes", "Études de cas"], ["exos", "Exercices"]];
+const tabsFor = ch => ch.id === "ch3" ? [TABS[0], ["bougies", "Fiche chandeliers"], ...TABS.slice(1)] : TABS;
 
 /* ===================== progression (navigateur) ===================== */
 const KEY = "eq-revision-v2";
@@ -695,7 +731,7 @@ let menuOpen = false;
 function go(h) { if (location.hash === "#" + h) render(); else location.hash = h; }
 function parseRoute() {
   const h = (location.hash || "#home").slice(1);
-  const m = h.match(/^(ch\d)-(cours|defs|qcm|open|etudes|exos)$/);
+  const m = h.match(/^(ch\d)-(cours|bougies|defs|qcm|open|etudes|exos)$/);
   if (m && CH[m[1]]) return { view: m[2], ch: CH[m[1]] };
   if (h === "exam" || h === "errors") return { view: h };
   return { view: "home" };
@@ -711,7 +747,7 @@ function renderSide(r) {
     ${CHAPTERS.map(ch => {
       const st = chStats(ch), on = cur === ch.id;
       return `<a href="#${ch.id}-cours" class="chap ${on ? "on" : ""}"><span class="n">${ch.num}</span><span>${esc(ch.title)}</span></a>
-      ${on ? TABS.map(([k, l]) => `<a href="#${ch.id}-${k}" class="sub ${r.view === k ? "on" : ""}">${l}${k === "qcm" ? `<span class="tick">${st.q}/${st.qt}</span>` : k === "defs" ? `<span class="tick">${st.d}/${st.dt}</span>` : k === "open" ? `<span class="tick">${st.o}/${st.ot}</span>` : k === "etudes" ? `<span class="tick">${st.s}/${st.st}</span>` : ""}</a>`).join("") : ""}`;
+      ${on ? tabsFor(ch).map(([k, l]) => `<a href="#${ch.id}-${k}" class="sub ${r.view === k ? "on" : ""}">${l}${k === "qcm" ? `<span class="tick">${st.q}/${st.qt}</span>` : k === "defs" ? `<span class="tick">${st.d}/${st.dt}</span>` : k === "open" ? `<span class="tick">${st.o}/${st.ot}</span>` : k === "etudes" ? `<span class="tick">${st.s}/${st.st}</span>` : ""}</a>`).join("") : ""}`;
     }).join("")}
     <div class="nav-label">Entraînement</div>
     <a href="#exam" class="${r.view === "exam" ? "on" : ""}">Examen blanc</a>
@@ -721,7 +757,7 @@ function renderSide(r) {
 /* ===================== vues ===================== */
 function chapterHeader(ch, tab) {
   return `<header class="chead"><div class="eyebrow">Chapitre ${ch.num} · ${esc(ch.en)}</div><h1>${esc(ch.title)}</h1></header>
-  <nav class="tabs" aria-label="Modes de révision">${TABS.map(([k, l]) => `<a href="#${ch.id}-${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav>`;
+  <nav class="tabs" aria-label="Modes de révision">${tabsFor(ch).map(([k, l]) => `<a href="#${ch.id}-${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav>`;
 }
 
 function meter(a, b, cls = "") { return `<div class="meter ${cls}"><i style="width:${pct(a, b)}%"></i></div>`; }
@@ -1055,6 +1091,99 @@ function bindOpen(ch) {
   });
 }
 
+/* ----- fiche chandeliers (ch. 3) ----- */
+const KIND = { cont: ["Continuation", "acc"], up: ["Retournement haussier", "up"], down: ["Retournement baissier", "down"], indec: ["Indécision", "amber"], meca: ["Signal mécanique", ""] };
+let CSHEET = { hide: false, filter: "all" };
+function anatomySVG() {
+  // bougie haussière et baissière légendées : open, high, low, close, corps, ombres
+  const c = (x, o, cl, h, l, cls) => { const top = Math.min(o, cl), bot = Math.max(o, cl); return `<line class="${cls} wick" x1="${x + 22}" x2="${x + 22}" y1="${h}" y2="${l}"/><rect class="${cls}" x="${x}" y="${top}" width="44" height="${bot - top}" rx="2"/>`; };
+  const t = (x, y, txt, a = "start") => `<text class="lbl" x="${x}" y="${y}" text-anchor="${a}">${txt}</text>`;
+  const ln = (x1, y1, x2, y2) => `<line class="gl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-dasharray:3 3"/>`;
+  let s = `<svg viewBox="0 0 470 230" width="470" height="230" role="img" aria-label="Anatomie d’un chandelier" style="max-width:100%;height:auto">`;
+  s += c(70, 170, 60, 20, 205, "cu") + c(300, 60, 170, 20, 205, "cd");
+  s += ln(118, 20, 170, 20) + t(174, 24, "High (plus haut)") + ln(118, 60, 170, 60) + t(174, 64, "Close (clôture)") + ln(118, 170, 170, 170) + t(174, 174, "Open (ouverture)") + ln(118, 205, 170, 205) + t(174, 209, "Low (plus bas)");
+  s += t(60, 42, "ombre", "end") + t(60, 120, "corps", "end") + t(60, 192, "ombre", "end");
+  s += t(350, 64, "← Open") + t(350, 174, "← Close") + t(322, 222, "baissière : close < open", "middle") + t(92, 222, "haussière : close > open", "middle");
+  return s + "</svg>";
+}
+function candleCard(p) {
+  const [kl, kc] = KIND[p.kind];
+  const sameCtx = p.ctx === p.solo;
+  return `<article class="ccard" id="cc-${p.id}" data-kind="${p.kind}">
+    <div class="ccard-figs">
+      <div class="cfig"><div class="pc">${candleSVG(CANDLES[p.solo], { w: 26, gap: 12, h: 120 })}</div><small>${p.kind === "meca" ? "achat" : sameCtx ? "dans son contexte" : "la bougie seule"}</small></div>
+      ${sameCtx ? "" : `<div class="cfig"><div class="pc">${candleSVG(CANDLES[p.ctx], { w: 16, gap: 7, h: 120 })}</div><small>${p.kind === "meca" ? "vente" : "dans son contexte"}</small></div>`}
+    </div>
+    <div class="ccard-body">
+      <div class="row" style="gap:8px"><span class="mono small muted">#${esc(p.num)}</span><span class="chip ${kc}">${kl}</span></div>
+      <h3 class="cname" tabindex="0" title="Cliquer pour révéler">${esc(p.n)}<small>${esc(p.en)}</small></h3>
+      <dl>
+        <dt>Forme</dt><dd>${esc(p.forme)}</dd>
+        <dt>Ce que ça représente</dt><dd>${esc(p.repr)}</dd>
+        <dt>Où le chercher</dt><dd>${esc(p.ctx_t)}</dd>
+        <dt>Signal</dt><dd>${esc(p.signal)}</dd>
+        <dt>Comment le trader</dt><dd>${esc(p.trade)}</dd>
+        <dt>À ne pas confondre</dt><dd>${esc(p.piege)}</dd>
+      </dl>
+      ${p.img ? `<details class="cslide"><summary>Voir la slide du cours</summary>${shot(p.img, p.n, "sm")}</details>` : ""}
+    </div>
+  </article>`;
+}
+function viewCandles(ch) {
+  const f = CSHEET.filter;
+  const list = CANDLE_SHEET.filter(p => f === "all" || p.kind === f);
+  const rowsum = CANDLE_SHEET.map(p => `<tr><td><a href="#ch3-bougies" data-cjump="${p.id}"><b>${esc(p.n)}</b></a></td><td class="pc mini">${candleSVG(CANDLES[p.solo], { w: 9, gap: 4, h: 44 })}</td><td>${esc(p.forme.split(".")[0])}.</td><td><span class="chip ${KIND[p.kind][1]}">${KIND[p.kind][0]}</span></td><td>${esc(p.ctx_t.split(";")[0].split(".")[0])}</td></tr>`).join("");
+  return `${chapterHeader(ch, "bougies")}
+  <div class="sheet ${CSHEET.hide ? "quiz" : ""}">
+  <div class="row between noprint"><p class="muted" style="margin:0;max-width:60ch">Toutes les bougies et patterns du chapitre 3 : forme, ce qu’ils représentent, où les chercher, comment les trader et les pièges. Active le mode entraînement pour cacher les noms et te tester.</p>
+    <div class="row"><button class="btn sm ${CSHEET.hide ? "primary" : ""}" id="cHide">${CSHEET.hide ? "Afficher les noms" : "Mode entraînement : cacher les noms"}</button><button class="btn sm ghost" id="cPrint">Imprimer / PDF</button></div></div>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:6px">Anatomie d’un chandelier</h3>
+    <div class="anat"><div class="figbox">${anatomySVG()}</div>
+    <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li>Un chandelier résume une période (5 min, 1 h, 1 jour…) avec 4 prix : <b>Open, High, Low, Close</b>.</li>
+      <li><b>Corps</b> (body) : entre l’ouverture et la clôture. <b>Vert / bleu</b> : clôture &gt; ouverture (les bulls gagnent). <b>Rouge</b> : clôture &lt; ouverture (les bears gagnent).</li>
+      <li><b>Ombre</b> (shadow / tail) : jusqu’au plus haut et au plus bas. Elle montre <b>où le pouvoir a basculé</b> d’un camp à l’autre et l’<b>incertitude</b> sur la suite.</li>
+      <li>En tendance haussière, de longues ombres hautes = échec des bulls ; en baisse, de longues ombres basses = les bears ne tiennent pas leur avantage.</li>
+      <li>But : voir le premier que le rapport de force bascule. Il y a de <b>faux signaux</b> : toujours regarder le <b>contexte</b> (tendance, support / résistance, volume, unité de temps) et attendre une <b>confirmation</b>.</li>
+    </ul></div>
+  </section>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:8px">Tableau récapitulatif</h3>
+    <div class="tablewrap"><table class="ctable"><tr><th>Pattern</th><th>Forme</th><th>En une phrase</th><th>Type</th><th>Où</th></tr>${rowsum}</table></div>
+  </section>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:8px">Même forme, sens opposé : le contexte décide</h3>
+    <div class="tablewrap"><table class="ctable"><tr><th>Forme</th><th>Après une baisse (au creux)</th><th>Après une hausse (au sommet)</th></tr>
+      <tr><td>Petit corps en haut, longue ombre basse (umbrella)</td><td><b>Hammer</b> : retournement haussier, support</td><td><b>Hanging man</b> : faiblesse, confirmation requise (clôture sous le support en 3 périodes)</td></tr>
+      <tr><td>Petit corps en bas, longue ombre haute</td><td><b>Inverted hammer</b> : achat si confirmé</td><td><b>Shooting star</b> : retournement baissier puissant sur un nouveau plus haut</td></tr>
+      <tr><td>Doji en « T » / « T » inversé</td><td><b>Dragonfly</b> (ombre basse) : les acheteurs reviennent en force</td><td><b>Gravestone</b> (ombre haute) : le marché rejette les hauts</td></tr>
+      <tr><td>Deux bougies, la 2e englobe le corps de la 1re</td><td><b>Bullish engulfing</b></td><td><b>Bearish engulfing</b> (≈ un shooting star si on combine les deux)</td></tr>
+    </table></div>
+  </section>
+  <div class="row noprint"><span class="small muted">Filtrer :</span>${[["all", "Tous"], ...Object.entries(KIND).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button class="chip ${f === k ? "on" : ""}" data-cf="${k}">${l} · ${k === "all" ? CANDLE_SHEET.length : CANDLE_SHEET.filter(p => p.kind === k).length}</button>`).join("")}</div>
+  <div class="cgrid">${list.map(candleCard).join("")}</div>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:6px">Les 4 réflexes</h3>
+    <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li><b>Contexte d’abord</b> : un pattern de retournement n’a de sens qu’après une tendance à retourner, idéalement sur un support / une résistance.</li>
+      <li><b>Confirmation</b> : attendre la bougie suivante (ou la cassure du plus haut / plus bas du pattern) avant d’agir.</li>
+      <li><b>Stop</b> : derrière l’extrême du pattern (sous le plus bas d’un hammer, d’un dragonfly, d’une barre engulfing ; au-dessus du plus haut d’un shooting star).</li>
+      <li><b>Unité de temps</b> : les patterns fonctionnent partout, mais pèsent plus sur les unités longues ; choisis la tienne et trade dans le sens de sa tendance.</li>
+    </ol>
+    <div class="row noprint" style="margin-top:12px"><a class="btn sm primary" href="#ch3-exos">S’entraîner : reconnaître un chandelier</a><button class="btn sm" id="cQcm">QCM sur les patterns</button></div>
+  </section>
+  </div>`;
+}
+function bindCandles() {
+  $("#cHide").onclick = () => { CSHEET.hide = !CSHEET.hide; render(); };
+  $("#cPrint").onclick = () => { CSHEET.hide = false; render(); setTimeout(() => window.print(), 50); };
+  $$("[data-cf]").forEach(b => b.onclick = () => { CSHEET.filter = b.dataset.cf; render(); });
+  $$(".sheet.quiz .cname").forEach(h => h.onclick = () => h.classList.toggle("shown"));
+  $$("[data-cjump]").forEach(a => a.onclick = e => { e.preventDefault(); CSHEET.filter = "all"; render(); const el = $("#cc-" + a.dataset.cjump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("#cQcm").onclick = () => { PREF.ch3 = { section: "patterns", count: "all", level: "prog", fig: "all" }; startQuiz(CH.ch3); go("ch3-qcm"); };
+}
+
 /* ----- études de cas ----- */
 const STO = {};       // réponses dépliées par étude
 function viewStudies(ch) {
@@ -1278,6 +1407,7 @@ function render() {
   else if (r.view === "qcm") html = viewQcm(r.ch);
   else if (r.view === "open") html = viewOpen(r.ch);
   else if (r.view === "etudes") html = viewStudies(r.ch);
+  else if (r.view === "bougies") html = viewCandles(r.ch);
   else if (r.view === "exos") html = viewExos(r.ch);
   else if (r.view === "exam") html = viewExam();
   else if (r.view === "errors") html = viewErrors();
@@ -1289,6 +1419,7 @@ function render() {
   else if (r.view === "qcm") bindQuiz(r.ch);
   else if (r.view === "open") bindOpen(r.ch);
   else if (r.view === "etudes") bindStudies(r.ch);
+  else if (r.view === "bougies") bindCandles();
   else if (r.view === "exos") bindExos(r.ch);
   else if (r.view === "exam") bindExam();
   else if (r.view === "errors") bindErrors();
