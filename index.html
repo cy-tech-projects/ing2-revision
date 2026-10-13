@@ -390,6 +390,10 @@ svg .axis { stroke: var(--muted); stroke-width: 1; }
 .ccard dd { margin: 0; }
 .cslide { margin-top: 10px; font-size: 13.5px; }
 .cslide summary { cursor: pointer; color: var(--accent); }
+.drawgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .drawgrid { grid-template-columns: minmax(0, 1fr); } }
+.opt.drawopt { align-items: center; }
+.opt.drawopt .pc { display: inline-flex; justify-content: center; width: 100%; }
 @media print {
   .side, .topbar, .tabs, .noprint, .scrim, .cslide { display: none !important; }
   .app { display: block; }
@@ -1093,7 +1097,103 @@ function bindOpen(ch) {
 
 /* ----- fiche chandeliers (ch. 3) ----- */
 const KIND = { cont: ["Continuation", "acc"], up: ["Retournement haussier", "up"], down: ["Retournement baissier", "down"], indec: ["Indécision", "amber"], meca: ["Signal mécanique", ""] };
-let CSHEET = { hide: false, filter: "all" };
+let CSHEET = { hide: false, filter: "all", mode: "sheet" };
+/* ----- quiz chandeliers ----- */
+const CQ_TYPES = [["name", "Reconnaître le pattern"], ["draw", "Retrouver le dessin"], ["signal", "Quel signal ?"], ["forme", "D’après la description"], ["trade", "Comment le trader ?"]];
+const TWIN = { hammer: "hanging", hanging: "hammer", invhammer: "shooting", shooting: "invhammer", gravestone: "dragonfly", dragonfly: "gravestone", longdoji: "spinning", spinning: "longdoji", shavenTop: "maruUp", shavenBottom: "maruDown", maruUp: "shavenTop", maruDown: "shavenBottom", bullEngulf: "bearEngulf", bearEngulf: "bullEngulf", standard: "maruUp", dojistar: "longdoji" };
+let CQ = null;
+let CQPREF = { n: "10", types: CQ_TYPES.map(t => t[0]) };
+const cqPool = () => CANDLE_SHEET.filter(p => p.kind !== "meca");
+function cqDistract(p, k = 3) {
+  const others = shuffle(cqPool().filter(x => x.id !== p.id && x.n !== p.n));
+  const tw = others.find(x => x.id === TWIN[p.id]);
+  const list = tw ? [tw, ...others.filter(x => x !== tw)] : others;
+  return list.slice(0, k);
+}
+function cqMake(p, type) {
+  if (type === "signal") {
+    const kinds = ["cont", "up", "down", "indec"];
+    return { type, p, choices: kinds.map(k => ({ k, label: KIND[k][0] })), answer: kinds.indexOf(p.kind) };
+  }
+  const opts = shuffle([p, ...cqDistract(p)]);
+  return { type, p, choices: opts.map(x => ({ p: x })), answer: opts.indexOf(p) };
+}
+function cqStart() {
+  const pool = cqPool(), types = CQPREF.types.length ? CQPREF.types : ["name"];
+  const n = CQPREF.n === "all" ? pool.length * types.length : +CQPREF.n;
+  let items = [];
+  while (items.length < n) items = items.concat(shuffle(pool).map((p, i) => cqMake(p, types[(items.length + i) % types.length])));
+  CQ = { items: shuffle(items).slice(0, n), i: 0, pick: [], done: false };
+}
+const cqDrawing = (p, size = "big") => `<div class="pc">${candleSVG(CANDLES[p.ctx], size === "big" ? { w: 24, gap: 12, h: 140 } : { w: 14, gap: 6, h: 84 })}</div>`;
+function cqPrompt(it) {
+  const p = it.p;
+  if (it.type === "name") return `<h2>Quel est ce pattern ?</h2><div class="qfig">${cqDrawing(p)}</div><p class="small muted" style="margin:0">Regarde la dernière bougie (ou les deux dernières) et le contexte qui la précède.</p>`;
+  if (it.type === "draw") return `<h2>Quel dessin correspond au <b>${esc(p.n)}</b> ?</h2>`;
+  if (it.type === "signal") return `<h2>Que signale ce pattern dans ce contexte ?</h2><div class="qfig">${cqDrawing(p)}</div>`;
+  if (it.type === "forme") return `<h2>Quel pattern correspond à cette description ?</h2><div class="note">${esc(p.forme)}</div>`;
+  return `<h2>Comment trader un <b>${esc(p.n)}</b> selon le cours ?</h2><div class="qfig">${cqDrawing(p)}</div>`;
+}
+function cqChoice(it, c) {
+  if (it.type === "signal") return esc(c.label);
+  if (it.type === "draw") return `<span class="pc">${candleSVG(CANDLES[c.p.ctx], { w: 12, gap: 5, h: 70 })}</span>`;
+  if (it.type === "trade") return esc(c.p.trade);
+  return esc(c.p.n);
+}
+function cqCard() {
+  const it = CQ.items[CQ.i], pk = CQ.pick[CQ.i], answered = pk !== undefined, good = CQ.pick.filter((x, k) => x === CQ.items[k].answer).length;
+  const opts = it.choices.map((c, k) => {
+    let cls = "";
+    if (answered) { if (k === it.answer) cls = "right"; else if (k === pk) cls = "wrong"; }
+    return `<button class="opt ${cls} ${it.type === "draw" ? "drawopt" : ""}" data-cq="${k}" ${answered ? "disabled" : ""}><span class="L">${"ABCD"[k]}</span><span>${cqChoice(it, c)}</span><span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`;
+  }).join("");
+  const p = it.p, ok = pk === it.answer;
+  return `<div class="qhead"><span class="chip acc">${esc((CQ_TYPES.find(t => t[0] === it.type) || [, ""])[1])}</span><span class="mono small muted">Question ${CQ.i + 1} / ${CQ.items.length} · ${good} bonne(s)</span></div>
+  ${meter(CQ.i + (answered ? 1 : 0), CQ.items.length)}
+  <div class="qcard">${cqPrompt(it)}<div class="opts ${it.type === "draw" ? "drawgrid" : ""}">${opts}</div>
+  ${answered ? `<div class="explain ${ok ? "ok" : "ko"}"><b>${ok ? "Bonne réponse" : "Mauvaise réponse"} : ${esc(p.n)}</b><div class="row" style="gap:14px;align-items:center;margin-top:6px">${cqDrawing(p, "small")}<div class="small">${esc(p.signal)}<br><span class="muted">À ne pas confondre : ${esc(p.piege)}</span></div></div></div>
+  <div class="row end"><button class="btn primary" id="cqNext">${CQ.i < CQ.items.length - 1 ? "Question suivante ›" : "Voir le résultat"}</button></div>` : `<p class="small muted" style="margin:0">Raccourcis : <span class="kbd">1</span>–<span class="kbd">4</span> pour répondre, <span class="kbd">Entrée</span> pour continuer.</p>`}</div>`;
+}
+function cqResult() {
+  const n = CQ.items.length, good = CQ.pick.filter((x, k) => x === CQ.items[k].answer).length, pc = pct(good, n);
+  const miss = {}; CQ.items.forEach((it, k) => { if (CQ.pick[k] !== it.answer) miss[it.p.id] = it.p; });
+  const ml = Object.values(miss);
+  return `<div class="qcard"><div class="result">${ring(pc)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} bonnes réponses</h2>
+    <p class="muted" style="margin:0">${pc >= 85 ? "Excellent : tu reconnais les patterns." : pc >= 60 ? "Pas mal. Revois les patterns ratés ci-dessous." : "À retravailler : relis la fiche puis recommence."}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="cqAgain">Nouveau quiz</button>${ml.length ? `<button class="btn" id="cqRetry">Rejouer les ${ml.length} pattern(s) ratés</button>` : ""}<button class="btn ghost" id="cqSetup">Changer les réglages</button></div></div></div>
+  ${ml.length ? `<h3 style="font-size:18px">Patterns à revoir</h3><div class="cgrid">${ml.map(candleCard).join("")}</div>` : ""}`;
+}
+function cqSetup() {
+  return `<div class="panel setup">
+    <h3 style="font-size:19px;font-weight:800">Quiz chandeliers</h3>
+    <p class="muted small" style="margin:0">Teste-toi sur les ${cqPool().length} patterns de la fiche : reconnaître un dessin, retrouver le bon dessin à partir d’un nom, dire quel signal il donne, l’identifier d’après sa description et savoir comment le trader. Les pièges classiques (hammer / hanging man, shooting star / inverted hammer, gravestone / dragonfly…) sont proposés exprès.</p>
+    <div class="grid">
+      <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Types de questions</legend>${CQ_TYPES.map(([k, l]) => `<label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400"><input type="checkbox" class="cqt" value="${k}" ${CQPREF.types.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+      <label for="cqN">Nombre de questions<select class="select" id="cqN">${["10", "20", "30", "all"].map(v => `<option value="${v}" ${CQPREF.n === v ? "selected" : ""}>${v === "all" ? "Toutes" : v}</option>`).join("")}</select></label>
+    </div>
+    <div class="row"><button class="btn primary" id="cqGo">Lancer le quiz</button></div>
+  </div>`;
+}
+function viewCandleQuiz() { return `<div id="cquiz" style="display:grid;gap:14px">${!CQ ? cqSetup() : CQ.done ? cqResult() : cqCard()}</div>`; }
+function cqAnswer(k) { if (!CQ || CQ.done || CQ.pick[CQ.i] !== undefined) return; CQ.pick[CQ.i] = k; render(); }
+function cqNext() { if (CQ.pick[CQ.i] === undefined) return; if (CQ.i < CQ.items.length - 1) CQ.i++; else CQ.done = true; render(); window.scrollTo({ top: 0 }); }
+function bindCandleQuiz() {
+  const go = $("#cqGo");
+  if (go) {
+    $("#cqN").onchange = e => { CQPREF.n = e.target.value; };
+    $$(".cqt").forEach(c => c.onchange = () => { CQPREF.types = $$(".cqt").filter(x => x.checked).map(x => x.value); });
+    go.onclick = () => { cqStart(); render(); };
+  }
+  $$("[data-cq]").forEach(b => b.onclick = () => cqAnswer(+b.dataset.cq));
+  const nx = $("#cqNext"); if (nx) nx.onclick = cqNext;
+  const ag = $("#cqAgain"); if (ag) ag.onclick = () => { cqStart(); render(); };
+  const su = $("#cqSetup"); if (su) su.onclick = () => { CQ = null; render(); };
+  const rt = $("#cqRetry"); if (rt) rt.onclick = () => {
+    const miss = [...new Set(CQ.items.filter((it, k) => CQ.pick[k] !== it.answer).map(it => it.p))];
+    const types = CQPREF.types.length ? CQPREF.types : ["name"];
+    CQ = { items: shuffle(miss.flatMap(p => shuffle(types).slice(0, 2).map(t => cqMake(p, t)))), i: 0, pick: [], done: false }; render();
+  };
+}
 function anatomySVG() {
   // bougie haussière et baissière légendées : open, high, low, close, corps, ombres
   const c = (x, o, cl, h, l, cls) => { const top = Math.min(o, cl), bot = Math.max(o, cl); return `<line class="${cls} wick" x1="${x + 22}" x2="${x + 22}" y1="${h}" y2="${l}"/><rect class="${cls}" x="${x}" y="${top}" width="44" height="${bot - top}" rx="2"/>`; };
@@ -1133,7 +1233,9 @@ function viewCandles(ch) {
   const f = CSHEET.filter;
   const list = CANDLE_SHEET.filter(p => f === "all" || p.kind === f);
   const rowsum = CANDLE_SHEET.map(p => `<tr><td><a href="#ch3-bougies" data-cjump="${p.id}"><b>${esc(p.n)}</b></a></td><td class="pc mini">${candleSVG(CANDLES[p.solo], { w: 9, gap: 4, h: 44 })}</td><td>${esc(p.forme.split(".")[0])}.</td><td><span class="chip ${KIND[p.kind][1]}">${KIND[p.kind][0]}</span></td><td>${esc(p.ctx_t.split(";")[0].split(".")[0])}</td></tr>`).join("");
-  return `${chapterHeader(ch, "bougies")}
+  const modeBar = `<div class="row noprint"><button class="chip ${CSHEET.mode === "sheet" ? "on" : ""}" data-cmode="sheet">Fiche de révision</button><button class="chip ${CSHEET.mode === "quiz" ? "on" : ""}" data-cmode="quiz">Quiz : teste tes connaissances</button></div>`;
+  if (CSHEET.mode === "quiz") return `${chapterHeader(ch, "bougies")}${modeBar}${viewCandleQuiz()}`;
+  return `${chapterHeader(ch, "bougies")}${modeBar}
   <div class="sheet ${CSHEET.hide ? "quiz" : ""}">
   <div class="row between noprint"><p class="muted" style="margin:0;max-width:60ch">Toutes les bougies et patterns du chapitre 3 : forme, ce qu’ils représentent, où les chercher, comment les trader et les pièges. Active le mode entraînement pour cacher les noms et te tester.</p>
     <div class="row"><button class="btn sm ${CSHEET.hide ? "primary" : ""}" id="cHide">${CSHEET.hide ? "Afficher les noms" : "Mode entraînement : cacher les noms"}</button><button class="btn sm ghost" id="cPrint">Imprimer / PDF</button></div></div>
@@ -1171,16 +1273,19 @@ function viewCandles(ch) {
       <li><b>Stop</b> : derrière l’extrême du pattern (sous le plus bas d’un hammer, d’un dragonfly, d’une barre engulfing ; au-dessus du plus haut d’un shooting star).</li>
       <li><b>Unité de temps</b> : les patterns fonctionnent partout, mais pèsent plus sur les unités longues ; choisis la tienne et trade dans le sens de sa tendance.</li>
     </ol>
-    <div class="row noprint" style="margin-top:12px"><a class="btn sm primary" href="#ch3-exos">S’entraîner : reconnaître un chandelier</a><button class="btn sm" id="cQcm">QCM sur les patterns</button></div>
+    <div class="row noprint" style="margin-top:12px"><button class="btn sm primary" id="cGoQuiz">Lancer le quiz chandeliers</button><a class="btn sm" href="#ch3-exos">Exercice : reconnaître un chandelier</a><button class="btn sm" id="cQcm">QCM sur les patterns</button></div>
   </section>
   </div>`;
 }
 function bindCandles() {
+  $$("[data-cmode]").forEach(b => b.onclick = () => { CSHEET.mode = b.dataset.cmode; render(); });
+  if (CSHEET.mode === "quiz") { bindCandleQuiz(); return; }
   $("#cHide").onclick = () => { CSHEET.hide = !CSHEET.hide; render(); };
   $("#cPrint").onclick = () => { CSHEET.hide = false; render(); setTimeout(() => window.print(), 50); };
   $$("[data-cf]").forEach(b => b.onclick = () => { CSHEET.filter = b.dataset.cf; render(); });
   $$(".sheet.quiz .cname").forEach(h => h.onclick = () => h.classList.toggle("shown"));
   $$("[data-cjump]").forEach(a => a.onclick = e => { e.preventDefault(); CSHEET.filter = "all"; render(); const el = $("#cc-" + a.dataset.cjump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("#cGoQuiz").onclick = () => { CSHEET.mode = "quiz"; CQ = null; render(); window.scrollTo({ top: 0 }); };
   $("#cQcm").onclick = () => { PREF.ch3 = { section: "patterns", count: "all", level: "prog", fig: "all" }; startQuiz(CH.ch3); go("ch3-qcm"); };
 }
 
@@ -1442,6 +1547,11 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("keydown", e => {
   if (e.key === "Escape" && $("#lightbox")) { $("#lightbox").remove(); return; }
+  if (CSHEET.mode === "quiz" && CQ && !CQ.done && $("#cquiz") && !/textarea|input|select/i.test(e.target.tagName || "")) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    if (n !== undefined) { cqAnswer(n); return; }
+    if (e.key === "Enter") { e.preventDefault(); cqNext(); return; }
+  }
   const tag = (e.target.tagName || "").toLowerCase();
   if (tag === "textarea" || tag === "input" || tag === "select") return;
   const r = parseRoute();
