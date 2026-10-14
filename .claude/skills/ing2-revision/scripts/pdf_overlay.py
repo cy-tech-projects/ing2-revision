@@ -9,7 +9,8 @@ spec.json = liste d'entrées, une par zone de texte à traduire :
   Une ref « 11:mot » ne vise que les spans du bloc 11 contenant « mot » (utile quand un bloc mélange texte et numéro de slide).
 - size : taille de police d'origine (la colonne taille de la liste des blocs) ; le texte est réduit automatiquement s'il déborde.
 - indent : retrait en points pour les sous-puces « – » (11 conseillé) ; nowiden : ne pas élargir la zone jusqu'au bord de la slide
-  (colonnes étroites, légendes, étiquettes) ; center : centrer ; pad : marge horizontale ajoutée.
+  (colonnes étroites, légendes, étiquettes) ; center : centrer ; pad : marge horizontale ajoutée ;
+  xmax : limite droite de la zone élargie, si le texte touche le bord de la slide (ex. 535 pour les slides de droite en A4).
 Les entrées dont la réduction dépasse 20 % sont signalées : relis ces pages.
 
 Dépendance : pip install pymupdf
@@ -47,6 +48,8 @@ for e in spec:
         u |= r
     if not e.get("nowiden"):   # élargit jusqu'au bord droit de la slide (gauche ou droite de la page)
         u.x1 = max(u.x1, (mid - 22) if u.x0 < mid else (doc[pi].rect.width - 48))
+        if "xmax" in e:   # bord droit de la slide plus proche que la valeur par défaut
+            u.x1 = max(min(u.x1, e["xmax"]), u.x0 + 20)
     pad = e.get("pad", 0)
     jobs.append((pi, pymupdf.Rect(u.x0 - pad, u.y0, u.x1 + pad, u.y1 + 1), e))
 

@@ -407,5 +407,120 @@ Object.assign(GEN, {
       kind: "choice", choices: [["Yes", "Oui"], ["No", "Non"]], answer: set.ok ? 0 : 1,
       sol: `<p>${T("Ex-dividend date: a date on or after which anyone buying the stock will not be eligible for the dividend. Before it, the stock trades cum-dividend.", "Date ex-dividende : à partir de cette date (incluse), un acheteur de l’action n’a plus droit au dividende. Avant, l’action cote cum-dividende.")}</p><p><b>${set.ok ? "Yes: you bought before the ex-dividend date (cum-dividend)." : "No: you bought on or after the ex-dividend date."}</b></p>`
     };
+  },
+
+  /* ===================== Ch. 23 ===================== */
+  postmoney() {
+    const F0 = pick([1, 2, 3, 4, 5]), A = pick([0.25, 0.5, 0.75, 1]), p = pick([0.5, 1, 1.5, 2, 2.5, 4]), N = pick([1, 1.5, 2, 3, 4]), I = p * N;
+    const tot = F0 + A + N, post = p * tot, pre = p * (F0 + A), stake = F0 / tot, ask = pick(["post", "pre", "stake"]);
+    const q = { post: ["What is the post-money valuation (in $ million)?", "Quelle est la valorisation post-money (en M$) ?", post, "M$"], pre: ["What is the pre-money valuation (in $ million)?", "Quelle est la valorisation pré-money (en M$) ?", pre, "M$"], stake: ["What percentage of the firm will you own after the round?", "Quel pourcentage de l’entreprise détiendrez-vous après le tour ?", stake * 100, "%"] }[ask];
+    return {
+      title: ["Pre-money, post-money and dilution", "Pré-money, post-money et dilution"],
+      html: S2(`You founded your firm and own ${fmtN(F0, nd(F0))} million shares. Since then, you sold ${fmtN(A, nd(A))} million shares to angel investors. A venture capitalist now invests ${dm(I)} and receives ${fmtN(N, nd(N))} million newly issued shares.`, `Vous avez fondé votre entreprise et détenez ${fmtN(F0, nd(F0))} millions d’actions. Depuis, vous avez vendu ${fmtN(A, nd(A))} million(s) d’actions à des business angels. Un capital-risqueur investit maintenant ${dm(I)} et reçoit ${fmtN(N, nd(N))} millions d’actions nouvelles.`) + S2(q[0], q[1]),
+      kind: "num", answer: q[2], unit: q[3],
+      sol: F("Price of the round", `${fmtN(I)} / ${fmtN(N)} = ${dl(p)} per share`) + F("Shares after the round", `${fmtN(F0)} + ${fmtN(A)} + ${fmtN(N)} = ${fmtN(tot)} million`) +
+        F("Post-money", `${fmtN(tot)} × ${fmtN(p)} = <b>${dm(post)}</b>`, ["Value of the whole firm (old plus new shares) at the price in the funding round.", "Valeur de toute l’entreprise (anciennes et nouvelles actions) au prix du tour."]) +
+        F("Pre-money", `${fmtN(F0 + A)} × ${fmtN(p)} = <b>${dm(pre)}</b> = post-money − fund raised`) + F("Your stake", `${fmtN(F0)} / ${fmtN(tot)} = <b>${pctS(stake, 2)}</b>`, ["What you paid to found the firm does not matter: all shares are valued at the round price.", "Ce que vous avez payé à la création ne compte pas : toutes les actions sont valorisées au prix du tour."])
+    };
+  },
+  vcround() {
+    const s = pick([0.2, 0.25, 0.3, 0.4]), I = pick([2, 3, 5, 8, 10, 12]), S = pick([2, 4, 5, 8, 10]);
+    const post = I / s, pre = post - I, price = pre / S, N = I / price, ask = pick(["pre", "price", "new"]);
+    const q = { pre: ["What is the pre-money valuation (in $ million)?", "Quelle est la valorisation pré-money (en M$) ?", pre, "M$"], price: ["What is the price per share of the round?", "Quel est le prix par action du tour ?", price, "$"], new: ["How many new shares (in millions) must the firm issue to the VC?", "Combien d’actions nouvelles (en millions) l’entreprise doit-elle émettre pour le VC ?", N, "m"] }[ask];
+    return {
+      title: ["Pricing a venture capital round", "Fixer le prix d’un tour de capital-risque"],
+      html: S2(`A start-up has ${fmt0(S)} million shares outstanding. A venture capitalist offers to invest ${dm(I, 0)} in exchange for ${pctS(s)} of the firm after the round (post-money).`, `Une start-up a ${fmt0(S)} millions d’actions. Un capital-risqueur propose d’investir ${dm(I, 0)} contre ${pctS(s)} de l’entreprise après le tour (post-money).`) + S2(q[0], q[1]),
+      kind: "num", answer: q[2], unit: q[3],
+      sol: F("Post-money", `${fmtN(I, 0)} / ${fmtN(s)} = ${dm(post)}`, ["The VC pays the amount invested for its share of the post-money value.", "Le VC paie le montant investi pour sa part de la valeur post-money."]) + F("Pre-money", `post − fund raised = ${fmtN(post)} − ${fmtN(I, 0)} = <b>${dm(pre)}</b>`) +
+        F("Price per share", `pre-money / existing shares = ${fmtN(pre)} / ${fmt0(S)} = <b>${dl(price)}</b>`) + F("New shares", `${fmtN(I, 0)} / ${fmtN(price)} = <b>${fmtN(N, 3)} million</b>`, ["Check: N / (S + N) = the VC’s stake.", "Vérification : N / (S + N) = la part du VC."])
+    };
+  },
+  auctionipo() {
+    const d = pick([0.25, 0.5]), p0 = pick([10, 12, 15, 20, 25]), prices = [0, 1, 2, 3, 4].map(i => p0 - i * d), bids = prices.map(() => rint(4, 14) * 25000);
+    const cum = []; bids.reduce((a, b, i) => (cum[i] = a + b), 0);
+    const k = rint(1, 3), Q = cum[k - 1] + 25000 * rint(1, (cum[k] - cum[k - 1]) / 25000), price = prices[k], ask = pick(["price", "price", "proceeds"]);
+    return {
+      title: ["Auction IPO: clearing price", "IPO par enchères : prix d’équilibre"],
+      html: S2(`A firm is selling ${fmt0(Q)} shares in an auction IPO. At the end of the bidding period, the investment bank has received the following bids:`, `Une entreprise vend ${fmt0(Q)} actions par une IPO aux enchères. À la fin de la période d’enchères, la banque a reçu les offres suivantes :`) +
+        tab(["Price ($)", "Number of shares bid"], prices.map((p, i) => [fmtN(p), fmt0(bids[i])])) +
+        S2(ask === "price" ? "What will the offer price be?" : "How much will the firm raise before fees (in $ million)?", ask === "price" ? "Quel sera le prix d’offre ?" : "Combien l’entreprise lèvera-t-elle avant frais (en M$) ?"),
+      kind: "num", answer: ask === "price" ? price : Q * price / 1e6, unit: ask === "price" ? "$" : "M$",
+      sol: tab(["Price ($)", "Cumulative demand"], prices.map((p, i) => [fmtN(p), (i === k ? "<b>" : "") + fmt0(cum[i]) + (i === k ? "</b>" : "")])) +
+        F("Offer price", `highest price with cumulative demand ≥ ${fmt0(Q)} → <b>${dl(price)}</b>`, ["The underwriter takes bids from investors and then sets the price that clears the market; all winning bidders pay the same price.", "Le souscripteur recueille les offres puis fixe le prix qui équilibre le marché ; tous les gagnants paient le même prix."]) +
+        F("Proceeds", `${fmt0(Q)} × ${fmtN(price)} = <b>${dm(Q * price / 1e6, 3)}</b>`)
+    };
+  },
+  ipoproceeds() {
+    const Np = pick([2, 3, 4, 5, 8, 10]), Ns = pick([0, 0, 1, 2]), P = pick([10, 12, 12.5, 15, 18, 20, 25]), s = pick([0.06, 0.065, 0.07]), r1 = pick([0.08, 0.12, 0.183, 0.25]), close = P * (1 + r1);
+    const firm = Np * P * (1 - s), fee = (Np + Ns) * P * s, left = (Np + Ns) * (close - P), ask = pick(["firm", "fee", "left"]);
+    const q = { firm: ["How much does the company itself receive (in $ million)?", "Combien l’entreprise elle-même reçoit-elle (en M$) ?", firm], fee: ["What is the underwriters’ total spread on the deal (in $ million)?", "Quelle est la commission totale des souscripteurs sur l’opération (en M$) ?", fee], left: ["The stock closes at " + dl(rnd2(close)) + " on its first day. How much money was “left on the table” by the sellers (in $ million)?", "L’action clôture à " + dl(rnd2(close)) + " le premier jour. Combien d’argent les vendeurs ont-ils « laissé sur la table » (en M$) ?", (Np + Ns) * (rnd2(close) - P)] }[ask];
+    return {
+      title: ["IPO proceeds, spread and underpricing", "IPO : produit, commission et sous-évaluation"],
+      html: S2(`In a firm commitment IPO, a company sells ${fmt0(Np)} million new (primary) shares${Ns ? ` and its founders sell ${fmt0(Ns)} million existing (secondary) shares` : ""} at an offer price of ${dl(P)}. The underwriting spread is ${pctS(s)} of the issue price.`, `Dans une IPO en prise ferme, une entreprise vend ${fmt0(Np)} millions d’actions nouvelles (primaires)${Ns ? ` et ses fondateurs ${fmt0(Ns)} million(s) d’actions existantes (secondaires)` : ""} au prix d’offre de ${dl(P)}. La commission de garantie est de ${pctS(s)} du prix d’émission.`) + S2(q[0], q[1]),
+      kind: "num", answer: q[2], unit: "M$",
+      sol: F("Price paid by the underwriters", `${fmtN(P)} × (1 − ${fmtN(s, 3)}) = ${dl(P * (1 - s))} per share`) +
+        F("To the company", `${fmt0(Np)}m primary shares × ${fmtN(P * (1 - s), 3)} = <b>${dm(firm, 3)}</b>`, ["Secondary shares are sold by existing shareholders: no funds flow to the company.", "Les actions secondaires sont vendues par les actionnaires existants : aucun fonds ne va à l’entreprise."]) +
+        F("Underwriters’ spread", `${fmt0(Np + Ns)}m × ${fmtN(P)} × ${fmtN(s, 3)} = <b>${dm(fee, 3)}</b>`) +
+        (ask === "left" ? F(`Money left on the table ${OFF}`, `${fmt0(Np + Ns)}m × (${fmtN(rnd2(close))} − ${fmtN(P)}) = <b>${dm(q[2], 3)}</b>`, ["The cost of underpricing is borne by the pre-IPO shareholders who sell.", "Le coût de la sous-évaluation est supporté par les actionnaires d’avant l’IPO qui vendent."]) : "")
+    };
+  },
+  vcfees() {
+    const C = pick([100, 200, 250, 400, 500, 1000]), T = 10, m = pick([1.5, 2, 2.5, 3]), R = C * m, mf = 0.02, cr = 0.2;
+    const fees = mf * C * T, carry = cr * (R - C), ask = pick(["total", "carry", "fees"]);
+    const q = { total: ["How much do the general partners earn in total (in $ million)?", "Combien les commandités gagnent-ils au total (en M$) ?", fees + carry], carry: ["What is the carried interest (in $ million)?", "Quel est le carried interest (en M$) ?", carry], fees: ["What are the total management fees over the life of the fund (in $ million)?", "Quel est le total des frais de gestion sur la vie du fonds (en M$) ?", fees] }[ask];
+    return {
+      title: ["Venture capital fees: “20%–2%”", "Les frais d’un fonds de VC : « 20 % – 2 % »"],
+      html: S2(`A venture capital fund has ${dm(C, 0)} of committed capital and a ${T}-year life. Its general partners charge an annual management fee of 2% of committed capital and a carried interest of 20% of profits. The fund’s investments return ${dm(R, 0)} in total (before carried interest). Ignore hurdles and the time value of money.`, `Un fonds de capital-risque a ${dm(C, 0)} de capital engagé et une durée de ${T} ans. Ses commandités prennent 2 % par an du capital engagé en frais de gestion et 20 % des profits en carried interest. Les investissements du fonds rendent ${dm(R, 0)} au total (avant carried interest). On ignore les hurdles et l’actualisation.`) + S2(q[0], q[1]),
+      kind: "num", answer: q[2], unit: "M$",
+      sol: F("Management fees", `2% × ${fmt0(C)} × ${T} years = <b>${dm(fees, 0)}</b>`) + F("Profit", `${fmt0(R)} − ${fmt0(C)} = ${dm(R - C, 0)}`) + F("Carried interest", `20% × ${fmt0(R - C)} = <b>${dm(carry, 0)}</b>`) +
+        F("Total to the general partners", `<b>${dm(fees + carry, 0)}</b>`, ["Simplified (off-slides): in practice fees reduce the capital invested and carry is computed after returning the committed capital.", "Simplifié (hors slides) : en pratique les frais réduisent le capital investi et le carry se calcule après remboursement du capital engagé."])
+    };
+  },
+
+  /* ===================== Ch. 24 ===================== */
+  bondraise() {
+    const n = pick([50, 100, 200, 250, 500]), px = pick([0.97, 0.98, 0.985, 0.99, 1]), f = pick([0.005, 0.01, 0.015, 0.02]);
+    const gross = n * 1000 * px / 1000, raised = gross * (1 - f);
+    return {
+      title: ["Face value vs money raised", "Nominal et argent réellement levé"],
+      html: S2(`A firm issues ${fmt0(n)},000 bonds with a face value of $1,000 each, at ${fmtN(px * 100, 1)}% of par. Underwriting fees are ${pctS(f)} of the issue price.`, `Une entreprise émet ${fmt0(n)} 000 obligations de 1 000 $ de nominal, à ${fmtN(px * 100, 1)} % du pair. Les frais de placement sont de ${pctS(f)} du prix d’émission.`) +
+        S2("How much money does the firm actually raise (in $ million)?", "Combien d’argent l’entreprise lève-t-elle réellement (en M$) ?"),
+      kind: "num", answer: raised, unit: "M$",
+      sol: F("Total face value", `${fmt0(n)},000 × $1,000 = ${dm(n, 0)}`) + F("Issue price", `${fmtN(px * 100, 1)}% × ${fmt0(n)} = ${dm(gross, 3)}`) +
+        F("Money raised", `${fmtN(gross, 3)} × (1 − ${fmtN(f, 3)}) = <b>${dm(raised, 3)}</b>`, ["The face value does not always correspond to the actual money raised because of underwriting fees and/or if the bond is issued at a discount.", "Le nominal ne correspond pas toujours à l’argent levé, à cause des frais et/ou d’une émission avec décote."])
+    };
+  },
+  callrefi() {
+    const F0 = pick([200, 300, 500, 600, 1000]), c = pick([0.07, 0.075, 0.08, 0.085, 0.09, 0.1]), cp = pick([1, 1.02, 1.03, 1.05]), ask = pick(["decide", "saving", "premium"]);
+    const y = rnd2(ask === "decide" ? c + pick([-0.03, -0.02, -0.015, 0.01, 0.015, 0.02]) : c - pick([0.01, 0.015, 0.02, 0.025, 0.03]), 4);
+    const call = y < c, saving = F0 * (c - y), prem = F0 * (cp - 1);
+    const base = S2(`A firm has ${dm(F0, 0)} of callable bonds outstanding with a ${pctS(c)} coupon. They are callable at ${fmtN(cp * 100, 0)}% of face value. The firm could now issue new debt at ${pctS(y)}.`, `Une entreprise a ${dm(F0, 0)} d’obligations callables en circulation, coupon ${pctS(c)}, remboursables à ${fmtN(cp * 100, 0)} % du nominal. Elle pourrait maintenant s’endetter à ${pctS(y)}.`);
+    const why = ["The issuer exercises the call only when the coupon rate exceeds the prevailing market rate; if rates rise, there is no need to refinance.", "L’émetteur n’exerce le call que si le coupon dépasse le taux de marché ; si les taux montent, il n’y a pas besoin de refinancer."];
+    if (ask === "decide") return {
+      title: ["Should the issuer call?", "L’émetteur doit-il exercer le call ?"],
+      html: base + S2("Ignoring transaction costs and the call premium, does the firm have an incentive to call the bonds and refinance?", "Hors frais et prime de call, l’entreprise a-t-elle intérêt à rembourser et refinancer ?"),
+      kind: "choice", choices: [["Yes, call and refinance", "Oui, rembourser et refinancer"], ["No, keep the bonds", "Non, garder les obligations"]], answer: call ? 0 : 1,
+      sol: F("Compare", `coupon ${pctS(c)} ${call ? ">" : "<"} new rate ${pctS(y)} → <b>${call ? "call" : "do not call"}</b>`, why)
+    };
+    return {
+      title: ask === "saving" ? ["Refinancing a callable bond", "Refinancer une obligation callable"] : ["Cost of calling a bond", "Coût du remboursement anticipé"],
+      html: base + S2(ask === "saving" ? "If the firm calls the bonds and refinances the same amount at the new rate, how much annual interest does it save (in $ million)?" : "If the firm calls all the bonds, how much does it pay above face value (the call premium, in $ million)?", ask === "saving" ? "Si l’entreprise rembourse et refinance le même montant au nouveau taux, quelle économie d’intérêts annuelle réalise-t-elle (en M$) ?" : "Si l’entreprise rembourse toutes les obligations, combien paie-t-elle au-dessus du nominal (prime de call, en M$) ?"),
+      kind: "num", answer: ask === "saving" ? saving : prem, unit: "M$",
+      sol: F("Call price", `${fmtN(cp * 100, 0)}% × ${fmt0(F0)} = ${dm(F0 * cp, 0)} → premium <b>${dm(prem, 0)}</b>`, ["The call price is generally set at or above, and expressed as a percentage of, the face value.", "Le prix de call est en général égal ou supérieur au nominal et exprimé en % de celui-ci."]) +
+        F(`Annual interest saved ${OFF}`, `${fmt0(F0)} × (${pctS(c)} − ${pctS(y)}) = <b>${dm(saving, 2)}</b>`, why)
+    };
+  },
+  convertible() {
+    const n = pick([10, 12, 16, 20, 25, 40]), cpx = 1000 / n, P = rnd2(cpx * pick([0.6, 0.75, 0.9, 1.1, 1.25, 1.5])), conv = n * P, ask = pick(["cprice", "payoff", "payoff", "decide"]);
+    const pay = Math.max(1000, conv), doConv = conv > 1000;
+    const base = S2(`You hold a convertible bond with a $1,000 face value and a conversion ratio of ${n}. It matures today and the firm is solvent. The stock trades at ${dl(P)}.`, `Vous détenez une obligation convertible de 1 000 $ de nominal et de ratio de conversion ${n}. Elle arrive à échéance aujourd’hui et l’entreprise est solvable. L’action cote ${dl(P)}.`);
+    const sol = F("Conversion price", `1,000 / ${n} = ${dl(rnd2(cpx))}`) + F("Value if converted", `${n} × ${fmtN(P)} = ${dl(rnd2(conv))}`) +
+      F("Payoff", `max(1,000, ${fmtN(conv)}) = <b>${dl(rnd2(pay))}</b> → ${doConv ? "convert" : "take the cash"}`, ["If the price of the stock exceeds the conversion price, you convert; otherwise, you take the cash.", "Si le cours dépasse le prix de conversion, vous convertissez ; sinon, vous prenez le cash."]);
+    if (ask === "decide") return { title: ["Convert or take the cash?", "Convertir ou prendre le cash ?"], html: base + S2("What should you do?", "Que devez-vous faire ?"), kind: "choice", choices: [["Convert into shares", "Convertir en actions"], ["Take the $1,000 face value", "Prendre les 1 000 $ de nominal"]], answer: doConv ? 0 : 1, sol };
+    return {
+      title: ["Convertible bond at maturity", "Obligation convertible à l’échéance"],
+      html: base + S2(ask === "cprice" ? "What price per share are you implicitly paying if you convert?" : "What is the value of what you receive at maturity?", ask === "cprice" ? "Quel prix par action payez-vous implicitement en convertissant ?" : "Que vaut ce que vous recevez à l’échéance ?"),
+      kind: "num", answer: ask === "cprice" ? cpx : pay, unit: "$", sol
+    };
   }
 });
