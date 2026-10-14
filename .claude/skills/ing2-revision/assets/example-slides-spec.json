@@ -1,0 +1,91 @@
+[
+ {
+  "page": 0,
+  "refs": [
+   "18"
+  ],
+  "html": "•&nbsp; Politique de distribution (<i>payout policy</i>)",
+  "size": 9.1
+ },
+ {
+  "page": 0,
+  "refs": [
+   "19",
+   "20"
+  ],
+  "html": "– La manière dont une entreprise choisit entre les différentes façons de distribuer le <i>free cash flow</i> aux actionnaires",
+  "size": 7.9,
+  "indent": 11
+ },
+ {
+  "page": 1,
+  "refs": [
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9",
+   "10"
+  ],
+  "html": "<div>•&nbsp; Dividende régulier (<i>regular dividend</i>)</div><div class='s'>– Dividende versé à intervalles réguliers (chaque trimestre), dont le montant varie souvent peu d'un trimestre à l'autre.</div><div>•&nbsp; Dividende exceptionnel (<i>special dividend</i>)</div><div class='s'>– Versement unique, en général bien plus élevé qu'un dividende régulier.</div><div>•&nbsp; <i>Stock split</i> (dividende en actions)</div><div class='s'>– Quand une entreprise verse à ses actionnaires un dividende en actions plutôt qu'en cash.</div>",
+  "size": 8.6
+ },
+ {
+  "page": 1,
+  "refs": [
+   "12"
+  ],
+  "html": "<b>Figure 17.3</b> Historique des dividendes de General Motors, 1983–2008",
+  "size": 9.8,
+  "nowiden": true
+ },
+ {
+  "page": 1,
+  "refs": [
+   "18",
+   "19"
+  ],
+  "html": "Date de<br>déclaration",
+  "size": 6.6,
+  "center": true,
+  "nowiden": true,
+  "pad": 8
+ },
+ {
+  "page": 1,
+  "refs": [
+   "20",
+   "21"
+  ],
+  "html": "Date ex-<br>dividende",
+  "size": 6.6,
+  "center": true,
+  "nowiden": true,
+  "pad": 6
+ },
+ {
+  "page": 1,
+  "refs": [
+   "22",
+   "23"
+  ],
+  "html": "Date<br>d'enreg.",
+  "size": 6.6,
+  "center": true,
+  "nowiden": true,
+  "pad": 6
+ },
+ {
+  "page": 1,
+  "refs": [
+   "24",
+   "25"
+  ],
+  "html": "Date de<br>paiement",
+  "size": 6.6,
+  "center": true,
+  "nowiden": true,
+  "pad": 6
+ }
+]

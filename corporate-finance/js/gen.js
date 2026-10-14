@@ -1,20 +1,7 @@
 "use strict";
-/* Exercices générés : chaque générateur renvoie { title:[en,fr], html, kind:"num"|"choice", answer, unit, choices, sol }.
-   Énoncés en anglais avec T(en, fr) ; solutions en formules + phrases courtes traduisibles. */
-const fmtN = (x, d = 2) => Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
-const fmt0 = x => fmtN(x, 0);
-const pctS = (x, d = 1) => fmtN(x * 100, x * 100 % 1 ? d : 0) + "%";
-const rndf = (a, b) => a + Math.random() * (b - a);
-const rint = (a, b) => Math.floor(rndf(a, b + 1));
-const pick = arr => arr[Math.floor(Math.random() * arr.length)];
-const rnd2 = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
-const nd = x => (Math.abs(x - Math.round(x)) < 1e-9 ? 0 : 2);
-const dl = x => "$" + fmtN(x, nd(x));
-const dm = (x, d) => "$" + fmtN(x, d === undefined ? nd(x) : d) + " million";
-const S2 = (en, fr) => `<p>${T(en, fr)}</p>`;
-const tab = (head, rows) => `<div class="tablewrap"><table class="datatable"><tr>${head.map(h => `<th>${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map(c => `<td>${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
-
-const GEN = {
+/* Corporate Finance — exercices générés. Chaque générateur renvoie { title:[en,fr], html, kind:"num"|"choice", answer, unit, choices, sol }.
+   Les outils (fmtN, pick, dl, dm, S2, tab…) sont dans ../engine/helpers.js. */
+Object.assign(GEN, {
   /* ===================== Ch. 1 ===================== */
   doubletax() {
     const e = rnd2(rndf(2, 9)), tc = pick([0.21, 0.25, 0.3, 0.34, 0.35]), td = pick([0.1, 0.15, 0.2, 0.25, 0.3]);
@@ -358,4 +345,4 @@ const GEN = {
       sol: `<p>${T("Ex-dividend date: a date on or after which anyone buying the stock will not be eligible for the dividend. Before it, the stock trades cum-dividend.", "Date ex-dividende : à partir de cette date (incluse), un acheteur de l’action n’a plus droit au dividende. Avant, l’action cote cum-dividende.")}</p><p><b>${set.ok ? "Yes: you bought before the ex-dividend date (cum-dividend)." : "No: you bought on or after the ex-dividend date."}</b></p>`
     };
   }
-};
+});

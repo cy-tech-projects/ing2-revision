@@ -1,0 +1,6 @@
+{
+  "name": "ing2-revision-checks",
+  "private": true,
+  "description": "Dépendances des scripts de test du skill ing2-revision (npm install --prefix .claude/skills/ing2-revision/scripts)",
+  "dependencies": { "jsdom": "24.1.3" }
+}

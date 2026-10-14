@@ -1,4 +1,8 @@
 "use strict";
+/* Moteur ING2 — partagé par toutes les matières (sauf equity/, ancien moteur).
+   La matière se configure dans son index.html via l'objet SUBJECT (voir le skill ing2-revision). */
+const CFG = Object.assign({ key: "ing2-subject", name: "Révisions", bilingual: false, eyebrow: "Révisions ING2", h1: "Réviser", intro: "", tape: [], search: "Rechercher une notion…", exbook: { title: "Corrigés", sub: "" } }, typeof SUBJECT !== "undefined" ? SUBJECT : {});
+const BI = !!CFG.bilingual;
 /* ===================== utilitaires ===================== */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -31,7 +35,7 @@ const secName = (ch, sid) => (ch.sections.find(s => s.id === sid) || {}).t || ""
 const TABS = [["cours", "Fiche de cours"], ["defs", "Définitions"], ["qcm", "QCM"], ["open", "Questions ouvertes"], ["etudes", "Études de cas"], ["exos", "Exercices"]];
 
 /* ===================== progression (navigateur) ===================== */
-const KEYST = "cf-revision-v1";
+const KEYST = CFG.key;
 const blankState = () => ({ qok: {}, best: {}, cards: {}, open: {}, kp: {}, drafts: {}, wrong: {}, exo: {}, study: {}, frAll: false, qfr: false, ebk: {} });
 let S = blankState();
 try { const raw = localStorage.getItem(KEYST); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* stockage indisponible */ }
@@ -71,7 +75,7 @@ function renderSide(r) {
     }).join("")}
     <div class="nav-label">Outils</div>
     <a href="#formulas" class="${r.view === "formulas" ? "on" : ""}">Formulaire</a>
-    <a href="#english" class="${r.view === "english" ? "on" : ""}">Exam English</a>
+    ${typeof ENGLISH !== "undefined" ? `<a href="#english" class="${r.view === "english" ? "on" : ""}">Exam English</a>` : ""}
     ${EXBOOK.length ? `<a href="#exbook" class="${r.view === "exbook" ? "on" : ""}">Exercise books corrigés</a>` : ""}
     <div class="nav-label">Entraînement</div>
     <a href="#exam" class="${r.view === "exam" ? "on" : ""}">Examen blanc</a>
@@ -80,21 +84,20 @@ function renderSide(r) {
 
 /* ===================== vues ===================== */
 function chapterHeader(ch, tab) {
-  return `<header class="chead"><div class="eyebrow">Chapter ${ch.num}</div><h1>${esc(ch.title)}</h1><div class="fr-t">${esc(ch.fr)}</div></header>
+  return `<header class="chead"><div class="eyebrow">${BI ? "Chapter" : "Chapitre"} ${ch.num}</div><h1>${esc(ch.title)}</h1>${ch.fr ? `<div class="fr-t">${esc(ch.fr)}</div>` : ""}</header>
   <nav class="tabs" aria-label="Modes de révision">${TABS.map(([k, l]) => `<a href="#${ch.id}-${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav>`;
 }
 const meter = (a, b, cls = "") => `<div class="meter ${cls}"><i style="width:${pct(a, b)}%"></i></div>`;
 
 function viewHome() {
   const nd = CHAPTERS.reduce((n, c) => n + c.defs.length, 0), no = CHAPTERS.reduce((n, c) => n + c.open.length, 0), ns = CHAPTERS.reduce((n, c) => n + c.studies.length, 0);
-  const tape = ["V^L = V^U", "r_E = r_U + D/E (r_U − r_D)", "PV(ITS) = τc × D", "V^L = V^U + PV(ITS) − PV(FDC)", "P_cum = Div + PV(future div)", "P_ex = P_cum − Div", "Price = PV(cash flows)", "Chapter 7 = liquidation", "Chapter 11 = reorganization", "Retained earnings → debt → equity", "Direct costs ≈ 3–4 %", "Indirect costs ≈ 10–20 %", "Cash = negative leverage", "OCC = market rate, similar risk"];
-  const tapeHTML = tape.map(t => `<span>▸ <b>${esc(t)}</b></span>`).join("");
+  const tapeHTML = CFG.tape.map(t => `<span>▸ <b>${esc(t)}</b></span>`).join("");
   return `<section class="hero">
-    <div class="eyebrow">Corporate Finance · EF4313 · révisions du partiel</div>
-    <h1>Le cours <em>en anglais</em>, la traduction quand tu en as besoin</h1>
-    <p>Tout est rédigé en anglais, comme l’examen, avec les formulations des slides. Clique sur une phrase pour voir sa traduction juste en dessous. Fiches, flashcards, QCM sur 4 niveaux, questions ouvertes avec corrigé rédigé en anglais, études de cas et exercices générés à l’infini.</p>
+    <div class="eyebrow">${CFG.eyebrow}</div>
+    <h1>${CFG.h1}</h1>
+    <p>${CFG.intro}</p>
   </section>
-  <div class="tape" aria-hidden="true"><div class="tape-track">${tapeHTML}${tapeHTML}</div></div>
+  ${CFG.tape.length ? `<div class="tape" aria-hidden="true"><div class="tape-track">${tapeHTML}${tapeHTML}</div></div>` : ""}
   <div class="stats">
     <div class="stat"><div class="v">${ALLQ.length}</div><div class="l">questions QCM</div></div>
     <div class="stat"><div class="v">${nd}</div><div class="l">définitions</div></div>
@@ -104,12 +107,12 @@ function viewHome() {
   </div>
   <div class="duo">
     <div class="panel"><h3>Examen blanc</h3><p>QCM mélangés des chapitres choisis, sans correction immédiate, chronomètre, note sur 20 par chapitre, plus un sujet de rédaction par chapitre.</p><a class="btn primary" href="#exam">Lancer un examen</a></div>
-    <div class="panel"><h3>Exam English</h3><p>Les tournures pour rédiger en anglais (« In a perfect capital market… », « This is because… ») et tout le vocabulaire du cours, avec un mode « cacher l’anglais » pour s’auto-tester.</p><a class="btn" href="#english">Ouvrir</a> <a class="btn" href="#formulas">Formulaire</a></div>
+    ${typeof ENGLISH !== "undefined" ? `<div class="panel"><h3>Exam English</h3><p>Les tournures pour rédiger en anglais (« In a perfect capital market… », « This is because… ») et tout le vocabulaire du cours, avec un mode « cacher l’anglais » pour s’auto-tester.</p><a class="btn" href="#english">Ouvrir</a> <a class="btn" href="#formulas">Formulaire</a></div>` : `<div class="panel"><h3>Formulaire</h3><p>Toutes les formules du cours, chapitre par chapitre, prêtes à imprimer.</p><a class="btn" href="#formulas">Ouvrir le formulaire</a></div>`}
   </div>
   <div class="chapters">${CHAPTERS.map(ch => {
     const st = chStats(ch), best = S.best[ch.id];
     return `<article class="chcard"><div class="big">${ch.num}</div><div>
-      <h2>${esc(ch.title)}</h2><div class="fr-t">${esc(ch.fr)}</div>
+      <h2>${esc(ch.title)}</h2>${ch.fr ? `<div class="fr-t">${esc(ch.fr)}</div>` : ""}
       <p>${esc(ch.blurb)}</p>
       <div class="progress3">
         <div><div class="lab"><span>QCM réussis</span><b>${st.q}/${st.qt}</b></div>${meter(st.q, st.qt, "up")}</div>
@@ -127,8 +130,8 @@ function viewHome() {
       </div></div></article>`;
   }).join("")}</div>
   <section class="panel">
-    <div class="row between"><h3 style="font-size:19px;font-weight:800">Chercher une notion</h3><span class="muted small">en anglais ou en français</span></div>
-    <input id="gsearch" class="input" style="width:100%;margin-top:12px" placeholder="ex. tax shield, faillite, homemade leverage, dividende…" autocomplete="off">
+    <div class="row between"><h3 style="font-size:19px;font-weight:800">Chercher une notion</h3><span class="muted small">${BI ? "en anglais ou en français" : "dans les définitions"}</span></div>
+    <input id="gsearch" class="input" style="width:100%;margin-top:12px" placeholder="${esc(CFG.search)}" autocomplete="off">
     <div id="gres" class="gloss" style="margin-top:12px"></div>
   </section>`;
 }
@@ -145,7 +148,7 @@ function bindHome() {
 /* ----- fiche ----- */
 function viewCours(ch) {
   return `${chapterHeader(ch, "cours")}
-  <div class="hint-fr">Clique sur n’importe quelle phrase anglaise pour afficher sa traduction en dessous (re-clique pour la masquer).</div>
+  ${BI ? `<div class="hint-fr">Clique sur n’importe quelle phrase anglaise pour afficher sa traduction en dessous (re-clique pour la masquer).</div>` : ""}
   <div class="toc">${ch.sections.map((s, i) => `<button class="chip" data-jump="${s.id}">${i + 1}. ${esc(s.t)}</button>`).join("")}</div>
   <div class="row end"><button class="btn sm ghost" data-all="open">Tout déplier</button><button class="btn sm ghost" data-all="close">Tout replier</button></div>
   ${ch.sections.map((s, i) => {
@@ -181,7 +184,7 @@ function hl(t, q) {
 }
 function glossItem(d, q) {
   const st = S.cards[d.id];
-  return `<div class="gitem"><b>${hl(d.t[0], q)}</b> <span class="tf">— ${hl(d.t[1], q)}</span><p>${hl(d.d[0], q)}</p><p class="f">${hl(d.d[1], q)}</p>
+  return `<div class="gitem"><b>${hl(d.t[0], q)}</b>${d.t[1] ? ` <span class="tf">— ${hl(d.t[1], q)}</span>` : ""}<p>${hl(d.d[0], q)}</p>${d.d[1] ? `<p class="f">${hl(d.d[1], q)}</p>` : ""}
     <div class="row" style="margin-top:6px;gap:6px"><span class="chip">Ch. ${CH[d.ch].num} · ${esc(secName(CH[d.ch], d.s))}</span>${st === "known" ? `<span class="chip up">sue</span>` : st === "review" ? `<span class="chip down">à revoir</span>` : ""}</div></div>`;
 }
 function viewDefs(ch) {
@@ -196,15 +199,15 @@ function viewDefs(ch) {
     else {
       st.i = Math.min(st.i, st.order.length - 1);
       const d = ch.defs.find(x => x.id === st.order[st.i]), s = S.cards[d.id];
-      const front = st.dir === "en"
-        ? `<div class="term">${d.t[0]}</div><div class="muted small">Donne la définition en anglais</div>`
+      const front = st.dir === "en" || !BI
+        ? `<div class="term">${d.t[0]}</div><div class="muted small">${BI ? "Donne la définition en anglais" : "Donne la définition"}</div>`
         : `<div class="term term-fr">${d.t[1]}</div><div class="muted small">Quel est le terme anglais ? Et sa définition ?</div>`;
       body = `<div class="fc-wrap">
         <div class="row between"><span class="mono small muted">Carte ${st.i + 1} / ${st.order.length}</span><button class="btn sm ghost" id="fcShuffle">Mélanger</button></div>
         <div class="flash ${st.flipped ? "flipped" : ""}" id="flash" tabindex="0" role="button" aria-label="Retourner la carte">
           <div class="flash-inner">
             <div class="face front"><span class="tag chip">${esc(secName(ch, d.s))}</span>${s ? `<span class="st chip ${s === "known" ? "up" : "down"}">${s === "known" ? "sue" : "à revoir"}</span>` : ""}${front}<div class="hint">clic ou <span class="kbd">Espace</span> pour retourner</div></div>
-            <div class="face back"><div class="eyebrow">${d.t[0]} · <span style="color:var(--fr)">${d.t[1]}</span></div><div class="def">${d.d[0]}</div><div class="def-fr">${d.d[1]}</div><div class="hint"><span class="kbd">←</span> à revoir · <span class="kbd">→</span> je savais</div></div>
+            <div class="face back"><div class="eyebrow">${d.t[0]}${d.t[1] ? ` · <span style="color:var(--fr)">${d.t[1]}</span>` : ""}</div><div class="def">${d.d[0]}</div>${d.d[1] ? `<div class="def-fr">${d.d[1]}</div>` : ""}<div class="hint"><span class="kbd">←</span> à revoir · <span class="kbd">→</span> je savais</div></div>
           </div></div>
         <div class="row" style="justify-content:center">
           <button class="btn sm ghost" id="fcPrev" ${st.i === 0 ? "disabled" : ""}>‹ Précédente</button>
@@ -216,14 +219,14 @@ function viewDefs(ch) {
   } else {
     const q = st.search.trim().toLowerCase();
     const list = ch.defs.filter(d => (st.section === "all" || d.s === st.section) && (!q || strip(d.t.join(" ") + " " + d.d.join(" ")).toLowerCase().includes(q)));
-    body = `<input id="gl-search" class="input" style="width:100%" placeholder="Rechercher un terme (anglais ou français)…" value="${esc(st.search)}" autocomplete="off"><div class="gloss" id="gl-list">${list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">Aucun résultat.</div>`}</div>`;
+    body = `<input id="gl-search" class="input" style="width:100%" placeholder="Rechercher un terme…" value="${esc(st.search)}" autocomplete="off"><div class="gloss" id="gl-list">${list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">Aucun résultat.</div>`}</div>`;
   }
   return `${chapterHeader(ch, "defs")}
   <div class="row between">
     <div class="row"><button class="chip ${st.mode === "cards" ? "on" : ""}" data-mode="cards">Flashcards</button><button class="chip ${st.mode === "list" ? "on" : ""}" data-mode="list">Glossaire</button></div>
     <select class="select" id="fcSec" aria-label="Section">${secOpts}</select>
   </div>
-  ${st.mode === "cards" ? `<div class="row"><span class="small muted">Sens :</span><button class="chip ${st.dir === "en" ? "on" : ""}" data-dir="en">Terme anglais → définition</button><button class="chip ${st.dir === "fr" ? "on" : ""}" data-dir="fr">Terme français → terme anglais</button></div>
+  ${st.mode === "cards" ? `${BI ? `<div class="row"><span class="small muted">Sens :</span><button class="chip ${st.dir === "en" ? "on" : ""}" data-dir="en">Terme anglais → définition</button><button class="chip ${st.dir === "fr" ? "on" : ""}" data-dir="fr">Terme français → terme anglais</button></div>` : ""}
   <div class="row">${[["all", "Toutes"], ["new", "Jamais vues"], ["review", "À revoir"], ["known", "Sues"]].map(([k, l]) => `<button class="chip ${st.filter === k ? "on" : ""}" data-filter="${k}">${l} · ${counts[k]}</button>`).join("")}</div>` : ""}
   ${body}`;
 }
@@ -281,9 +284,9 @@ function startErrQuiz() {
   const list = shuffle(Object.keys(S.wrong).map(id => QBYID[id]).filter(Boolean));
   QZ = { key: "errors", ch: null, items: list.map(makeItem), i: 0, done: false, label: "Mes erreurs" };
 }
-const trBtn = () => `<button class="trbtn ${S.qfr ? "on" : ""}" data-qfr title="Afficher la traduction de la question et des réponses">${S.qfr ? "Masquer la traduction" : "Traduire"}</button>`;
-const qTitle = q => `<h2>${q.q[0]}${S.qfr ? `<span class="qfr">${q.q[1]}</span>` : ""}</h2>`;
-const optBody = o => `<span>${o[0]}${S.qfr ? `<span class="ofr">${o[1]}</span>` : ""}</span>`;
+const trBtn = () => !BI ? "" : `<button class="trbtn ${S.qfr ? "on" : ""}" data-qfr title="Afficher la traduction de la question et des réponses">${S.qfr ? "Masquer la traduction" : "Traduire"}</button>`;
+const qTitle = q => `<h2>${q.q[0]}${S.qfr && BI && q.q[1] ? `<span class="qfr">${q.q[1]}</span>` : ""}</h2>`;
+const optBody = o => `<span>${o[0]}${S.qfr && BI && o[1] ? `<span class="ofr">${o[1]}</span>` : ""}</span>`;
 function quizCard() {
   const it = QZ.items[QZ.i], q = it.q, answered = it.pick !== null, ok = it.pick === q.a;
   const opts = it.order.map((oi, k) => {
@@ -295,7 +298,7 @@ function quizCard() {
   ${meter(QZ.i + (answered ? 1 : 0), QZ.items.length)}
   <div class="qcard"><div class="qtop">${qTitle(q)}${trBtn()}</div><div class="opts">${opts}</div>
   ${answered ? `<div class="explain ${ok ? "ok" : "ko"}"><b>${ok ? "Bonne réponse" : "Mauvaise réponse — la bonne : " + q.o[q.a][0]}</b>${q.e}</div>
-  <div class="row end"><button class="btn primary" id="qNext">${QZ.i < QZ.items.length - 1 ? "Question suivante ›" : "Voir le résultat"}</button></div>` : `<p class="small muted" style="margin:0">Raccourcis : <span class="kbd">1</span>–<span class="kbd">4</span> pour répondre, <span class="kbd">T</span> pour traduire, <span class="kbd">Entrée</span> pour continuer.</p>`}
+  <div class="row end"><button class="btn primary" id="qNext">${QZ.i < QZ.items.length - 1 ? "Question suivante ›" : "Voir le résultat"}</button></div>` : `<p class="small muted" style="margin:0">Raccourcis : <span class="kbd">1</span>–<span class="kbd">4</span> pour répondre${BI ? `, <span class="kbd">T</span> pour traduire` : ""}, <span class="kbd">Entrée</span> pour continuer.</p>`}
   </div>`;
 }
 function ring(p) {
@@ -304,7 +307,7 @@ function ring(p) {
 }
 const reviewItem = (x, k) => {
   const ok = x.pick === x.q.a;
-  return `<div class="ritem ${ok ? "ok" : ""}"><div class="q">${k != null ? k + 1 + ". " : ""}${lvChip(x.q.lv)} ${x.q.q[0]}<div class="ofr">${x.q.q[1]}</div></div>${ok ? `<div class="a">✓ ${x.q.o[x.q.a][0]}</div>` : `<div class="y">${x.pick === null ? "Pas de réponse" : "Ta réponse : " + x.q.o[x.pick][0]}</div><div class="a">Bonne réponse : ${x.q.o[x.q.a][0]} <span class="ofr" style="display:inline">(${x.q.o[x.q.a][1]})</span></div>`}<div class="muted">${x.q.e}</div></div>`;
+  return `<div class="ritem ${ok ? "ok" : ""}"><div class="q">${k != null ? k + 1 + ". " : ""}${lvChip(x.q.lv)} ${x.q.q[0]}${x.q.q[1] ? `<div class="ofr">${x.q.q[1]}</div>` : ""}</div>${ok ? `<div class="a">✓ ${x.q.o[x.q.a][0]}</div>` : `<div class="y">${x.pick === null ? "Pas de réponse" : "Ta réponse : " + x.q.o[x.pick][0]}</div><div class="a">Bonne réponse : ${x.q.o[x.q.a][0]}${x.q.o[x.q.a][1] ? ` <span class="ofr" style="display:inline">(${x.q.o[x.q.a][1]})</span>` : ""}</div>`}<div class="muted">${x.q.e}</div></div>`;
 };
 function quizResult() {
   const n = QZ.items.length, good = QZ.items.filter(x => x.pick === x.q.a).length, p = pct(good, n);
@@ -328,7 +331,7 @@ function quizSetup(ch) {
     </div>
     <div class="row" style="gap:10px">${dist}</div>
     <p class="small muted" style="margin:0"><b>Facile</b> : restituer une notion · <b>Moyen</b> : l’appliquer ou distinguer deux notions proches · <b>Difficile</b> : raisonner en plusieurs étapes, faire un calcul, déjouer un piège · <b>Expert</b> : combiner plusieurs notions ou chapitres, calcul complet, nuance fine du cours.</p>
-    <div class="row"><button class="btn primary" id="qStart">Commencer</button><span class="muted small">Questions et réponses en anglais (bouton « Traduire » si besoin), explications en français.</span></div>
+    <div class="row"><button class="btn primary" id="qStart">Commencer</button><span class="muted small">${BI ? "Questions et réponses en anglais (bouton « Traduire » si besoin), explications en français." : "Options mélangées à chaque fois, explication après chaque réponse."}</span></div>
   </div>`;
 }
 function viewQcm(ch) {
@@ -377,7 +380,7 @@ function viewOpen(ch) {
   const list = ch.open.filter(o => (f.st === "all" || S.open[o.id] !== "ok") && (f.type === "all" || o.type === f.type) && (f.lv === "all" || o.lv === +f.lv));
   const types = Object.keys(OTYPES).filter(t => ch.open.some(o => o.type === t));
   return `${chapterHeader(ch, "open")}
-  <p class="muted" style="margin:0">Rédige ta réponse <b>en anglais</b>, puis compare avec le corrigé (chaque phrase du corrigé se traduit au clic) et coche les points clés que tu as cités. Ton brouillon est gardé dans ce navigateur.</p>
+  <p class="muted" style="margin:0">${BI ? "Rédige ta réponse <b>en anglais</b>, puis compare avec le corrigé (chaque phrase du corrigé se traduit au clic) et coche les points clés que tu as cités." : "Rédige ta réponse, puis compare avec le corrigé et coche les points clés que tu as cités."} Ton brouillon est gardé dans ce navigateur.</p>
   <div class="row"><button class="chip ${f.st === "all" ? "on" : ""}" data-ost="all">Toutes · ${ch.open.length}</button><button class="chip ${f.st === "review" ? "on" : ""}" data-ost="review">Non maîtrisées · ${ch.open.filter(o => S.open[o.id] !== "ok").length}</button></div>
   <div class="row"><span class="small muted">Type :</span><button class="chip ${f.type === "all" ? "on" : ""}" data-otype="all">Tous</button>${types.map(t => `<button class="chip ${f.type === t ? "on" : ""}" data-otype="${t}">${OTYPES[t]} · ${ch.open.filter(o => o.type === t).length}</button>`).join("")}</div>
   <div class="row"><span class="small muted">Niveau :</span><button class="chip ${f.lv === "all" ? "on" : ""}" data-olv="all">Tous</button>${[1, 2, 3, 4].map(l => `<button class="chip ${f.lv === String(l) ? "on" : ""}" data-olv="${l}">${LV[l]} · ${ch.open.filter(o => o.lv === l).length}</button>`).join("")}</div>
@@ -385,14 +388,14 @@ function viewOpen(ch) {
 }
 function openItem(o, n) {
   const kp = S.kp[o.id] || [], st = S.open[o.id], nk = kp.filter(Boolean).length;
-  return `<details class="oq" data-oid="${o.id}"><summary><span class="qn">Q${n}</span><span class="qt">${o.q[0]}<span class="qfr">${o.q[1]}</span><span class="row" style="gap:6px;margin-top:6px;font-weight:400">${lvChip(o.lv)}${o.type ? `<span class="chip typechip">${OTYPES[o.type]}</span>` : ""}<span class="chip">Ch. ${CH[o.ch].num}</span></span></span><span>${st === "ok" ? `<span class="chip up">maîtrisée</span>` : st === "review" ? `<span class="chip down">à revoir</span>` : ""}</span></summary>
+  return `<details class="oq" data-oid="${o.id}"><summary><span class="qn">Q${n}</span><span class="qt">${o.q[0]}${o.q[1] ? `<span class="qfr">${o.q[1]}</span>` : ""}<span class="row" style="gap:6px;margin-top:6px;font-weight:400">${lvChip(o.lv)}${o.type ? `<span class="chip typechip">${OTYPES[o.type]}</span>` : ""}<span class="chip">Ch. ${CH[o.ch].num}</span></span></span><span>${st === "ok" ? `<span class="chip up">maîtrisée</span>` : st === "review" ? `<span class="chip down">à revoir</span>` : ""}</span></summary>
   <div class="oqb">
     ${o.ctx ? `<div class="note">${o.ctx}</div>` : ""}
-    <textarea id="dr-${o.id}" data-draft="${o.id}" placeholder="Your answer in English…" spellcheck="true" lang="en">${esc(S.drafts[o.id] || "")}</textarea>
+    <textarea id="dr-${o.id}" data-draft="${o.id}" placeholder="${BI ? "Your answer in English…" : "Ta réponse…"}" spellcheck="true" lang="${BI ? "en" : "fr"}">${esc(S.drafts[o.id] || "")}</textarea>
     <div class="row"><button class="btn primary sm" data-reveal="${o.id}">Voir le corrigé</button><span class="chip">${esc(secName(CH[o.ch], o.s))}</span></div>
     <div class="reveal" id="rv-${o.id}" hidden>
-      <div class="model"><h4>Model answer</h4>${o.a.map(p => `<p>${tr(p)}</p>`).join("")}</div>
-      <div class="kp" style="margin-top:12px"><b class="small">Points clés attendus <span class="mono" id="kc-${o.id}">${nk}/${o.k.length}</span></b>${o.k.map((k, i) => `<label><input type="checkbox" data-kp="${o.id}" data-ki="${i}" ${kp[i] ? "checked" : ""}><span>${en(k)}<span class="ofr">${frOf(k)}</span></span></label>`).join("")}</div>
+      <div class="model"><h4>${BI ? "Model answer" : "Corrigé type"}</h4>${o.a.map(p => `<p>${tr(p)}</p>`).join("")}</div>
+      <div class="kp" style="margin-top:12px"><b class="small">Points clés attendus <span class="mono" id="kc-${o.id}">${nk}/${o.k.length}</span></b>${o.k.map((k, i) => `<label><input type="checkbox" data-kp="${o.id}" data-ki="${i}" ${kp[i] ? "checked" : ""}><span>${en(k)}${frOf(k) ? `<span class="ofr">${frOf(k)}</span>` : ""}</span></label>`).join("")}</div>
       <div class="row" style="margin-top:12px"><span class="small muted">Ton auto-évaluation :</span><button class="btn sm down" data-rate="review" data-id="${o.id}">À revoir</button><button class="btn sm up" data-rate="ok" data-id="${o.id}">Maîtrisée</button></div>
     </div>
   </div></details>`;
@@ -429,7 +432,7 @@ function viewStudies(ch) {
 }
 function studyCard(t, i) {
   const open = STO[t.id] || [], st = S.study[t.id];
-  return `<article class="study" id="st-${t.id}"><h3><span class="mono" style="color:var(--accent)">Case ${i + 1}</span>${t.t[0]} <small>${t.t[1]}</small> ${lvChip(t.lv)}${st === "ok" ? `<span class="chip up">terminée</span>` : ""}</h3>
+  return `<article class="study" id="st-${t.id}"><h3><span class="mono" style="color:var(--accent)">${BI ? "Case" : "Cas"} ${i + 1}</span>${en(t.t)} <small>${frOf(t.t)}</small> ${lvChip(t.lv)}${st === "ok" ? `<span class="chip up">terminée</span>` : ""}</h3>
     <div class="intro">${t.intro}</div>
     <div class="steps">${t.steps.map((sp, k) => `<div class="step"><div class="sq"><span>${tr(sp.q)}</span></div>
       ${open[k] ? `<div class="sa">${sp.a}</div>` : ""}
@@ -461,13 +464,13 @@ function exoCard(ch, idx) {
   const showSol = I.showSol || (g.kind === "choice" && I.res);
   return `<article class="exo" data-exo="${idx}"><h3><span class="mono" style="color:var(--accent)">Ex. ${idx + 1}</span>${en(g.title)} <small>${frOf(g.title)}</small></h3>
     <div class="stmt">${g.html}</div>${ans}
-    ${showSol ? `<div class="sol">${g.kind === "num" ? `<p style="margin:0 0 8px"><b>Answer: ${fmtN(g.answer)}${g.unit ? " " + esc(g.unit) : ""}</b></p>` : ""}${g.sol}</div>` : ""}
+    ${showSol ? `<div class="sol">${g.kind === "num" ? `<p style="margin:0 0 8px"><b>${BI ? "Answer" : "Réponse"} : ${fmtN(g.answer)}${g.unit ? " " + esc(g.unit) : ""}</b></p>` : ""}${g.sol}</div>` : ""}
     <div class="row end"><button class="btn sm" data-exnew="${idx}">Nouvel énoncé ↻</button></div></article>`;
 }
 function viewExos(ch) {
   const st = S.exo[ch.id] || { done: 0, ok: 0 };
   return `${chapterHeader(ch, "exos")}
-  <div class="row between"><p class="muted" style="margin:0">Chaque exercice se régénère avec de nouveaux chiffres. Tolérance d’arrondi : 1 %. Virgule ou point acceptés. Énoncés en anglais : clique sur une phrase pour la traduire.</p><span class="chip acc" id="exCount">Réussis : ${st.ok} / ${st.done}</span></div>
+  <div class="row between"><p class="muted" style="margin:0">Chaque exercice se régénère avec de nouveaux chiffres. Tolérance d’arrondi : 1 %. Virgule ou point acceptés. ${BI ? "Énoncés en anglais : clique sur une phrase pour la traduire." : ""}</p><span class="chip acc" id="exCount">Réussis : ${st.ok} / ${st.done}</span></div>
   ${ch.exos.map((_, i) => exoCard(ch, i)).join("")}`;
 }
 function exoScore(ch, ok) { const st = S.exo[ch.id] || { done: 0, ok: 0 }; st.done++; if (ok) st.ok++; S.exo[ch.id] = st; save(); }
@@ -530,9 +533,9 @@ function bindEnglish() {
 /* ----- exercise books ----- */
 const EBO = {};
 function viewExbook() {
-  return `<header class="chead"><div class="eyebrow">Outils</div><h1>Exercise books — corrigés</h1><div class="fr-t">Corrigés détaillés des exercise books des chapitres 14, 15 et 16</div></header>
-  <p class="muted" style="margin:0">Énoncés résumés en anglais (traduction au clic), puis la correction pas à pas. Cherche d’abord sur papier.</p>
-  ${EXBOOK.map(x => `<article class="study" id="eb-${x.id.replace(".", "-")}"><h3><span class="mono" style="color:var(--accent)">Exercise ${x.id}</span>${x.t[0]} <small>${x.t[1]}</small></h3>
+  return `<header class="chead"><div class="eyebrow">Outils</div><h1>${esc(CFG.exbook.title)}</h1>${CFG.exbook.sub ? `<div class="fr-t">${esc(CFG.exbook.sub)}</div>` : ""}</header>
+  <p class="muted" style="margin:0">Énoncés résumés${BI ? " en anglais (traduction au clic)" : ""}, puis la correction pas à pas. Cherche d’abord sur papier.</p>
+  ${EXBOOK.map(x => `<article class="study" id="eb-${x.id.replace(".", "-")}"><h3><span class="mono" style="color:var(--accent)">${BI ? "Exercise" : "Exercice"} ${x.id}</span>${en(x.t)} <small>${frOf(x.t)}</small></h3>
     <div class="intro">${x.stmt}</div>
     <div class="steps">${x.parts.map((p, k) => { const o = (EBO[x.id] || [])[k]; return `<div class="step"><div class="sq"><span>${tr(p.q)}</span></div>${o ? `<div class="sa">${p.a}</div>` : ""}<div class="row"><button class="btn sm ${o ? "ghost" : ""}" data-ebp="${x.id}" data-k="${k}">${o ? "Masquer" : "Voir la correction"}</button></div></div>`; }).join("")}</div>
   </article>`).join("")}`;
@@ -547,7 +550,7 @@ function viewExam() {
   const head = `<header class="chead"><div class="eyebrow">Entraînement</div><h1>Examen blanc</h1></header>`;
   if (!EX) {
     return `${head}<div class="panel setup">
-      <p class="muted" style="margin:0">Questions tirées au hasard dans les chapitres choisis, réparties équitablement (et entre niveaux en mode « Tous niveaux »). Aucune correction avant la fin. Le bouton « Traduire » reste disponible : essaie de t’en passer.</p>
+      <p class="muted" style="margin:0">Questions tirées au hasard dans les chapitres choisis, réparties équitablement (et entre niveaux en mode « Tous niveaux »). Aucune correction avant la fin. ${BI ? "Le bouton « Traduire » reste disponible : essaie de t’en passer." : ""}</p>
       <div class="grid">
         <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Chapitres</legend>${CHAPTERS.map(c => `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400"><input type="checkbox" class="exch" value="${c.id}" checked> Ch. ${c.num} · ${esc(c.title)}</label>`).join("")}</fieldset>
         <label for="exLvl">Niveau<select class="select" id="exLvl">${LEVELS.filter(([v]) => v !== "prog").map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
@@ -574,7 +577,7 @@ function examResult() {
   return `<div class="qcard"><div class="result">${ring(p)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} · ${String(r1(20 * good / n)).replace(".", ",")} / 20</h2><p class="muted" style="margin:0">Temps : ${clock()}</p><div class="bychap">${per}</div>
   <div class="row" style="justify-content:center"><button class="btn primary" id="exRestart">Nouvel examen</button></div></div></div>
   <h3 style="font-size:18px">Sujets de rédaction</h3>
-  <p class="muted" style="margin:0">Un sujet par chapitre : rédige en anglais, puis ouvre le corrigé.</p>
+  <p class="muted" style="margin:0">Un sujet par chapitre : rédige${BI ? " en anglais" : ""}, puis ouvre le corrigé.</p>
   ${EX.open.map((o, k) => openItem(o, k + 1)).join("")}
   <h3 style="font-size:18px">Correction détaillée</h3>
   <div class="review">${EX.items.map((x, k) => reviewItem(x, k)).join("")}</div>`;
@@ -627,7 +630,7 @@ function viewErrors() {
   const ids = Object.keys(S.wrong).filter(id => QBYID[id]);
   if (!ids.length) return `${head}<div class="panel empty">Aucune erreur enregistrée. Les questions ratées apparaîtront ici et disparaîtront quand tu les réussiras.</div>`;
   return `${head}<div class="row between"><p class="muted" style="margin:0">${ids.length} question(s) ratée(s). Une question réussie sort de la liste.</p><button class="btn primary" id="errGo">Refaire toutes mes erreurs</button></div>
-  ${CHAPTERS.map(ch => { const l = ids.filter(id => QBYID[id].ch === ch.id); return l.length ? `<h3 style="font-size:18px">Ch. ${ch.num} · ${esc(ch.title)} <span class="chip down">${l.length}</span></h3><div class="review">${l.map(id => { const q = QBYID[id]; return `<div class="ritem"><div class="q">${q.q[0]}<div class="ofr">${q.q[1]}</div></div><div class="a">Bonne réponse : ${q.o[0][0]}</div><div class="muted">${q.e}</div></div>`; }).join("")}</div>` : ""; }).join("")}`;
+  ${CHAPTERS.map(ch => { const l = ids.filter(id => QBYID[id].ch === ch.id); return l.length ? `<h3 style="font-size:18px">Ch. ${ch.num} · ${esc(ch.title)} <span class="chip down">${l.length}</span></h3><div class="review">${l.map(id => { const q = QBYID[id]; return `<div class="ritem"><div class="q">${q.q[0]}${q.q[1] ? `<div class="ofr">${q.q[1]}</div>` : ""}</div><div class="a">Bonne réponse : ${q.o[0][0]}</div><div class="muted">${q.e}</div></div>`; }).join("")}</div>` : ""; }).join("")}`;
 }
 function bindErrors() {
   const b = $("#errGo"); if (b) b.onclick = () => { startErrQuiz(); render(); };
@@ -649,7 +652,7 @@ function render() {
   bind(r.ch);
   if (key !== lastRouteKey) { window.scrollTo({ top: 0 }); lastRouteKey = key; }
   setMenu(false);
-  document.title = (r.ch ? `Ch. ${r.ch.num} · ` : "") + "Révisions Corporate Finance";
+  document.title = (r.ch ? `Ch. ${r.ch.num} · ` : "") + "Révisions " + CFG.name;
 }
 function setMenu(v) { menuOpen = v; $("#app").classList.toggle("menu-open", v); $("#scrim").hidden = !v; }
 function toggleQfr() { S.qfr = !S.qfr; save(); const r = parseRoute(); if (r.view === "exos") { $$(".exo").forEach(el => rerenderExo(r.ch, +el.dataset.exo)); } else render(); }
@@ -672,7 +675,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   const inQuiz = (r.view === "qcm" || r.view === "errors") && QZ && !QZ.done && $("#quiz") && $(".qcard .opts");
-  if ((inQuiz || (r.view === "exam" && EX && !EX.done)) && e.key.toLowerCase() === "t") { toggleQfr(); return; }
+  if (BI && (inQuiz || (r.view === "exam" && EX && !EX.done)) && e.key.toLowerCase() === "t") { toggleQfr(); return; }
   if (inQuiz) {
     const n = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
     if (n !== undefined) { const it = QZ.items[QZ.i]; if (it.pick === null && it.order[n] !== undefined) answerQuiz(it.order[n]); }
@@ -690,8 +693,9 @@ document.addEventListener("keydown", e => {
 function boot() {
   $("#menuBtn").onclick = () => setMenu(!menuOpen);
   $("#scrim").onclick = () => setMenu(false);
-  const fa = $("#frAll"); fa.checked = !!S.frAll; document.body.classList.toggle("fr-all", !!S.frAll);
-  fa.onchange = () => { S.frAll = fa.checked; save(); document.body.classList.toggle("fr-all", S.frAll); };
+  if (!BI) { const sw = $("#frAll"); if (sw) sw.closest("label").hidden = true; $$(".side-foot span").forEach(x => { if (/phrase anglaise/.test(x.textContent)) x.hidden = true; }); }
+  const fa = $("#frAll"); if (fa) fa.checked = !!S.frAll; document.body.classList.toggle("fr-all", !!S.frAll);
+  if (fa) fa.onchange = () => { S.frAll = fa.checked; save(); document.body.classList.toggle("fr-all", S.frAll); };
   $("#resetBtn").onclick = () => {
     const box = $("#resetBox");
     box.innerHTML = `<div class="confirm">Effacer toute ta progression ? <button class="btn sm down" id="resetYes">Oui, effacer</button><button class="btn sm ghost" id="resetNo">Annuler</button></div>`;

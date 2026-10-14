@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Révisions {{NAME}}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../engine/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Navigation">
+    <a class="brand" href="#home">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="var(--accent)"/><rect x="7" y="18" width="5" height="9" fill="var(--accent-ink)"/><rect x="14.5" y="12" width="5" height="15" fill="var(--amber)"/><rect x="22" y="7" width="5" height="20" fill="var(--accent-ink)"/></svg>
+      <span><b>{{NAME}}</b><small>{{SUB}}</small></span>
+    </a>
+    <a class="btn sm ghost" href="../index.html" style="justify-content:flex-start;margin:-6px 6px 0">← Toutes les matières</a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <label class="switch"><input type="checkbox" id="frAll"> Afficher toutes les traductions</label>
+      <span>Astuce : clique sur une phrase anglaise pour voir sa traduction.</span>
+      <span>Progression enregistrée dans ce navigateur uniquement.</span>
+      <div><button class="btn sm ghost" id="resetBtn">Réinitialiser la progression</button></div>
+      <div id="resetBox"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div style="min-width:0">
+    <div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Ouvrir le menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><b>Révisions {{NAME}}</b></div>
+    <main class="main"><div class="wrap" id="wrap"></div></main>
+  </div>
+</div>
+<script>
+/* Configuration de la matière, lue par ../engine/app.js */
+const SUBJECT = {
+  key: "{{KEY}}",
+  name: "{{NAME}}",
+  bilingual: {{BILINGUAL}},
+  eyebrow: "{{NAME}} · révisions",
+  h1: "Réviser <em>{{NAME}}</em>",
+  intro: "{{INTRO}}",
+  tape: [],
+  search: "Chercher une notion…",
+  exbook: { title: "Corrigés des TD", sub: "" }
+};
+</script>
+<script src="../engine/helpers.js"></script>
+<!-- chapitres : un fichier data/chN.js par chapitre (ajoutés par new_subject.py) -->
+{{CHAPTER_SCRIPTS}}
+<script src="js/gen.js"></script>
+<script src="../engine/app.js"></script>
+</body>
+</html>
