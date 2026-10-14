@@ -61,6 +61,69 @@ Object.assign(GEN, {
     };
   },
 
+  /* ===================== Ch. 4 ===================== */
+  annuity() {
+    const r = pick([0.03, 0.04, 0.05, 0.06, 0.08, 0.1]), n = pick([3, 5, 8, 10, 15, 20, 25, 30]), ask = pick(["pv", "fv", "loan", "save"]);
+    const af = (1 - (1 + r) ** -n) / r, ff = ((1 + r) ** n - 1) / r;
+    if (ask === "loan" || ask === "save") {
+      const amt = pick([50000, 100000, 150000, 200000, 250000]), c = ask === "loan" ? amt / af : amt / ff;
+      return {
+        title: ask === "loan" ? ["Loan payment (annuity)", "Échéance d’un emprunt (annuité)"] : ["Saving for a target (annuity FV)", "Épargner pour un objectif (VF d’annuité)"],
+        html: ask === "loan" ? S2(`You borrow ${dl(amt)} for ${n} years at ${pctS(r)}, repaid with constant annual payments, the first one in one year. What is the annual payment?`, `Vous empruntez ${dl(amt)} sur ${n} ans à ${pctS(r)}, remboursés par annuités constantes, la première dans un an. Quelle est l’annuité ?`)
+          : S2(`You want to have ${dl(amt)} at date ${n}. You save a constant amount at the end of each year for ${n} years at ${pctS(r)}. How much must you save each year?`, `Vous voulez disposer de ${dl(amt)} à la date ${n}. Vous épargnez un montant constant à la fin de chaque année pendant ${n} ans à ${pctS(r)}. Combien épargner chaque année ?`),
+        kind: "num", answer: c, unit: "$",
+        sol: ask === "loan"
+          ? F("Loan = PV of the payments", `${fmt0(amt)} = C × (1/${fmtN(r)})(1 − 1/${fmtN(1 + r)}<sup>${n}</sup>) = C × ${fmtN(af, 4)}`) + F("Payment", `C = ${fmt0(amt)} / ${fmtN(af, 4)} = <b>${dl(rnd2(c))}</b>`, ["The bank lends the PV of the constant annuity of payments.", "La banque prête la VA de l’annuité constante des remboursements."])
+          : F("Target = FV of the savings", `${fmt0(amt)} = C × ((${fmtN(1 + r)}<sup>${n}</sup> − 1)/${fmtN(r)}) = C × ${fmtN(ff, 4)}`) + F("Saving", `C = ${fmt0(amt)} / ${fmtN(ff, 4)} = <b>${dl(rnd2(c))}</b>`, ["The target is at date N: use the FV of the annuity, not its PV.", "L’objectif est à la date N : on utilise la VF de l’annuité, pas sa VA."])
+      };
+    }
+    const c = pick([500, 1000, 2000, 2500, 5000, 10000]), pv = c * af, fv = c * ff;
+    return {
+      title: ask === "pv" ? ["Present value of an annuity", "Valeur actuelle d’une annuité"] : ["Future value of an annuity", "Valeur future d’une annuité"],
+      html: S2(`An investment pays ${dl(c)} at the end of each year for ${n} years. r = ${pctS(r)}. ${ask === "pv" ? "What is it worth today?" : `What is it worth at date ${n}?`}`, `Un placement verse ${dl(c)} à la fin de chaque année pendant ${n} ans. r = ${pctS(r)}. ${ask === "pv" ? "Combien vaut-il aujourd’hui ?" : `Combien vaut-il à la date ${n} ?`}`),
+      kind: "num", answer: ask === "pv" ? pv : fv, unit: "$",
+      sol: ask === "pv"
+        ? F("PV of a constant annuity", `${fmt0(c)} × (1/${fmtN(r)})(1 − 1/${fmtN(1 + r)}<sup>${n}</sup>) = <b>${dl(rnd2(pv))}</b>`, ["An annuity is a constant cashflow C paid every period for N periods; first payment at date 1.", "Une annuité est un flux constant C versé à chaque période pendant N périodes ; premier versement à la date 1."])
+        : F("FV of a constant annuity", `${fmt0(c)} × (1/${fmtN(r)})(${fmtN(1 + r)}<sup>${n}</sup> − 1) = <b>${dl(rnd2(fv))}</b>`) + F("Check", `PV × (1 + r)<sup>N</sup> = ${fmtN(pv)} × ${fmtN(1 + r)}<sup>${n}</sup> = ${fmtN(fv)}`)
+    };
+  },
+  perpetuity() {
+    const kind = pick(["const", "today", "delayed", "growing", "justpaid"]), r = pick([0.04, 0.05, 0.06, 0.08, 0.1]), c = pick([100, 500, 1000, 2000, 5000]);
+    const g = pick([0.01, 0.02, 0.03]), t = pick([2, 3, 4, 5]);
+    const ans = { const: c / r, today: c + c / r, delayed: c / r / (1 + r) ** (t - 1), growing: c / (r - g), justpaid: c * (1 + g) / (r - g) }[kind];
+    const txt = {
+      const: [`${dl(c)} per year forever, first payment in one year`, `${dl(c)} par an indéfiniment, premier versement dans un an`],
+      today: [`${dl(c)} per year forever, first payment today`, `${dl(c)} par an indéfiniment, premier versement aujourd’hui`],
+      delayed: [`${dl(c)} per year forever, first payment at date ${t}`, `${dl(c)} par an indéfiniment, premier versement à la date ${t}`],
+      growing: [`${dl(c)} next year, then growing at ${pctS(g)} per year forever`, `${dl(c)} l’an prochain, puis en hausse de ${pctS(g)} par an indéfiniment`],
+      justpaid: [`a cash flow of ${dl(c)} has just been paid; future cash flows grow at ${pctS(g)} per year forever`, `un flux de ${dl(c)} vient d’être versé ; les flux futurs croissent de ${pctS(g)} par an indéfiniment`]
+    }[kind];
+    const sol = {
+      const: F("Constant perpetuity", `PV = C/r = ${fmt0(c)}/${fmtN(r)} = <b>${dl(rnd2(ans))}</b>`),
+      today: F("Payment today + perpetuity from date 1", `PV = C + C/r = ${fmt0(c)} + ${fmt0(c)}/${fmtN(r)} = <b>${dl(rnd2(ans))}</b>`, ["C/r values the payments from date 1 on; the payment of today is added undiscounted.", "C/r valorise les versements à partir de la date 1 ; celui d’aujourd’hui s’ajoute sans actualisation."]),
+      delayed: F(`Value at date ${t - 1}`, `C/r = ${fmt0(c)}/${fmtN(r)} = ${dl(c / r)}`) + F("Value today", `${fmtN(c / r)} / ${fmtN(1 + r)}<sup>${t - 1}</sup> = <b>${dl(rnd2(ans))}</b>`, [`C/r gives the value one period before the first payment, i.e. at date ${t - 1}, not ${t}.`, `C/r donne la valeur une période avant le premier versement, soit à la date ${t - 1}, pas ${t}.`]),
+      growing: F("Growing perpetuity (r > g)", `PV = C/(r − g) = ${fmt0(c)}/(${fmtN(r)} − ${fmtN(g)}) = <b>${dl(rnd2(ans))}</b>`),
+      justpaid: F("First future cash flow", `C = ${fmt0(c)} × ${fmtN(1 + g)} = ${dl(c * (1 + g))}`) + F("Growing perpetuity (r > g)", `PV = ${fmtN(c * (1 + g))}/(${fmtN(r)} − ${fmtN(g)}) = <b>${dl(rnd2(ans))}</b>`, ["C is the cash flow at date 1, not the one just paid.", "C est le flux de la date 1, pas celui qui vient d’être versé."])
+    }[kind];
+    return {
+      title: kind === "growing" || kind === "justpaid" ? ["Growing perpetuity", "Perpétuité croissante"] : ["Constant perpetuity", "Perpétuité constante"],
+      html: S2(`An asset pays ${txt[0]}. The discount rate is ${pctS(r)}. What is it worth today?`, `Un actif verse ${txt[1]}. Le taux d’actualisation est de ${pctS(r)}. Combien vaut-il aujourd’hui ?`),
+      kind: "num", answer: ans, unit: "$", sol
+    };
+  },
+  npvstream() {
+    const r = pick([0.06, 0.08, 0.1, 0.12]), n = pick([3, 4, 5]), cfs = Array.from({ length: n }, () => rint(4, 16) * 50);
+    const pvs = cfs.map((c, i) => c / (1 + r) ** (i + 1)), pv = pvs.reduce((a, b) => a + b, 0), cost = Math.round(pv * rndf(0.85, 1.15) / 50) * 50, npv = pv - cost;
+    return {
+      title: ["NPV of a stream of cash flows", "NPV d’une série de flux"],
+      html: S2(`An investment costs ${dl(cost)} today and pays the cash flows below at the end of each year. r = ${pctS(r)}. What is its NPV?`, `Un investissement coûte ${dl(cost)} aujourd’hui et rapporte les flux ci-dessous en fin d’année. r = ${pctS(r)}. Quelle est sa NPV ?`) +
+        tab(["Date", "0", ...cfs.map((c, i) => String(i + 1))], [["Cash flow", fmt0(-cost), ...cfs.map(fmt0)]]),
+      kind: "num", answer: npv, unit: "$",
+      sol: tab(["Date", "Cash flow", "PV"], [["0", fmt0(-cost), fmtN(-cost)], ...cfs.map((c, i) => [String(i + 1), fmt0(c), `${fmt0(c)}/${fmtN(1 + r)}<sup>${i + 1}</sup> = ${fmtN(pvs[i])}`])]) +
+        F("NPV = PV (all cash flows)", `−${fmt0(cost)} + ${fmtN(pv)} = <b>${npv < 0 ? "−" : ""}${dl(Math.abs(rnd2(npv)))}</b>`, [npv > 0 ? "NPV > 0: accept the investment." : "NPV < 0: reject the investment.", npv > 0 ? "NPV > 0 : on accepte l’investissement." : "NPV < 0 : on rejette l’investissement."])
+    };
+  },
+
   /* ===================== Ch. 5 ===================== */
   phoneplan() {
     const n = pick([3, 4, 5]), pay = pick([10000, 12000, 15000, 20000]), kd = pick([0.05, 0.06, 0.07]), ke = pick([0.09, 0.1, 0.12]), cb = 0.01, sav = 0.02;
