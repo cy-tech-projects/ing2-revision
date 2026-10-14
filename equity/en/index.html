@@ -1,0 +1,1602 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Equity Markets Revision</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Layout : poste de travail — rail de navigation à gauche, plan de travail central façon fiche de marché */
+:root {
+  --bg: #f3f4ef;
+  --surface: #ffffff;
+  --surface-2: #eaece5;
+  --ink: #17201c;
+  --muted: #5b6661;
+  --line: #d9ddd4;
+  --accent: #0d5c63;
+  --accent-ink: #ffffff;
+  --accent-soft: #dcecec;
+  --amber: #b97900;
+  --amber-soft: #fbefd2;
+  --up: #1d7f47;
+  --up-soft: #e0f1e6;
+  --down: #c0392f;
+  --down-soft: #f8e1de;
+  --shadow: 0 1px 2px rgba(20, 30, 25, .06), 0 4px 16px rgba(20, 30, 25, .05);
+  --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --r: 10px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2724; --ink: #e5ebe7; --muted: #95a39c; --line: #2a3531;
+    --accent: #5cb8bd; --accent-ink: #08201f; --accent-soft: #173335; --amber: #f0c14d; --amber-soft: #3a3016;
+    --up: #4cc283; --up-soft: #163324; --down: #f07468; --down-soft: #3d1c19;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1513; --surface: #161e1b; --surface-2: #1d2724; --ink: #e5ebe7; --muted: #95a39c; --line: #2a3531;
+  --accent: #5cb8bd; --accent-ink: #08201f; --accent-soft: #173335; --amber: #f0c14d; --amber-soft: #3a3016;
+  --up: #4cc283; --up-soft: #163324; --down: #f07468; --down-soft: #3d1c19;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 6px 20px rgba(0, 0, 0, .25);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 16px; line-height: 1.55; margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+h1, h2, h3, h4 { font-family: var(--f-display); text-wrap: balance; line-height: 1.15; margin: 0; }
+.mono, .num { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+
+/* ---------- shell ---------- */
+.app { display: grid; grid-template-columns: 272px minmax(0, 1fr); min-height: 100%; }
+.side { position: sticky; top: env(safe-area-inset-top, 0px); height: 100vh; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--line); padding: 20px 14px 32px; display: flex; flex-direction: column; gap: 18px; }
+.brand { display: flex; gap: 10px; align-items: center; padding: 0 6px; text-decoration: none; color: var(--ink); }
+.brand-mark { width: 34px; height: 34px; flex: none; }
+.brand b { display: block; font-family: var(--f-display); font-stretch: 112%; font-weight: 800; font-size: 15px; letter-spacing: .01em; line-height: 1.1; }
+.brand small { color: var(--muted); font-size: 12px; }
+.nav { display: flex; flex-direction: column; gap: 2px; }
+.nav-label { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); padding: 10px 8px 4px; }
+.nav a { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+.nav a:hover { background: var(--surface-2); }
+.nav a.on { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav a .tick { font-family: var(--f-mono); font-size: 11px; color: var(--muted); margin-left: auto; }
+.nav .chap { font-weight: 700; }
+.nav .chap .n { font-family: var(--f-mono); font-size: 12px; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 6px; background: var(--surface-2); color: var(--muted); flex: none; }
+.nav .chap.on .n { background: var(--accent); color: var(--accent-ink); }
+.nav .sub { padding-left: 42px; font-size: 14px; color: var(--muted); }
+.nav .sub.on { color: var(--accent); background: transparent; font-weight: 700; }
+.side-foot { margin-top: auto; font-size: 12.5px; color: var(--muted); padding: 0 8px; display: grid; gap: 8px; }
+
+.topbar { display: none; }
+.main { min-width: 0; padding-block: 28px 64px; padding-inline: clamp(16px, 4vw, 48px); }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 22px; }
+
+@media (max-width: 900px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .side { position: fixed; z-index: 40; inset: 0 auto 0 0; width: min(300px, 86vw); height: 100%; transform: translateX(-102%); transition: transform .22s ease; box-shadow: var(--shadow); padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+  .app.menu-open .side { transform: none; }
+  .scrim { position: fixed; inset: 0; z-index: 30; background: rgba(0, 0, 0, .35); }
+  .topbar { display: flex; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; align-items: center; gap: 12px; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+  .topbar b { font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: 15px; }
+  .main { padding-block: 18px 56px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* ---------- generic ---------- */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 14.5px; font-weight: 600; text-decoration: none; line-height: 1.2; }
+.btn:hover { border-color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { background: transparent; }
+.btn.up { background: var(--up-soft); border-color: var(--up); color: var(--up); }
+.btn.down { background: var(--down-soft); border-color: var(--down); color: var(--down); }
+.btn.sm { padding: 5px 10px; font-size: 13px; }
+.btn[disabled] { opacity: .45; cursor: not-allowed; }
+.icon-btn { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; width: 38px; height: 38px; display: grid; place-items: center; cursor: pointer; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.row.end { justify-content: flex-end; }
+.row.between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 13.5px; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; padding: 3px 9px; border-radius: 999px; background: var(--surface-2); color: var(--muted); border: 1px solid transparent; white-space: nowrap; }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+.chip.up { background: var(--up-soft); color: var(--up); }
+.chip.down { background: var(--down-soft); color: var(--down); }
+.chip.amber { background: var(--amber-soft); color: var(--amber); }
+button.chip { cursor: pointer; }
+button.chip.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); font-weight: 700; }
+.select, .input { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; padding: 8px 10px; min-width: 0; max-width: 100%; }
+.input:focus, .select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.meter { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: inherit; }
+.meter.up i { background: var(--up); }
+.meter.amber i { background: var(--amber); }
+.empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+
+/* ---------- home ---------- */
+.hero { display: grid; gap: 14px; padding: 6px 0 4px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; font-stretch: 115%; letter-spacing: -.01em; }
+.hero h1 em { font-style: normal; color: var(--accent); }
+.hero p { max-width: 62ch; color: var(--muted); margin: 0; font-size: 17px; }
+.tape { display: flex; gap: 0; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-size: 13px; white-space: nowrap; color: var(--muted); }
+.tape-track { display: flex; gap: 28px; padding: 8px 0; animation: tape 48s linear infinite; }
+.tape span b { color: var(--ink); font-weight: 600; }
+.tape .u { color: var(--up); } .tape .d { color: var(--down); }
+@keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 12px 14px; }
+.stat .v { font-family: var(--f-mono); font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.stat .l { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.chapters { display: grid; gap: 14px; }
+.chcard { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 18px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+.chcard .big { font-family: var(--f-display); font-weight: 800; font-stretch: 125%; font-size: 64px; line-height: .9; color: var(--accent); }
+.chcard h2 { font-size: 22px; font-weight: 800; font-stretch: 108%; }
+.chcard .en { font-size: 13px; color: var(--muted); font-style: italic; }
+.chcard p { margin: 8px 0 12px; color: var(--muted); font-size: 15px; }
+.progress3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 14px; }
+.progress3 .lab { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--muted); margin-bottom: 4px; gap: 6px; }
+.progress3 .lab b { font-family: var(--f-mono); color: var(--ink); font-weight: 600; }
+@media (max-width: 640px) { .chcard { grid-template-columns: minmax(0, 1fr); gap: 6px; } .chcard .big { font-size: 44px; } .progress3 { grid-template-columns: minmax(0, 1fr); gap: 8px; } }
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+@media (max-width: 640px) { .duo { grid-template-columns: minmax(0, 1fr); } }
+.duo .panel h3 { font-size: 19px; font-weight: 800; margin-bottom: 6px; }
+.duo .panel p { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+
+/* ---------- chapter header + tabs ---------- */
+.chead { display: grid; gap: 6px; }
+.chead h1 { font-size: clamp(26px, 4vw, 36px); font-weight: 800; font-stretch: 112%; }
+.tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+.tabs a { padding: 10px 14px; text-decoration: none; color: var(--muted); font-weight: 600; font-size: 14.5px; border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap; }
+.tabs a.on { color: var(--accent); border-color: var(--accent); }
+.tabs a:hover { color: var(--ink); }
+
+/* ---------- fiche ---------- */
+.toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc a { text-decoration: none; }
+.sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; scroll-margin-top: 70px; }
+.sec > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: baseline; gap: 12px; }
+.sec > summary::-webkit-details-marker { display: none; }
+.sec > summary .sn { font-family: var(--f-mono); color: var(--accent); font-size: 14px; flex: none; }
+.sec > summary h3 { font-size: 19px; font-weight: 700; flex: 1; min-width: 0; }
+.sec > summary .chev { transition: transform .2s; color: var(--muted); flex: none; }
+.sec[open] > summary .chev { transform: rotate(90deg); }
+.sec .body { padding: 0 20px 20px; border-top: 1px solid var(--line); }
+.body { font-size: 15.5px; }
+.body h4 { font-size: 16px; font-weight: 800; margin: 20px 0 8px; font-stretch: 105%; }
+.body p { margin: 10px 0; max-width: 75ch; }
+.body ul, .body ol { padding-left: 22px; margin: 10px 0; display: grid; gap: 5px; }
+.body li { max-width: 75ch; }
+.body b { color: var(--ink); }
+.body table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 14.5px; }
+.body th, .body td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+.body th { background: var(--surface-2); font-family: var(--f-display); font-weight: 700; }
+.body table { display: block; overflow-x: auto; }
+.tablewrap { overflow-x: auto; }
+.note { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
+.note.up { background: var(--up-soft); }
+.note.down { background: var(--down-soft); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.two .note { margin: 0; }
+@media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
+.formulas { display: grid; gap: 8px; margin: 12px 0; }
+.formula { font-family: var(--f-mono); font-size: 14px; background: var(--surface-2); border-left: 3px solid var(--amber); padding: 10px 12px; border-radius: 0 8px 8px 0; overflow-x: auto; }
+.formula span { color: var(--amber); font-weight: 700; }
+.formula small { display: block; font-family: var(--f-body); font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+.sec-foot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0; }
+.pgrid.two-col { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 700px) { .pgrid, .pgrid.two-col { grid-template-columns: minmax(0, 1fr); } }
+.pcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg); }
+.pcard p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.pc svg { display: block; }
+
+/* candles */
+svg .cu { fill: var(--up); stroke: var(--up); }
+svg .cd { fill: var(--down); stroke: var(--down); }
+svg .cn { fill: var(--ink); stroke: var(--ink); }
+svg .wick { stroke-width: 1.6; }
+svg .gl { stroke: var(--line); stroke-width: 1; }
+svg .lbl { fill: var(--muted); font-family: var(--f-mono); font-size: 11px; }
+svg .zz { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linejoin: round; }
+svg .zzp { fill: var(--surface); stroke: var(--accent); stroke-width: 2; }
+svg .ref { stroke: var(--amber); stroke-width: 1.4; stroke-dasharray: 5 4; }
+svg .now { fill: var(--amber); }
+svg .area { fill: var(--accent-soft); stroke: none; }
+svg .curve { fill: none; stroke: var(--accent); stroke-width: 2.4; }
+svg .dot { fill: var(--amber); stroke: var(--surface); stroke-width: 2; }
+svg .axis { stroke: var(--muted); stroke-width: 1; }
+
+/* ---------- flashcards ---------- */
+.fc-wrap { display: grid; gap: 14px; }
+.flash { perspective: 1400px; cursor: pointer; min-height: 260px; }
+.flash-inner { position: relative; min-height: 260px; transition: transform .45s cubic-bezier(.2, .7, .2, 1); transform-style: preserve-3d; }
+.flash.flipped .flash-inner { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; box-shadow: var(--shadow); padding: 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; overflow-y: auto; }
+.face.back { transform: rotateY(180deg); background: var(--surface); border-color: var(--accent); }
+.face .term { font-family: var(--f-display); font-weight: 800; font-stretch: 110%; font-size: clamp(22px, 4vw, 30px); }
+.face .def { font-size: 17px; max-width: 60ch; }
+.face .hint { position: absolute; bottom: 10px; font-size: 12px; color: var(--muted); font-family: var(--f-mono); }
+.face .tag { position: absolute; top: 12px; left: 14px; }
+.face .st { position: absolute; top: 12px; right: 14px; }
+.kbd { font-family: var(--f-mono); font-size: 11.5px; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; color: var(--muted); }
+.gloss { display: grid; gap: 8px; }
+.gitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; }
+.gitem b { font-family: var(--f-display); font-size: 16px; }
+.gitem p { margin: 4px 0 0; font-size: 14.5px; color: var(--muted); }
+.gitem mark { background: var(--amber-soft); color: inherit; border-radius: 3px; }
+
+/* ---------- quiz ---------- */
+.qhead { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.qcard { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 16px; box-shadow: var(--shadow); }
+.qcard h2 { font-family: var(--f-body); font-weight: 700; font-size: 19px; line-height: 1.4; }
+.opts { display: grid; gap: 8px; }
+.opt { display: grid; grid-template-columns: 30px minmax(0, 1fr) 22px; gap: 10px; align-items: center; text-align: left; width: 100%; padding: 12px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: var(--bg); cursor: pointer; font-size: 15.5px; }
+.opt:hover:not([disabled]) { border-color: var(--accent); }
+.opt .L { font-family: var(--f-mono); font-weight: 700; color: var(--muted); width: 26px; height: 26px; display: grid; place-items: center; border-radius: 6px; background: var(--surface-2); font-size: 13px; }
+.opt.right { border-color: var(--up); background: var(--up-soft); }
+.opt.right .L { background: var(--up); color: var(--surface); }
+.opt.wrong { border-color: var(--down); background: var(--down-soft); }
+.opt.wrong .L { background: var(--down); color: var(--surface); }
+.opt.picked { border-color: var(--accent); background: var(--accent-soft); }
+.opt[disabled] { cursor: default; }
+.explain { border-radius: 10px; padding: 12px 14px; font-size: 15px; }
+.explain.ok { background: var(--up-soft); }
+.explain.ko { background: var(--down-soft); }
+.explain b { display: block; margin-bottom: 2px; }
+.qfig { display: flex; justify-content: center; padding: 6px; background: var(--bg); border-radius: 10px; }
+.result { text-align: center; display: grid; gap: 10px; justify-items: center; padding: 10px 0; }
+.ring { width: 150px; height: 150px; }
+.ring .bgc { fill: none; stroke: var(--surface-2); stroke-width: 12; }
+.ring .fgc { fill: none; stroke-width: 12; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 50% 50%; }
+.ring text { font-family: var(--f-mono); font-size: 30px; font-weight: 700; fill: var(--ink); }
+.review { display: grid; gap: 10px; }
+.ritem { border: 1px solid var(--line); border-left: 4px solid var(--down); border-radius: 8px; padding: 12px 14px; background: var(--surface); font-size: 14.5px; }
+.ritem.ok { border-left-color: var(--up); }
+.ritem .q { font-weight: 700; margin-bottom: 4px; }
+.ritem .a { color: var(--up); }
+.ritem .y { color: var(--down); }
+.setup { display: grid; gap: 14px; }
+.setup .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
+.setup label { display: grid; gap: 6px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+
+/* ---------- open questions ---------- */
+.oq { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); }
+.oq > summary { list-style: none; cursor: pointer; padding: 16px 18px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: start; }
+.oq > summary::-webkit-details-marker { display: none; }
+.oq > summary .qn { font-family: var(--f-mono); color: var(--accent); font-weight: 700; }
+.oq > summary .qt { font-weight: 700; }
+.oq .oqb { padding: 0 18px 18px; display: grid; gap: 12px; }
+.oq textarea { width: 100%; min-height: 130px; resize: vertical; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--bg); line-height: 1.5; }
+.model { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; font-size: 15px; }
+.model h4 { font-size: 14px; font-family: var(--f-mono); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-bottom: 6px; }
+.model p { margin: 0; }
+.kp { display: grid; gap: 6px; }
+.kp label { display: flex; gap: 10px; align-items: flex-start; font-size: 14.5px; cursor: pointer; }
+.kp input { margin-top: 4px; accent-color: var(--up); width: 16px; height: 16px; flex: none; }
+
+/* ---------- exercises ---------- */
+.exo { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 12px; }
+.exo h3 { font-size: 17px; font-weight: 800; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.exo .stmt { font-size: 15.5px; }
+.exo .stmt p { margin: 6px 0; }
+.ansrow { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ansrow .input { width: 160px; font-family: var(--f-mono); }
+.fb { font-weight: 700; }
+.fb.ok { color: var(--up); }
+.fb.ko { color: var(--down); }
+.sol { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; }
+.sol .formula { background: var(--surface); }
+.figbox { overflow-x: auto; background: var(--bg); border-radius: 8px; padding: 8px; display: flex; justify-content: center; }
+.datatable { border-collapse: collapse; font-family: var(--f-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.datatable th, .datatable td { border: 1px solid var(--line); padding: 5px 10px; text-align: right; }
+.datatable th { background: var(--surface-2); font-family: var(--f-body); }
+.lab { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .lab { grid-template-columns: minmax(0, 1fr); } }
+.lab .ctl { display: grid; gap: 12px; }
+.lab .ctl label { display: grid; gap: 4px; font-size: 13.5px; color: var(--muted); }
+.lab .ctl label span { display: flex; justify-content: space-between; }
+.lab .ctl label b { font-family: var(--f-mono); color: var(--ink); }
+.lab input[type=range] { width: 100%; accent-color: var(--accent); }
+.kv { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.kv div { background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.kv small { display: block; color: var(--muted); font-size: 12px; }
+.kv b { font-family: var(--f-mono); font-size: 18px; }
+
+/* exam */
+.qnav { display: flex; flex-wrap: wrap; gap: 5px; }
+.qnav button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); font-family: var(--f-mono); font-size: 12.5px; cursor: pointer; }
+.qnav button.ans { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.qnav button.cur { outline: 2px solid var(--amber); outline-offset: 1px; }
+.timer { font-family: var(--f-mono); font-size: 15px; background: var(--surface-2); padding: 4px 10px; border-radius: 6px; }
+.bychap { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; }
+@media (max-width: 640px) { .bychap { grid-template-columns: minmax(0, 1fr); } }
+.bychap div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; text-align: left; }
+.bychap b { font-family: var(--f-mono); font-size: 20px; }
+.confirm { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--down-soft); border-radius: 8px; padding: 8px 10px; font-size: 13.5px; }
+.bychap.n4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (max-width: 640px) { .bychap.n4 { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- niveaux de difficulté ---------- */
+.chip.lv1 { background: var(--up-soft); color: var(--up); }
+.chip.lv2 { background: var(--accent-soft); color: var(--accent); }
+.chip.lv3 { background: var(--amber-soft); color: var(--amber); }
+.chip.lv4 { background: var(--down-soft); color: var(--down); font-weight: 700; }
+.lvbar { display: inline-flex; gap: 2px; vertical-align: middle; }
+.lvbar i { width: 5px; height: 12px; border-radius: 2px; background: currentColor; opacity: .25; }
+.lvbar i.on { opacity: 1; }
+
+/* ---------- captures des slides ---------- */
+.shot { margin: 14px 0; display: grid; gap: 6px; justify-items: center; }
+.shot img { display: block; max-width: 100%; height: auto; max-height: 420px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: zoom-in; }
+.shot figcaption { font-size: 12.5px; color: var(--muted); text-align: center; max-width: 70ch; }
+.shot.sm img { max-height: 260px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin: 14px 0; align-items: start; }
+.shots .shot { margin: 0; }
+.qfig.img { background: transparent; padding: 0; }
+.qfig .shot { margin: 0; }
+.lightbox { position: fixed; inset: 0; z-index: 80; background: rgba(8, 12, 10, .86); display: grid; place-items: center; padding: 20px; cursor: zoom-out; }
+.lightbox img { max-width: min(1100px, 100%); max-height: 88vh; background: #fff; border-radius: 8px; }
+.lightbox p { color: #e5ebe7; font-size: 13px; text-align: center; margin: 8px 0 0; }
+
+/* ---------- études de cas ---------- */
+.study { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; display: grid; gap: 12px; }
+.study h3 { font-size: 18px; font-weight: 800; display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.study .intro { font-size: 15.5px; }
+.study .intro p { margin: 6px 0; }
+.steps { display: grid; gap: 10px; counter-reset: st; }
+.step { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; background: var(--bg); }
+.step .sq { display: flex; gap: 10px; align-items: baseline; font-weight: 700; }
+.step .sq::before { counter-increment: st; content: counter(st); font-family: var(--f-mono); color: var(--accent); flex: none; }
+.step .sa { margin-top: 10px; background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 15px; }
+.step .sa p { margin: 4px 0; }
+.step .row { margin-top: 8px; }
+.typechip { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* ---------- fiche chandeliers ---------- */
+.sheet { display: grid; gap: 18px; }
+.anat { display: grid; grid-template-columns: minmax(0, 470px) minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 8px; }
+@media (max-width: 860px) { .anat { grid-template-columns: minmax(0, 1fr); } }
+.ctable { border-collapse: collapse; width: 100%; font-size: 14px; }
+.ctable th, .ctable td { border: 1px solid var(--line); padding: 7px 9px; text-align: left; vertical-align: middle; }
+.ctable th { background: var(--surface-2); font-family: var(--f-display); }
+.ctable a { color: var(--ink); text-decoration: none; }
+.ctable .mini { width: 1%; padding: 2px 8px; }
+.cgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); gap: 14px; }
+.ccard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; align-items: start; scroll-margin-top: 70px; }
+@media (max-width: 560px) { .ccard { grid-template-columns: minmax(0, 1fr); } }
+.ccard-figs { display: grid; gap: 10px; justify-items: center; }
+.cfig { display: grid; gap: 4px; justify-items: center; background: var(--bg); border-radius: 8px; padding: 8px 10px; }
+.cfig small { color: var(--muted); font-size: 11.5px; font-family: var(--f-mono); }
+.cname { font-size: 19px; font-weight: 800; margin: 6px 0 8px; }
+.cname small { display: block; font-family: var(--f-body); font-weight: 400; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.sheet.quiz .cname { cursor: pointer; filter: blur(7px); user-select: none; }
+.sheet.quiz .cname.shown { filter: none; }
+.sheet.quiz .cslide { display: none; }
+.ccard dl { margin: 0; display: grid; gap: 4px; font-size: 14px; }
+.ccard dt { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); margin-top: 6px; }
+.ccard dd { margin: 0; }
+.cslide { margin-top: 10px; font-size: 13.5px; }
+.cslide summary { cursor: pointer; color: var(--accent); }
+.drawgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { .drawgrid { grid-template-columns: minmax(0, 1fr); } }
+.opt.drawopt { align-items: center; }
+.opt.drawopt .pc { display: inline-flex; justify-content: center; width: 100%; }
+@media print {
+  .side, .topbar, .tabs, .noprint, .scrim, .cslide { display: none !important; }
+  .app { display: block; }
+  .main { padding: 0; }
+  body { background: #fff; }
+  .ccard, .panel { break-inside: avoid; }
+  .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Navigation">
+    <a class="brand" href="#home">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect x="0" y="0" width="34" height="34" rx="8" fill="var(--accent)"/><line x1="10" y1="7" x2="10" y2="26" stroke="var(--accent-ink)" stroke-width="1.6"/><rect x="7" y="12" width="6" height="9" fill="var(--accent-ink)"/><line x1="17" y1="5" x2="17" y2="22" stroke="var(--amber)" stroke-width="1.6"/><rect x="14" y="8" width="6" height="10" fill="var(--amber)"/><line x1="24" y1="9" x2="24" y2="29" stroke="var(--accent-ink)" stroke-width="1.6"/><rect x="21" y="14" width="6" height="11" fill="none" stroke="var(--accent-ink)" stroke-width="1.6"/></svg>
+      <span><b>Equity Markets</b><small>Revision · Ch. 1 to 4</small></span>
+    </a>
+    <a class="btn sm ghost" href="../../index.html" style="justify-content:flex-start;margin:-6px 6px 0">← All subjects</a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <a class="btn sm" id="langLink" href="../index.html" hreflang="fr" lang="fr">🇫🇷 Version française</a>
+      <span>Progress is saved in this browser only.</span>
+      <div><button class="btn sm ghost" id="resetBtn">Reset progress</button></div>
+      <div id="resetBox"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div style="min-width:0">
+    <div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Open the menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><b>Equity Markets Revision</b></div>
+    <main class="main"><div class="wrap" id="wrap"></div></main>
+  </div>
+</div>
+<script>
+const CHAPTERS = [];
+const PRACTICE = {};
+/* capture d’une slide insérée dans une fiche : FIG("c4-p010", "légende") */
+const FIG = (id, cap, cls = "") => {
+  const m = /^c(\d)-p0*(\d+)$/.exec(id), src = m ? `Chapter ${m[1]} · slide ${m[2]}` : "";
+  return `<figure class="shot ${cls}"><img src="../img/${id}.webp" alt="${cap}" loading="lazy" data-zoom="${cap} — ${src}"><figcaption>${cap} · ${src}</figcaption></figure>`;
+};
+</script>
+<script src="../data/en/ch1.js"></script>
+<script src="../data/en/ch1-practice.js"></script>
+<script src="../data/en/ch2.js"></script>
+<script src="../data/en/ch2-practice.js"></script>
+<script src="../data/en/ch3.js"></script>
+<script src="../data/en/ch3-candles.js"></script>
+<script src="../data/en/ch3-practice.js"></script>
+<script src="../data/en/ch4.js"></script>
+<script src="../data/en/ch4-practice.js"></script>
+<script src="../js/chartlab.js"></script>
+<script>
+"use strict";
+/* ===================== utilitaires ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = (x, d = 2) => Number(x).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d });
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rint = (a, b) => Math.floor(rnd(a, b + 1));
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const round = (x, d = 2) => Math.round(x * 10 ** d) / 10 ** d;
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+
+/* ===================== données ===================== */
+CHAPTERS.forEach(ch => {
+  Object.assign(ch, { qcm: [], open: [], studies: [] }, PRACTICE[ch.id] || {});
+  ch.qcm.forEach((q, i) => { q.id = ch.id + "q" + i; q.ch = ch.id; q.lv = q.lv || 2; if (q.a === undefined) q.a = 0; });
+  ch.defs.forEach((d, i) => { d.id = ch.id + "d" + i; d.ch = ch.id; });
+  ch.open.forEach((o, i) => { o.id = ch.id + "o" + i; o.ch = ch.id; o.lv = o.lv || 2; });
+  ch.studies.forEach((t, i) => { t.id = ch.id + "s" + i; t.ch = ch.id; });
+});
+const LV = ["", "Easy", "Medium", "Hard", "Expert"];
+const lvChip = lv => `<span class="chip lv${lv}" title="Level ${lv}/4"><span class="lvbar" aria-hidden="true">${[1, 2, 3, 4].map(k => `<i class="${k <= lv ? "on" : ""}"></i>`).join("")}</span>${LV[lv]}</span>`;
+const OTYPES = { def: "Definition", analyse: "Analysis", compare: "Comparison", calcul: "Calculation", graph: "Chart", cas: "Case study", debat: "Discussion" };
+/* captures des slides : "c3-p016" → img/c3-p016.webp, légende « Ch. 3 · slide 16 » */
+function shot(id, cap, cls = "") {
+  const m = /^c(\d)-p0*(\d+)$/.exec(id), src = m ? `Chapter ${m[1]} · slide ${m[2]}` : "";
+  return `<figure class="shot ${cls}"><img src="../img/${id}.webp" alt="${esc(cap || "Course chart")}" loading="lazy" data-zoom="${esc(cap ? cap + " — " + src : src)}"><figcaption>${cap ? esc(cap) + " · " : ""}${src}</figcaption></figure>`;
+}
+const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+const ALLQ = CHAPTERS.flatMap(c => c.qcm);
+const QBYID = Object.fromEntries(ALLQ.map(q => [q.id, q]));
+const OBYID = Object.fromEntries(CHAPTERS.flatMap(c => c.open).map(o => [o.id, o]));
+const secName = (ch, sid) => (ch.sections.find(s => s.id === sid) || {}).t || "";
+const TABS = [["cours", "Course notes"], ["defs", "Definitions"], ["qcm", "MCQ"], ["open", "Open questions"], ["etudes", "Case studies"], ["exos", "Exercises"]];
+const tabsFor = ch => ch.id === "ch3" ? [TABS[0], ["bougies", "Candlestick sheet"], ["graph", CL.tab], ...TABS.slice(1)] : TABS;
+
+/* ===================== progression (navigateur) ===================== */
+const KEY = "eq-revision-v2";
+const blankState = () => ({ qok: {}, best: {}, cards: {}, open: {}, kp: {}, drafts: {}, wrong: {}, exo: {}, study: {} });
+let S = blankState();
+try {
+  const raw = localStorage.getItem(KEY);
+  if (raw) S = Object.assign(S, JSON.parse(raw));
+  else {
+    // v1 : les QCM et questions ouvertes ont été réécrits ; on ne garde que les flashcards et les exercices
+    const old = localStorage.getItem("eq-revision-v1");
+    if (old) { const o = JSON.parse(old); S.cards = o.cards || {}; S.exo = o.exo || {}; }
+  }
+} catch (e) { /* stockage indisponible */ }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+function chStats(ch) {
+  const q = ch.qcm.filter(x => S.qok[x.id] === 1).length;
+  const d = ch.defs.filter(x => S.cards[x.id] === "known").length;
+  const o = ch.open.filter(x => S.open[x.id] === "ok").length;
+  const s = ch.studies.filter(x => S.study[x.id] === "ok").length;
+  return { q, qt: ch.qcm.length, d, dt: ch.defs.length, o, ot: ch.open.length, s, st: ch.studies.length };
+}
+
+/* ===================== graphiques ===================== */
+function candleSVG(data, opt = {}) {
+  const w = opt.w || 24, gap = opt.gap || 12, h = opt.h || 118, pad = 8, labels = opt.labels || null;
+  const lo = Math.min(...data.map(c => c[2])), hi = Math.max(...data.map(c => c[1]));
+  const span = hi - lo || 1;
+  const W = pad * 2 + data.length * w + (data.length - 1) * gap;
+  const H = h + (labels ? 18 : 0);
+  const y = v => pad + (hi - v) / span * (h - 2 * pad);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Candlesticks">`;
+  data.forEach((c, i) => {
+    const [o, hh, l, cl] = c;
+    const x = pad + i * (w + gap), cx = x + w / 2;
+    const cls = cl > o ? "cu" : cl < o ? "cd" : "cn";
+    const top = y(Math.max(o, cl)), bot = y(Math.min(o, cl));
+    const bh = Math.max(bot - top, 2);
+    s += `<line class="${cls} wick" x1="${cx}" x2="${cx}" y1="${y(hh)}" y2="${y(l)}"/>`;
+    s += `<rect class="${cls}" x="${x}" y="${cls === "cn" ? top - 1 : top}" width="${w}" height="${bh}" rx="1.5"/>`;
+    if (labels) s += `<text class="lbl" x="${cx}" y="${H - 3}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return s + "</svg>";
+}
+function hydrateCandles(root) { $$(".pc[data-c]", root).forEach(el => { const d = CANDLES[el.dataset.c]; if (d) el.innerHTML = candleSVG(d, { w: 18, gap: 8, h: 92 }); }); }
+
+function zigzagSVG(pts) {
+  const W = 380, H = 180, pad = 22;
+  const lo = Math.min(...pts), hi = Math.max(...pts), span = hi - lo || 1;
+  const x = i => pad + i * (W - 2 * pad) / (pts.length - 1);
+  const y = v => pad + (hi - v) / span * (H - 2 * pad);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Price swings" style="max-width:100%;height:auto">`;
+  for (let g = 0; g <= 4; g++) { const gy = pad + g * (H - 2 * pad) / 4; s += `<line class="gl" x1="${pad}" x2="${W - pad}" y1="${gy}" y2="${gy}"/>`; }
+  s += `<polyline class="zz" points="${pts.map((v, i) => `${x(i)},${y(v)}`).join(" ")}"/>`;
+  pts.forEach((v, i) => {
+    const last = i === pts.length - 1;
+    s += `<circle class="${last ? "now" : "zzp"}" cx="${x(i)}" cy="${y(v)}" r="${last ? 5 : 4}"/>`;
+    const isHigh = i > 0 ? v > pts[i - 1] : v > pts[1];
+    s += `<text class="lbl" x="${x(i)}" y="${isHigh ? y(v) - 9 : y(v) + 17}" text-anchor="middle">${i + 1}</text>`;
+  });
+  return s + "</svg>";
+}
+
+/* ===================== exercices générés ===================== */
+const tolOf = ans => Math.max(0.011, Math.abs(ans) * 0.01);
+const F = (label, body, note) => `<div class="formula"><span>${label}</span> ${body}${note ? `<small>${note}</small>` : ""}</div>`;
+const GEN = {
+  ratio() {
+    const t = pick(["pe", "pb", "de", "roi", "roa"]);
+    if (t === "pe") {
+      const p = rint(20, 240), e = round(rnd(1.5, 12), 2), a = p / e;
+      return { title: "P/E ratio", html: `<p>A share trades at <b>$${fmt(p)}</b> and its earnings per share (EPS) are <b>$${fmt(e)}</b>. Calculate its P/E.</p>`, kind: "num", answer: a, unit: "", sol: F("P/E", `= Price / EPS = ${fmt(p)} / ${fmt(e)} = <b>${fmt(a)}</b>`, "Investors pay $" + fmt(a) + " for $1 of earnings.") };
+    }
+    if (t === "pb") {
+      const eq = rint(2, 40) * 100, sh = rint(10, 80), bv = eq / sh, p = round(bv * rnd(0.6, 3), 2), a = p / bv;
+      return { title: "P/B ratio", html: `<p>A company has <b>$${fmt(eq, 0)}m</b> of shareholders’ equity (book value) and <b>${sh}m</b> shares. The share price is <b>$${fmt(p)}</b>. Calculate the P/B.</p>`, kind: "num", answer: a, unit: "", sol: F("BVPS", `= ${fmt(eq, 0)} / ${sh} = $${fmt(bv)}`) + F("P/B", `= ${fmt(p)} / ${fmt(bv)} = <b>${fmt(a)}</b>`, a > 1 ? "P/B > 1: the market values the firm above its book value." : "P/B < 1: the market values the firm below its book value.") };
+    }
+    if (t === "de") {
+      const d = rint(50, 900), e = rint(100, 1200), a = d / e;
+      return { title: "D/E ratio", html: `<p>Total debt: <b>€${d}m</b>. Shareholders’ equity: <b>€${e}m</b>. Calculate the D/E ratio.</p>`, kind: "num", answer: a, unit: "", sol: F("D/E", `= ${d} / ${e} = <b>${fmt(a)}</b>`, "The higher it is, the more the company relies on debt (leverage, risk).") };
+    }
+    if (t === "roi") {
+      const c = rint(5, 50) * 1000, pr = Math.round(c * rnd(-0.1, 0.6)), a = pr / c * 100;
+      return { title: "ROI", html: `<p>You invest <b>€${fmt(c, 0)}</b> and make a net profit of <b>€${fmt(pr, 0)}</b>. Calculate the ROI (in %).</p>`, kind: "num", answer: a, unit: "%", sol: F("ROI", `= Net profit / Cost × 100 = ${fmt(pr, 0)} / ${fmt(c, 0)} × 100 = <b>${fmt(a)}%</b>`) };
+    }
+    const ni = rint(5, 200), ta = rint(200, 4000), a = ni / ta * 100;
+    return { title: "ROA", html: `<p>Net income: <b>$${ni}m</b>. Total assets: <b>$${fmt(ta, 0)}m</b>. Calculate the ROA (in %).</p>`, kind: "num", answer: a, unit: "%", sol: F("ROA", `= Net income / Total assets × 100 = ${ni} / ${fmt(ta, 0)} × 100 = <b>${fmt(a)}%</b>`) };
+  },
+  dr() {
+    const H = pick([0.8, 1, 1.2, 1.5, 2]), L = pick([0.2, 0.3, 0.4, 0.5]), r = pick([0.04, 0.05, 0.08, 0.1, 0.125, 0.2]);
+    const D = (H + L) / 2, a = D / r;
+    return { title: "Fundamental value D/r", html: `<p>A risky asset pays a dividend of <b>$${fmt(H)}</b> or <b>$${fmt(L)}</b> per period, each with probability ½. The safe asset’s rate is <b>${fmt(r * 100, r * 100 % 1 ? 1 : 0)}%</b>. What is the asset’s fundamental value (infinite horizon)?</p>`, kind: "num", answer: a, unit: "$", sol: F("D", `= (H + L) / 2 = (${fmt(H)} + ${fmt(L)}) / 2 = $${fmt(D, 3)}`) + F("Value", `= D / r = ${fmt(D, 3)} / ${fmt(r, 3)} = <b>$${fmt(a)}</b>`, "In a finite-horizon experiment, the final redemption is set at this value to keep the fundamental value constant.") };
+  },
+  ballholt() {
+    const k = pick([4, 5, 6, 8, 10]), d = pick([0.5, 1, 2]), a = d * k;
+    return { title: "Asset with random destruction (Ball & Holt)", html: `<p>At the end of each period, each share has a <b>1/${k}</b> probability of being destroyed. It pays a dividend of <b>$${fmt(d)}</b> per period. For a risk-neutral agent, which final redemption value <b>R</b> keeps the fundamental value <b>constant</b> in every round?</p>`, kind: "num", answer: a, unit: "$", sol: F("Recursion", `V = d + (1 − 1/${k}) × V ⇒ V × (1/${k}) = d ⇒ V = d × ${k} = <b>$${fmt(a)}</b>`, `Check: ${fmt(d)} + (${k - 1}/${k}) × ${fmt(a)} = $${fmt(d + (k - 1) / k * a)}. With k = 6 and d = $1 you get Ball & Holt’s $6.`) };
+  },
+  dealerspread() {
+    const bid = round(rnd(20, 120), 2), sp = pick([0.02, 0.05, 0.1, 0.2]), ask = round(bid + sp, 2), q = pick([500, 1000, 2000, 5000]), a = q * sp;
+    return { title: "A dealer’s profit", html: `<p>A dealer quotes <b>bid $${fmt(bid)} / ask $${fmt(ask)}</b>. It buys <b>${fmt(q, 0)}</b> shares from a selling client, then resells them to a buying client without its quotes having moved. What is its profit?</p>`, kind: "num", answer: a, unit: "$", sol: F("Spread", `= ask − bid = ${fmt(ask)} − ${fmt(bid)} = $${fmt(sp)}`) + F("Profit", `= ${fmt(q, 0)} × ${fmt(sp)} = <b>$${fmt(a)}</b>`, "The spread rewards immediacy and inventory risk. Had the price fallen before resale, the dealer could have lost money.") };
+  },
+  mktcap() {
+    const sh = rint(20, 500), p = round(rnd(5, 150), 2);
+    if (Math.random() < 0.5) {
+      const a = sh * p;
+      return { title: "Market capitalisation", html: `<p>A company has <b>${sh}m</b> shares outstanding trading at <b>$${fmt(p)}</b>. What is its market capitalisation (in $m)?</p>`, kind: "num", answer: a, unit: "$m", sol: F("Market cap", `= ${sh}m × ${fmt(p)} = <b>$${fmt(a)}m</b>`) };
+    }
+    const op = rint(1, 20), cv = rint(1, 30), a = (sh + op + cv) * p;
+    return { title: "Fully diluted market capitalisation", html: `<p>A company has <b>${sh}m</b> shares outstanding trading at <b>$${fmt(p)}</b>. Stock options could create <b>${op}m</b> shares and convertible bonds <b>${cv}m</b>. What is the market capitalisation on a fully diluted basis (in $m)?</p>`, kind: "num", answer: a, unit: "$m", sol: F("Diluted shares", `= ${sh} + ${op} + ${cv} = ${sh + op + cv}m`) + F("Diluted cap.", `= ${sh + op + cv} × ${fmt(p)} = <b>$${fmt(a)}m</b>`) };
+  },
+  portfolio() {
+    const sA = pick([20, 25, 30, 35]), sB = pick([25, 30, 35, 40, 45]), rA = pick([8, 10, 12, 15, 20]), rB = pick([12, 15, 18, 25]);
+    const w = pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]), rho = pick([-0.5, -0.2, 0, 0.2, 0.4, 0.6, 0.8]);
+    const t1 = (w * sA) ** 2, t2 = ((1 - w) * sB) ** 2, t3 = 2 * w * (1 - w) * sA * sB * rho, v = t1 + t2 + t3, a = Math.sqrt(v), ret = w * rA + (1 - w) * rB;
+    return { title: "Portfolio risk (Markowitz)", html: `<p>Stock A: return ${rA}%, σ = <b>${sA}%</b>. Stock B: return ${rB}%, σ = <b>${sB}%</b>. Correlation ρ = <b>${fmt(rho, 1)}</b>. The portfolio holds <b>${Math.round(w * 100)}% of A</b> and ${Math.round((1 - w) * 100)}% of B. Calculate the portfolio’s standard deviation σp (in %).</p>`, kind: "num", answer: a, unit: "%", sol: F("σp²", `= (${fmt(w, 1)}×${sA})² + (${fmt(1 - w, 1)}×${sB})² + 2×${fmt(w, 1)}×${fmt(1 - w, 1)}×${sA}×${sB}×${fmt(rho, 1)}`) + F("", `= ${fmt(t1)} + ${fmt(t2)} + ${fmt(t3)} = ${fmt(v)}`) + F("σp", `= √${fmt(v)} = <b>${fmt(a)}%</b>`, `Expected return: ${fmt(ret)}%. Weighted average risk (no diversification): ${fmt(w * sA + (1 - w) * sB)}%.`) };
+  },
+  rights() {
+    const p = round(rnd(3, 20), 2), k = pick([2, 3, 4, 5]), disc = pick([0.15, 0.2, 0.25, 0.3]), s = round(p * (1 - disc), 2);
+    const terp = (k * p + s) / (k + 1), right = terp - s, askRight = Math.random() < 0.5;
+    return { title: askRight ? "Value of a right (nil paid)" : "Theoretical ex-rights price (TERP)", html: `<p>A share trades at <b>$${fmt(p)}</b>. The company launches a rights issue: <b>1 new share for every ${k}</b> held, at a subscription price of <b>$${fmt(s)}</b>. Assume the funds raised simply add to the company’s value. ${askRight ? "What is the theoretical value of a right (per new share)?" : "What is the theoretical share price after the issue?"}</p>`, kind: "num", answer: askRight ? right : terp, unit: "$", sol: F("TERP", `= (${k} × ${fmt(p)} + 1 × ${fmt(s)}) / (${k} + 1) = ${fmt(k * p + s)} / ${k + 1} = <b>$${fmt(terp, 3)}</b>`, "Same result as (value before + funds raised) / number of shares after.") + F("Right", `= TERP − subscription price = ${fmt(terp, 3)} − ${fmt(s)} = <b>$${fmt(right, 3)}</b>`, `Not $${fmt(p - s)} (= ${fmt(p)} − ${fmt(s)}): dilution must be taken into account.`) };
+  },
+  exdiv() {
+    const p = round(rnd(20, 120), 2), d = round(rnd(0.3, 3), 2), a = p - d;
+    return { title: "Ex-dividend price", html: `<p>A share trades at <b>$${fmt(p)}</b> cum-dividend the day before its ex-dividend date. The upcoming dividend is <b>$${fmt(d)}</b>. All else equal, at what price do you expect the ex-dividend open?</p>`, kind: "num", answer: a, unit: "$", sol: F("xd price", `≈ ${fmt(p)} − ${fmt(d)} = <b>$${fmt(a)}</b>`, "On the xd date, the buyer is no longer entitled to the dividend: the price falls by roughly its amount.") };
+  },
+  taa() {
+    const f = pick([100, 150, 200, 250, 500]), w = pick([30, 35, 40, 45]), dw = pick([5, 10, -5, -10]), w2 = w + dw, a = f * dw / 100;
+    return { title: "Tactical asset allocation", html: `<p>A global equity fund manages <b>€${f}m</b>. US equities make up <b>${w}%</b> of the benchmark index and the fund is neutral. The allocation committee sets the US weight at <b>${w2}%</b> for the quarter. How much (in €m) must the fund add to US equities? <span class="muted">(negative if it must withdraw)</span></p>`, kind: "num", answer: a, unit: "€m", sol: F("Amount", `= ${f} × (${w2}% − ${w}%) = <b>€${fmt(a)}m</b>`, dw > 0 ? "The fund is overweight the US." : "The fund is underweight the US.") };
+  },
+  fractal() {
+    const mk = (o, c) => [round(o), round(Math.max(o, c) + rnd(0.3, 1.4)), round(Math.min(o, c) - rnd(0.3, 1.4)), round(c)];
+    const sc = pick(["buy", "sell", "none"]);
+    const o4 = 100 + rnd(-2, 2), b4 = mk(o4, o4 + rnd(-2.2, 2.2));
+    const b3 = mk(b4[3] + rnd(-0.4, 0.4), b4[3] + rnd(-2.2, 2.2));
+    const b2 = mk(b3[3] + rnd(-0.4, 0.4), b3[3] + rnd(-2.2, 2.2));
+    const o1 = b2[3] + rnd(-0.4, 0.4);
+    let c1;
+    if (sc === "buy") c1 = Math.max(b2[1], b4[1]) + rnd(0.2, 1.4);
+    else if (sc === "sell") c1 = Math.min(b2[2], b4[2]) - rnd(0.2, 1.4);
+    else c1 = Math.abs(b4[1] - b2[1]) > 0.5 ? (b2[1] + b4[1]) / 2 : (b2[1] + b2[2]) / 2;
+    const b1 = mk(o1, c1);
+    const ok = sc === "buy" ? 0 : sc === "sell" ? 1 : 2;
+    const bars = [b4, b3, b2, b1];
+    const tbl = `<table class="datatable"><tr><th>Bar</th><th>Open</th><th>High</th><th>Low</th><th>Close</th></tr>${bars.map((b, i) => `<tr><td>${4 - i}${i === 3 ? " (current)" : ""}</td><td>${fmt(b[0])}</td><td>${fmt(b[1])}</td><td>${fmt(b[2])}</td><td>${fmt(b[3])}</td></tr>`).join("")}</table>`;
+    const buy = b1[3] > b2[1] && b1[3] > b4[1], sell = b1[3] < b2[2] && b1[3] < b4[2];
+    const sol = `<p>Close of bar 1 = <b>${fmt(b1[3])}</b>. Buy if it exceeds High(2) = ${fmt(b2[1])} <b>and</b> High(4) = ${fmt(b4[1])} → ${buy ? "yes" : "no"}. Sell if it is below Low(2) = ${fmt(b2[2])} <b>and</b> Low(4) = ${fmt(b4[2])} → ${sell ? "yes" : "no"}.</p><p><b>Answer: ${["buy signal", "sell signal", "no signal"][ok]}.</b></p>`;
+    return { title: "4-bar fractal", html: `<p>Here are the last 4 candles (from the oldest, 4, to the current one, 1). Does the 4-bar fractal give a signal?</p><div class="figbox">${candleSVG(bars, { w: 26, gap: 18, h: 150, labels: ["4", "3", "2", "1"] })}</div><div class="tablewrap">${tbl}</div>`, kind: "choice", choices: ["Buy signal", "Sell signal", "No signal"], answer: ok, sol };
+  },
+  threebar() {
+    const base = rint(80, 160) + rnd(0, 1);
+    const bars = [0, 1, 2].map(() => { const m = base + rnd(-3, 3), hi = m + rnd(0.8, 2.5), lo = m - rnd(0.8, 2.5); return [round(hi), round(lo)]; });
+    const HH = Math.max(...bars.map(b => b[0])), LL = Math.min(...bars.map(b => b[1]));
+    const sc = pick([0, 1, 2]);
+    const px = round(sc === 0 ? HH + rnd(0.2, 1.5) : sc === 1 ? LL - rnd(0.2, 1.5) : LL + (HH - LL) * rnd(0.25, 0.75));
+    const tbl = `<table class="datatable"><tr><th>Week</th><th>High</th><th>Low</th></tr>${bars.map((b, i) => `<tr><td>W−${3 - i}</td><td>${fmt(b[0])}</td><td>${fmt(b[1])}</td></tr>`).join("")}<tr><td><b>Current price</b></td><td colspan="2"><b>${fmt(px)}</b></td></tr></table>`;
+    return { title: "3-bar break (weekly bias)", html: `<p>It is Sunday evening and you are preparing the week on the EUR/USD weekly chart (in pips ×100 for simplicity). Which signal does the 3-bar break method give?</p><div class="tablewrap">${tbl}</div>`, kind: "choice", choices: ["Break of the high: long bias", "Break of the low: short bias", "No break: no signal"], answer: sc, sol: `<p>High of the 3 bars = <b>${fmt(HH)}</b>; low of the 3 bars = <b>${fmt(LL)}</b>. Current price = ${fmt(px)} → ${sc === 0 ? "above the high: bullish signal." : sc === 1 ? "below the low: bearish signal." : "in between: no signal."}</p>` };
+  },
+  trendid() {
+    const SC = {
+      up: { p: [10, 15, 12, 17.5, 14.5, 20, 17, 22.5], a: 0, t: "The lows (1, 3, 5, 7) rise and so do the highs (2, 4, 6, 8): higher highs and higher lows = uptrend." },
+      down: { p: [24, 19, 21.5, 16.5, 19, 14, 16.5, 11.5], a: 1, t: "The highs (1, 3, 5, 7) fall and so do the lows (2, 4, 6, 8): lower highs and lower lows = downtrend." },
+      warn: { p: [10, 15, 12.5, 19, 16, 18, 14, 16.2], a: 2, t: "After the rise (high 4, low 5), point 6 is a lower high and point 7 a lower low. But the price (point 8) has not moved back below point 7: it is a WARNING, the uptrend is not yet broken (perhaps an ABCD)." },
+      conf: { p: [10, 15, 12.5, 19, 16, 18, 14, 16.2, 12.5], a: 3, t: "Lower high (6), lower low (7), then the price (9) moves below the lower low at point 7: the up → down trend change is confirmed." },
+      range: { p: [12, 17, 12.4, 16.7, 11.8, 17.2, 12.3, 16.8], a: 4, t: "Highs and lows oscillate in the same band, with no orderly sequence of higher or lower highs / lows: a ranging market." }
+    };
+    const key = pick(Object.keys(SC)), sc = SC[key], s = rnd(0.8, 1.4), off = rint(20, 150);
+    const pts = sc.p.map(v => round(off + v * s + rnd(-0.2, 0.2) * s));
+    return { title: "Reading the trend", html: `<p>The numbered points are the successive highs and lows (swings); the orange point is the current price. How would you describe the situation?</p><div class="figbox">${zigzagSVG(pts)}</div><p class="small muted">Values: ${pts.map((v, i) => `${i + 1} = ${fmt(v)}`).join(" · ")}</p>`, kind: "choice", choices: ["Uptrend", "Downtrend", "Warning: no trend change yet", "Trend change confirmed (up → down)", "Range"], answer: sc.a, sol: `<p>${sc.t}</p>` };
+  },
+  pattern() {
+    const N = { standardUp: "Standard pattern", spinning: "Spinning top", longdoji: "Long-legged doji", gravestone: "Gravestone doji", dragonfly: "Dragonfly doji", dojistar: "Doji star (pattern of three)", hammer: "Hammer", hanging: "Hanging man", shavenTop: "Shaven top", shavenBottom: "Shaven bottom", maruUp: "Bullish marubozu", maruDown: "Bearish marubozu", invhammer: "Inverted hammer", shooting: "Shooting star", bullEngulf: "Bullish engulfing", bearEngulf: "Bearish engulfing" };
+    const keys = Object.keys(N), k = pick(keys);
+    const choices = shuffle([k, ...shuffle(keys.filter(x => x !== k)).slice(0, 3)]);
+    const ctx = CANDLES[k].length > 1 ? "The candles on the left give the context; identify the pattern formed by the last candle(s)." : "Identify the pattern.";
+    const def = CH.ch3.defs.find(d => d.c === k && d.t.toLowerCase().startsWith(N[k].split(" ")[0].toLowerCase())) || CH.ch3.defs.find(d => d.c === k);
+    return { title: "Recognising a candlestick", html: `<p>${ctx}</p><div class="figbox">${candleSVG(CANDLES[k], { w: 26, gap: 14, h: 140 })}</div>`, kind: "choice", choices: choices.map(x => N[x]), answer: choices.indexOf(k), sol: `<p><b>${N[k]}</b>${def ? ": " + esc(def.d) : ""}</p>` };
+  },
+  /* ----- chapter 4 ----- */
+  eps4() {
+    const ni = rint(800, 6000), sh = rint(200, 2000), opt = rint(5, 80), exc = rint(20, 300), dps = round(rnd(0.2, 0.6) * ni / (sh + opt), 2);
+    const basic = ni / sh, dil = ni / (sh + opt), adj = (ni + exc) / (sh + opt);
+    const t = pick(["dil", "adj", "payout", "cover"]);
+    const head = `<p>Net income: <b>$${fmt(ni, 0)}m</b> (after <b>$${exc}m</b> of exceptional charges). Weighted average number of shares: <b>${sh}m</b>; with stock options, <b>${sh + opt}m</b> on a diluted basis. Dividend per share: <b>$${fmt(dps)}</b>.</p>`;
+    const base = F("Basic EPS", `= ${fmt(ni, 0)} / ${sh} = $${fmt(basic)}`) + F("Diluted EPS", `= ${fmt(ni, 0)} / ${sh + opt} = $${fmt(dil)}`);
+    if (t === "dil") return { title: "Diluted EPS", html: head + `<p>Calculate diluted EPS (exceptional items included).</p>`, kind: "num", answer: dil, unit: "$", sol: base + `<p class="small muted">Diluted EPS includes the shares stock options would create: it is always ≤ basic EPS.</p>` };
+    if (t === "adj") return { title: "Diluted EPS excluding exceptional items", html: head + `<p>Calculate diluted EPS <b>excluding exceptional items</b>.</p>`, kind: "num", answer: adj, unit: "$", sol: F("Adjusted income", `= ${fmt(ni, 0)} + ${exc} = $${fmt(ni + exc, 0)}m`) + F("Adjusted diluted EPS", `= ${fmt(ni + exc, 0)} / ${sh + opt} = <b>$${fmt(adj)}</b>`, "As for Wal-Mart 2008: 12,884 / 4,072 = $3.16 vs $3.13.") };
+    if (t === "payout") return { title: "Dividend payout ratio", html: head + `<p>Calculate the dividend payout ratio from diluted EPS (in %).</p>`, kind: "num", answer: dps / dil * 100, unit: "%", sol: base + F("Payout", `= DPS / EPS = ${fmt(dps)} / ${fmt(dil)} × 100 = <b>${fmt(dps / dil * 100)}%</b>`) };
+    return { title: "Dividend cover", html: head + `<p>Calculate the dividend cover from diluted EPS.</p>`, kind: "num", answer: dil / dps, unit: "×", sol: base + F("Cover", `= EPS / DPS = ${fmt(dil)} / ${fmt(dps)} = <b>${fmt(dil / dps)}×</b>`, "It is the inverse of the payout ratio.") };
+  },
+  ratios4() {
+    const sales = rint(2000, 20000), margin = rnd(0.02, 0.12), ni = Math.round(sales * margin), ta = Math.round(sales * rnd(0.5, 1.6)), eq = Math.round(ta * rnd(0.25, 0.6));
+    const ca = Math.round(ta * rnd(0.2, 0.45)), inv = Math.round(ca * rnd(0.2, 0.6)), cl = Math.round(ca * rnd(0.6, 1.6));
+    const op = Math.round(ni * rnd(1.4, 2)), intr = Math.max(1, Math.round(op / rnd(1.5, 12)));
+    const tbl = `<div class="tablewrap"><table class="datatable"><tr><th>Item</th><th>$m</th></tr><tr><td>Sales</td><td>${fmt(sales, 0)}</td></tr><tr><td>Operating profit</td><td>${fmt(op, 0)}</td></tr><tr><td>Interest expense</td><td>${fmt(intr, 0)}</td></tr><tr><td>Net income</td><td>${fmt(ni, 0)}</td></tr><tr><td>Total assets</td><td>${fmt(ta, 0)}</td></tr><tr><td>Shareholders’ equity</td><td>${fmt(eq, 0)}</td></tr><tr><td>Current assets</td><td>${fmt(ca, 0)}</td></tr><tr><td>of which inventory</td><td>${fmt(inv, 0)}</td></tr><tr><td>Current liabilities</td><td>${fmt(cl, 0)}</td></tr></table></div>`;
+    const R = {
+      current: ["Current ratio", ca / cl, "", F("Current ratio", `= ${fmt(ca, 0)} / ${fmt(cl, 0)} = <b>${fmt(ca / cl)}</b>`, "< 1: worrying in heavy engineering, sometimes a sign of efficiency for a fast-turnover retailer.")],
+      quick: ["Quick ratio", (ca - inv) / cl, "", F("Quick ratio", `= (${fmt(ca, 0)} − ${fmt(inv, 0)}) / ${fmt(cl, 0)} = <b>${fmt((ca - inv) / cl)}</b>`, "Excludes inventory, which can be hard to turn into cash quickly.")],
+      roe: ["ROE (%)", ni / eq * 100, "%", F("ROE", `= ${fmt(ni, 0)} / ${fmt(eq, 0)} × 100 = <b>${fmt(ni / eq * 100)}%</b>`, "Book equity, not market capitalisation.")],
+      rota: ["ROTA (%)", ni / ta * 100, "%", F("Net margin", `= ${fmt(ni, 0)} / ${fmt(sales, 0)} = ${fmt(ni / sales * 100)}%`) + F("Asset turnover", `= ${fmt(sales, 0)} / ${fmt(ta, 0)} = ${fmt(sales / ta)}`) + F("ROTA", `= margin × turnover = <b>${fmt(ni / ta * 100)}%</b>`)],
+      cover: ["Interest cover", op / intr, "×", F("Interest cover", `= ${fmt(op, 0)} / ${fmt(intr, 0)} = <b>${fmt(op / intr)}×</b>`, op / intr < 2 ? "Close to 1: a dangerous situation." : "Wal-Mart 2008: 10.")]
+    };
+    const k = pick(Object.keys(R)), [lab, ans, unit, sol] = R[k];
+    return { title: "Financial ratios", html: `<p>Extract from a company’s accounts:</p>${tbl}<p>Calculate: <b>${lab}</b>.</p>`, kind: "num", answer: ans, unit, sol };
+  },
+  gordon() {
+    const d0 = round(rnd(1, 8), 2), g = pick([0.02, 0.03, 0.04, 0.05, 0.06, 0.07, 0.08]), re = round(g + pick([0.02, 0.03, 0.04, 0.05, 0.06]), 2), d1 = d0 * (1 + g), S = d1 / (re - g);
+    if (Math.random() < 0.6) return { title: "Gordon growth model", html: `<p>A company has just paid a dividend of <b>$${fmt(d0)}</b>. Perpetual growth of <b>${fmt(g * 100, 0)}%</b> a year is expected. The required return is <b>${fmt(re * 100, 0)}%</b>. What is the fair value of the share?</p>`, kind: "num", answer: S, unit: "$", sol: F("d₁", `= ${fmt(d0)} × ${fmt(1 + g)} = $${fmt(d1, 3)}`) + F("S₀", `= d₁ / (rₑ − g) = ${fmt(d1, 3)} / (${fmt(re)} − ${fmt(g)}) = <b>$${fmt(S)}</b>`, "Classic trap: using d₀ instead of d₁.") };
+    const P = round(S * rnd(0.8, 1.2), 2), imp = d1 / P + g;
+    return { title: "Implied return", html: `<p>Last dividend paid: <b>$${fmt(d0)}</b>; expected perpetual growth: <b>${fmt(g * 100, 0)}%</b>. The share trades at <b>$${fmt(P)}</b>. What is the implied return (in %)? Is it a bargain if the required return is ${fmt(re * 100, 0)}%?</p>`, kind: "num", answer: imp * 100, unit: "%", sol: F("Implied return", `= d₁ / P + g = ${fmt(d1, 3)} / ${fmt(P)} + ${fmt(g)} = <b>${fmt(imp * 100)}%</b>`, imp > re ? `Above the required ${fmt(re * 100, 0)}%: the share looks cheap (like DDM Inc. at $120: 12.5% > 12%).` : `Below the required ${fmt(re * 100, 0)}%: the share looks expensive.`) };
+  },
+  twostage() {
+    const d0 = round(rnd(2, 6), 2), g1 = pick([0.08, 0.1, 0.12, 0.15]), n = pick([3, 4, 5]), g2 = pick([0.03, 0.04, 0.05, 0.06]), re = pick([0.1, 0.11, 0.12]);
+    let pv = 0, d = d0; const rows = [];
+    for (let t = 1; t <= n; t++) { d = d * (1 + g1); const p = d / (1 + re) ** t; pv += p; rows.push([t, d, p]); }
+    const tv = d * (1 + g2) / (re - g2), pvtv = tv / (1 + re) ** n, S = pv + pvtv;
+    return { title: "Two-stage DDM", html: `<p>Last dividend: <b>$${fmt(d0)}</b>. Growth of <b>${fmt(g1 * 100, 0)}%</b> for <b>${n} years</b>, then <b>${fmt(g2 * 100, 0)}%</b> in perpetuity. Required return: <b>${fmt(re * 100, 0)}%</b>. What is the share’s fair value today?</p>`, kind: "num", answer: S, unit: "$", sol: `<div class="tablewrap"><table class="datatable"><tr><th>Year</th><th>Dividend</th><th>PV at ${fmt(re * 100, 0)}%</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td></tr>`).join("")}<tr><td colspan="2">Total</td><td>${fmt(pv)}</td></tr></table></div>` + F("Terminal value year " + n, `= ${fmt(d)} × ${fmt(1 + g2)} / (${fmt(re)} − ${fmt(g2)}) = $${fmt(tv)}`) + F("PV of terminal value", `= ${fmt(tv)} / ${fmt(1 + re)}^${n} = $${fmt(pvtv)}`) + F("S₀", `= ${fmt(pv)} + ${fmt(pvtv)} = <b>$${fmt(S)}</b>`, "The method of the DDM Inc. example: 22.44 + 73.68 = $96.12.") };
+  },
+  capm() {
+    const rf = pick([2, 3, 4, 5, 6]), mrp = pick([3, 4, 4.5, 5, 6]);
+    if (Math.random() < 0.55) {
+      const b = pick([0.5, 0.7, 0.8, 1, 1.2, 1.5, 2]), r = rf + b * mrp;
+      return { title: "CAPM: required return", html: `<p>Risk-free rate: <b>${fmt(rf, 1)}%</b>. Market risk premium: <b>${fmt(mrp, 1)}%</b>. The share’s beta: <b>${fmt(b, 1)}</b>. What is the required return (in %)?</p>`, kind: "num", answer: r, unit: "%", sol: F("rₐ", `= r_f + β(r_m − r_f) = ${fmt(rf, 1)} + ${fmt(b, 1)} × ${fmt(mrp, 1)} = <b>${fmt(r)}%</b>`, b > 1 ? "β > 1: the security amplifies the market." : b < 1 ? "β < 1: the security reduces a portfolio’s risk." : "β = 1: the market return.") };
+    }
+    const w = pick([0.2, 0.3, 0.4, 0.5, 0.6]), b1 = pick([0.6, 0.8, 1.2, 1.5]), b2 = pick([0.5, 0.9, 1.1, 1.8]), bp = w * b1 + (1 - w) * b2, r = rf + bp * mrp;
+    return { title: "CAPM: portfolio beta", html: `<p>Portfolio: <b>${Math.round(w * 100)}%</b> in a share with beta <b>${fmt(b1, 1)}</b> and ${Math.round((1 - w) * 100)}% in a share with beta <b>${fmt(b2, 1)}</b>. r_f = ${fmt(rf, 1)}%, risk premium = ${fmt(mrp, 1)}%. What is the portfolio’s required return (in %)?</p>`, kind: "num", answer: r, unit: "%", sol: F("Portfolio β", `= ${fmt(w, 1)} × ${fmt(b1, 1)} + ${fmt(1 - w, 1)} × ${fmt(b2, 1)} = ${fmt(bp)}`, "Weighted average of the betas.") + F("r", `= ${fmt(rf, 1)} + ${fmt(bp)} × ${fmt(mrp, 1)} = <b>${fmt(r)}%</b>`) };
+  },
+  wacc() {
+    const ke = pick([8, 9, 10, 11, 12]), kd = pick([4, 5, 6, 7]), t = pick([25, 30, 33]), we = pick([0.5, 0.6, 0.65, 0.7, 0.8]);
+    const kdn = kd * (1 - t / 100), w = ke * we + kdn * (1 - we);
+    return { title: "WACC", html: `<p>Cost of equity: <b>${ke}%</b>. Cost of debt: <b>${kd}%</b>. Tax rate: <b>${t}%</b>. Equity: <b>${Math.round(we * 100)}%</b> of the market value of capital, debt: ${Math.round((1 - we) * 100)}%. Calculate the WACC (in %).</p>`, kind: "num", answer: w, unit: "%", sol: F("Effective cost of debt", `= ${kd}% × (1 − ${t}%) = ${fmt(kdn)}%`, "Interest is tax-deductible.") + F("WACC", `= ${ke} × ${fmt(we, 2)} + ${fmt(kdn)} × ${fmt(1 - we, 2)} = <b>${fmt(w)}%</b>`, "Course example: 10 × 0.65 + 4.2 × 0.35 = 8%.") };
+  },
+  fcff() {
+    const sales = rint(20, 80) * 100, cogs = Math.round(sales * rnd(0.45, 0.6)), sga = Math.round(sales * rnd(0.15, 0.25)), ebitda = sales - cogs - sga, da = Math.round(ebitda * rnd(0.1, 0.3)), ebit = ebitda - da;
+    const t = pick([0.25, 0.3]), tax = Math.round(ebit * t), capex = Math.round(ebitda * rnd(0.15, 0.35)), dwc = Math.round(ebitda * rnd(0.02, 0.1)), f = ebitda - tax - capex - dwc;
+    return { title: "Free cash flow to the firm", html: `<div class="tablewrap"><table class="datatable"><tr><th>Item</th><th>$m</th></tr><tr><td>Sales</td><td>${fmt(sales, 0)}</td></tr><tr><td>Cost of goods sold</td><td>${fmt(cogs, 0)}</td></tr><tr><td>SG&amp;A</td><td>${fmt(sga, 0)}</td></tr><tr><td>Depreciation and amortization</td><td>${fmt(da, 0)}</td></tr><tr><td>Capital expenditure (CapEx)</td><td>${fmt(capex, 0)}</td></tr><tr><td>Increase in working capital</td><td>${fmt(dwc, 0)}</td></tr></table></div><p>Tax rate: <b>${t * 100}%</b> of EBIT. Calculate the FCFF (in $m).</p>`, kind: "num", answer: f, unit: "$m", sol: F("EBITDA", `= ${fmt(sales, 0)} − ${fmt(cogs, 0)} − ${fmt(sga, 0)} = ${fmt(ebitda, 0)}`) + F("EBIT", `= ${fmt(ebitda, 0)} − ${fmt(da, 0)} = ${fmt(ebit, 0)}; tax = ${fmt(tax, 0)}`) + F("FCFF", `= ${fmt(ebitda, 0)} − ${fmt(tax, 0)} − ${fmt(capex, 0)} − ${fmt(dwc, 0)} = <b>$${fmt(f, 0)}m</b>`, "Same structure as the course example: 800 − 210 − 200 − 40 = 350.") };
+  },
+  evebitda() {
+    const ebitda = rint(50, 600), mult = pick([6, 7, 8, 9, 10, 12]), debt = Math.round(ebitda * rnd(0.5, 3)), sh = rint(20, 200), ev = ebitda * mult, eqv = ev - debt;
+    return { title: "Valuation by EV/EBITDA", html: `<p>For an IPO, forecast EBITDA is <b>$${ebitda}m</b>. Comparable companies trade at <b>${mult} times</b> EBITDA. The company has <b>$${debt}m</b> of debt and <b>${sh}m</b> shares. What is the theoretical value of one share?</p>`, kind: "num", answer: eqv / sh, unit: "$", sol: F("Enterprise value", `= ${ebitda} × ${mult} = $${fmt(ev, 0)}m`) + F("Equity", `= EV − debt = ${fmt(ev, 0)} − ${debt} = $${fmt(eqv, 0)}m`) + F("Per share", `= ${fmt(eqv, 0)} / ${sh} = <b>$${fmt(eqv / sh)}</b>`, "EBITDA pays lenders and shareholders: apply it to total value, then subtract the debt.") };
+  }
+};
+const GEN_COUNT = CHAPTERS.reduce((n, c) => n + c.exos.length, 0);
+
+/* ===================== état de navigation ===================== */
+let QZ = null;        // quiz en cours (pratique)
+let EX = null;        // examen blanc
+let FC = {};          // flashcards par chapitre
+let PREF = {};        // préférences QCM par chapitre
+let OPENF = {};       // filtre questions ouvertes
+const EXI = {};       // instances d’exercices
+let menuOpen = false;
+
+function go(h) { if (location.hash === "#" + h) render(); else location.hash = h; }
+function parseRoute() {
+  const h = (location.hash || "#home").slice(1);
+  const m = h.match(/^(ch\d)-(cours|bougies|graph|defs|qcm|open|etudes|exos)$/);
+  if (m && CH[m[1]]) return { view: m[2], ch: CH[m[1]] };
+  if (h === "exam" || h === "errors") return { view: h };
+  return { view: "home" };
+}
+
+/* ===================== barre latérale ===================== */
+function renderSide(r) {
+  const cur = r.ch ? r.ch.id : null;
+  const nWrong = Object.keys(S.wrong).length;
+  $("#nav").innerHTML = `
+    <a href="#home" class="${r.view === "home" ? "on" : ""}">Home</a>
+    <div class="nav-label">Chapters</div>
+    ${CHAPTERS.map(ch => {
+      const st = chStats(ch), on = cur === ch.id;
+      return `<a href="#${ch.id}-cours" class="chap ${on ? "on" : ""}"><span class="n">${ch.num}</span><span>${esc(ch.title)}</span></a>
+      ${on ? tabsFor(ch).map(([k, l]) => `<a href="#${ch.id}-${k}" class="sub ${r.view === k ? "on" : ""}">${l}${k === "qcm" ? `<span class="tick">${st.q}/${st.qt}</span>` : k === "defs" ? `<span class="tick">${st.d}/${st.dt}</span>` : k === "open" ? `<span class="tick">${st.o}/${st.ot}</span>` : k === "etudes" ? `<span class="tick">${st.s}/${st.st}</span>` : ""}</a>`).join("") : ""}`;
+    }).join("")}
+    <div class="nav-label">Practice</div>
+    <a href="#ch3-graph" class="${r.view === "graph" ? "on" : ""}">${CL.nav}</a>
+    <a href="#exam" class="${r.view === "exam" ? "on" : ""}">Mock exam</a>
+    <a href="#errors" class="${r.view === "errors" ? "on" : ""}">My mistakes<span class="tick">${nWrong}</span></a>`;
+}
+
+/* ===================== vues ===================== */
+function chapterHeader(ch, tab) {
+  return `<header class="chead"><div class="eyebrow">Chapter ${ch.num} · ${esc(ch.en)}</div><h1>${esc(ch.title)}</h1></header>
+  <nav class="tabs" aria-label="Revision modes">${tabsFor(ch).map(([k, l]) => `<a href="#${ch.id}-${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav>`;
+}
+
+function meter(a, b, cls = "") { return `<div class="meter ${cls}"><i style="width:${pct(a, b)}%"></i></div>`; }
+
+function viewHome() {
+  const nd = CHAPTERS.reduce((n, c) => n + c.defs.length, 0), no = CHAPTERS.reduce((n, c) => n + c.open.length, 0), ns = CHAPTERS.reduce((n, c) => n + c.studies.length, 0);
+  const tape = ["P/E = Prix / EPS", "D/r = 0,70 / 0,10 = 7,00 $", "Ball & Holt : 1 + 5/6 × 6 = 6 $", "σp ≈ 26,97 %", "TERP = 4,80 $", "Droit = 0,80 $", "Greenshoe ≤ 15 %", "NYSE 1792", "Wall St 14:30 GMT", "DJIA × DJTA", "4-bar fractal", "HH + HL = up-trend", "Fama : faible · semi-forte · forte", "S₀ = d₁ / (rₑ − g)", "rₐ = r_f + β(r_m − r_f)", "WACC = 8 %", "EBITDA = EBIT + D&A", "q de Tobin ≈ 1", "LTCM : levier 25:1"];
+  const tapeHTML = tape.map((t, i) => `<span><span class="${i % 3 === 2 ? "d" : "u"}">${i % 3 === 2 ? "▼" : "▲"}</span> <b>${esc(t)}</b></span>`).join("");
+  return `<section class="hero">
+    <div class="eyebrow">Equity markets &amp; trading strategies · Revision</div>
+    <h1>Revise chapters <em>1 to 4</em></h1>
+    <p>Course notes illustrated with the slides’ charts, flashcards, MCQs on 4 levels (easy, medium, hard, expert), open questions, chart-based case studies and endlessly generated calculation exercises. Your progress is saved in this browser.</p>
+  </section>
+  <div class="tape" aria-hidden="true"><div class="tape-track">${tapeHTML}${tapeHTML}</div></div>
+  <div class="stats">
+    <div class="stat"><div class="v">${ALLQ.length}</div><div class="l">MCQ questions</div></div>
+    <div class="stat"><div class="v">${nd}</div><div class="l">definitions</div></div>
+    <div class="stat"><div class="v">${no}</div><div class="l">open questions</div></div>
+    <div class="stat"><div class="v">${ns}</div><div class="l">case studies</div></div>
+    <div class="stat"><div class="v">${GEN_COUNT}</div><div class="l">exercise types</div></div>
+  </div>
+  <div class="chapters">${CHAPTERS.map(ch => {
+    const st = chStats(ch), best = S.best[ch.id];
+    return `<article class="chcard"><div class="big">${ch.num}</div><div>
+      <h2>${esc(ch.title)}</h2><div class="en">${esc(ch.en)}</div>
+      <p>${esc(ch.blurb)}</p>
+      <div class="progress3">
+        <div><div class="lab"><span>MCQs passed</span><b>${st.q}/${st.qt}</b></div>${meter(st.q, st.qt, "up")}</div>
+        <div><div class="lab"><span>Definitions known</span><b>${st.d}/${st.dt}</b></div>${meter(st.d, st.dt)}</div>
+        <div><div class="lab"><span>Written answers mastered</span><b>${st.o}/${st.ot}</b></div>${meter(st.o, st.ot, "amber")}</div>
+        <div><div class="lab"><span>Case studies</span><b>${st.s}/${st.st}</b></div>${meter(st.s, st.st)}</div>
+      </div>
+      <div class="row">
+        <a class="btn primary sm" href="#${ch.id}-cours">Course notes</a>
+        <a class="btn sm" href="#${ch.id}-defs">Flashcards</a>
+        <a class="btn sm" href="#${ch.id}-qcm">QCM${best != null ? ` <span class="chip up">best ${best}%</span>` : ""}</a>
+        <a class="btn sm" href="#${ch.id}-open">Open questions</a>
+        <a class="btn sm" href="#${ch.id}-etudes">Case studies</a>
+        <a class="btn sm" href="#${ch.id}-exos">Exercises</a>
+      </div></div></article>`;
+  }).join("")}</div>
+  <div class="duo">
+    <div class="panel"><h3>Mock exam</h3><p>MCQs mixed across the 4 chapters and 4 levels, no immediate correction, timer, score per chapter and essay topics.</p><a class="btn primary" href="#exam">Start an exam</a></div>
+    <div class="panel"><h3>My mistakes</h3><p>${Object.keys(S.wrong).length ? `${Object.keys(S.wrong).length} missed question(s) to work on.` : "The questions you get wrong land here so you can redo them."}</p><a class="btn" href="#errors">See my mistakes</a></div>
+  </div>
+  ${CL.homePanel()}
+  <section class="panel">
+    <div class="row between"><h3 style="font-size:19px;font-weight:800">Look up a concept</h3><span class="muted small">in the definitions of the 4 chapters</span></div>
+    <input id="gsearch" class="input" style="width:100%;margin-top:12px" placeholder="e.g. greenshoe, doji, DMM, EBITDA, WACC…" autocomplete="off">
+    <div id="gres" class="gloss" style="margin-top:12px"></div>
+  </section>`;
+}
+function bindHome() {
+  CL.bindHome();
+  const inp = $("#gsearch"), out = $("#gres");
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLowerCase();
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    const hits = CHAPTERS.flatMap(c => c.defs).filter(d => (d.t + " " + d.d).toLowerCase().includes(q)).slice(0, 12);
+    out.innerHTML = hits.length ? hits.map(d => glossItem(d, q)).join("") : `<div class="empty">No definition found.</div>`;
+  });
+}
+
+/* ----- fiche ----- */
+function viewCours(ch) {
+  return `${chapterHeader(ch, "cours")}
+  <div class="row between"><div class="toc">${ch.sections.map((s, i) => `<button class="chip" data-jump="${s.id}">${ch.num}.${i + 1} ${esc(s.t)}</button>`).join("")}</div></div>
+  <div class="row end"><a class="btn sm" href="../fiches/ch${ch.num}.pdf" target="_blank" rel="noopener">PDF sheet (LaTeX, in French)</a><button class="btn sm ghost" data-all="open">Expand all</button><button class="btn sm ghost" data-all="close">Collapse all</button></div>
+  ${ch.sections.map((s, i) => {
+    const nq = ch.qcm.filter(q => q.s === s.id).length, nd = ch.defs.filter(d => d.s === s.id).length;
+    return `<details class="sec" id="sec-${s.id}" open><summary><span class="sn">${ch.num}.${i + 1}</span><h3>${esc(s.t)}</h3><span class="chev">›</span></summary>
+    <div class="body">${s.html}
+      <div class="sec-foot">${nq ? `<button class="btn sm primary" data-secqcm="${s.id}">MCQ on this section (${nq})</button>` : ""}${nd ? `<button class="btn sm" data-secdef="${s.id}">Section definitions (${nd})</button>` : ""}</div>
+    </div></details>`;
+  }).join("")}`;
+}
+function bindCours(ch) {
+  $$("[data-jump]").forEach(b => b.onclick = () => { const el = $("#sec-" + b.dataset.jump); el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $$("[data-all]").forEach(b => b.onclick = () => $$(".sec").forEach(d => d.open = b.dataset.all === "open"));
+  $$("[data-secqcm]").forEach(b => b.onclick = () => { PREF[ch.id] = Object.assign(PREF[ch.id] || {}, { section: b.dataset.secqcm, count: "all" }); startQuiz(ch); go(ch.id + "-qcm"); });
+  $$("[data-secdef]").forEach(b => b.onclick = () => { FC[ch.id] = Object.assign(fcState(ch), { mode: "list", section: b.dataset.secdef, search: "" }); go(ch.id + "-defs"); });
+}
+
+/* ----- définitions ----- */
+function fcState(ch) {
+  if (!FC[ch.id]) FC[ch.id] = { mode: "cards", filter: "all", section: "all", order: null, i: 0, flipped: false, search: "" };
+  return FC[ch.id];
+}
+function fcList(ch, st) {
+  let list = ch.defs.filter(d => st.section === "all" || d.s === st.section);
+  if (st.filter === "review") list = list.filter(d => S.cards[d.id] === "review");
+  if (st.filter === "new") list = list.filter(d => !S.cards[d.id]);
+  if (st.filter === "known") list = list.filter(d => S.cards[d.id] === "known");
+  return list;
+}
+function glossItem(d, q) {
+  const hl = t => { const s = esc(t); if (!q) return s; const i = s.toLowerCase().indexOf(esc(q)); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + esc(q).length) + "</mark>" + s.slice(i + esc(q).length); };
+  const st = S.cards[d.id];
+  return `<div class="gitem"><div><b>${hl(d.t)}</b><p>${hl(d.d)}</p><div class="row" style="margin-top:6px;gap:6px"><span class="chip">Ch. ${CH[d.ch].num} · ${esc(secName(CH[d.ch], d.s))}</span>${st === "known" ? `<span class="chip up">known</span>` : st === "review" ? `<span class="chip down">to review</span>` : ""}</div></div>${d.c ? `<div class="pc">${candleSVG(CANDLES[d.c], { w: 14, gap: 6, h: 70 })}</div>` : "<div></div>"}</div>`;
+}
+function viewDefs(ch) {
+  const st = fcState(ch);
+  const secOpts = `<option value="all">All sections</option>` + ch.sections.map(s => `<option value="${s.id}" ${st.section === s.id ? "selected" : ""}>${esc(s.t)}</option>`).join("");
+  const counts = { all: ch.defs.length, new: ch.defs.filter(d => !S.cards[d.id]).length, review: ch.defs.filter(d => S.cards[d.id] === "review").length, known: ch.defs.filter(d => S.cards[d.id] === "known").length };
+  let body = "";
+  if (st.mode === "cards") {
+    const list = fcList(ch, st);
+    if (!st.order || st.order.some(id => !list.find(d => d.id === id)) || st.order.length !== list.length) { st.order = list.map(d => d.id); st.i = 0; }
+    if (!list.length) body = `<div class="panel empty">No card in this selection. ${st.filter === "review" ? "Nothing to review for now." : ""}</div>`;
+    else {
+      st.i = Math.min(st.i, st.order.length - 1);
+      const d = ch.defs.find(x => x.id === st.order[st.i]);
+      const s = S.cards[d.id];
+      body = `<div class="fc-wrap">
+        <div class="row between"><span class="mono small muted">Card ${st.i + 1} / ${st.order.length}</span><div class="row"><button class="btn sm ghost" id="fcShuffle">Shuffle</button></div></div>
+        <div class="flash ${st.flipped ? "flipped" : ""}" id="flash" tabindex="0" role="button" aria-label="Flip the card">
+          <div class="flash-inner">
+            <div class="face front"><span class="tag chip">${esc(secName(ch, d.s))}</span>${s ? `<span class="st chip ${s === "known" ? "up" : "down"}">${s === "known" ? "known" : "to review"}</span>` : ""}
+              <div class="term">${esc(d.t)}</div>${d.c ? `<div class="pc">${candleSVG(CANDLES[d.c], { w: 18, gap: 8, h: 90 })}</div>` : ""}<div class="hint">click or <span class="kbd">Space</span> to flip</div></div>
+            <div class="face back"><div class="eyebrow">${esc(d.t)}</div><div class="def">${esc(d.d)}</div><div class="hint"><span class="kbd">←</span> to review · <span class="kbd">→</span> I knew it</div></div>
+          </div></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn sm ghost" id="fcPrev" ${st.i === 0 ? "disabled" : ""}>‹ Previous</button>
+          <button class="btn down" id="fcReview">To review</button>
+          <button class="btn up" id="fcKnow">I knew it</button>
+          <button class="btn sm ghost" id="fcNext" ${st.i >= st.order.length - 1 ? "disabled" : ""}>Next ›</button>
+        </div></div>`;
+    }
+  } else {
+    const q = st.search.trim().toLowerCase();
+    const list = ch.defs.filter(d => (st.section === "all" || d.s === st.section) && (!q || (d.t + " " + d.d).toLowerCase().includes(q)));
+    body = `<input id="gl-search" class="input" style="width:100%" placeholder="Search a term…" value="${esc(st.search)}" autocomplete="off"><div class="gloss" id="gl-list">${list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">No results.</div>`}</div>`;
+  }
+  return `${chapterHeader(ch, "defs")}
+  <div class="row between">
+    <div class="row"><button class="chip ${st.mode === "cards" ? "on" : ""}" data-mode="cards">Flashcards</button><button class="chip ${st.mode === "list" ? "on" : ""}" data-mode="list">Glossary</button></div>
+    <select class="select" id="fcSec" aria-label="Section">${secOpts}</select>
+  </div>
+  ${st.mode === "cards" ? `<div class="row">${[["all", "All"], ["new", "Never seen"], ["review", "To review"], ["known", "Known"]].map(([k, l]) => `<button class="chip ${st.filter === k ? "on" : ""}" data-filter="${k}">${l} · ${counts[k]}</button>`).join("")}</div>` : ""}
+  ${body}`;
+}
+function bindDefs(ch) {
+  const st = fcState(ch);
+  $$("[data-mode]").forEach(b => b.onclick = () => { st.mode = b.dataset.mode; render(); });
+  $$("[data-filter]").forEach(b => b.onclick = () => { st.filter = b.dataset.filter; st.order = null; st.flipped = false; render(); });
+  $("#fcSec").onchange = e => { st.section = e.target.value; st.order = null; st.flipped = false; render(); };
+  const flash = $("#flash");
+  if (flash) {
+    flash.onclick = () => { st.flipped = !st.flipped; flash.classList.toggle("flipped", st.flipped); };
+    $("#fcShuffle").onclick = () => { st.order = shuffle(st.order); st.i = 0; st.flipped = false; render(); };
+    $("#fcPrev").onclick = () => fcMove(ch, -1);
+    $("#fcNext").onclick = () => fcMove(ch, 1);
+    $("#fcKnow").onclick = () => fcMark(ch, "known");
+    $("#fcReview").onclick = () => fcMark(ch, "review");
+  }
+  const gs = $("#gl-search");
+  if (gs) gs.oninput = () => {
+    st.search = gs.value; const q = st.search.trim().toLowerCase();
+    const list = ch.defs.filter(d => (st.section === "all" || d.s === st.section) && (!q || (d.t + " " + d.d).toLowerCase().includes(q)));
+    $("#gl-list").innerHTML = list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">No results.</div>`;
+  };
+}
+function fcMove(ch, dir) { const st = fcState(ch); st.i = Math.max(0, Math.min(st.order.length - 1, st.i + dir)); st.flipped = false; render(); }
+function fcMark(ch, v) {
+  const st = fcState(ch); const id = st.order[st.i]; S.cards[id] = v; save();
+  const list = fcList(ch, st);
+  if (st.filter !== "all" && !list.find(d => d.id === id)) { st.order = st.order.filter(x => x !== id); if (st.i >= st.order.length) st.i = Math.max(0, st.order.length - 1); }
+  else if (st.i < st.order.length - 1) st.i++;
+  st.flipped = false; render();
+}
+
+/* ----- QCM pratique ----- */
+const LEVELS = [["all", "All levels"], ["1", "Easy"], ["2", "Medium"], ["3", "Hard"], ["4", "Expert"], ["34", "Hard + Expert"], ["prog", "Progressive (easy → expert)"]];
+const lvlOk = (q, l) => l === "all" || l === "prog" || (l === "34" ? q.lv >= 3 : q.lv === +l);
+const figOk = (q, f) => f !== "fig" || !!(q.img || q.cd);
+function prefOf(ch) { if (!PREF[ch.id]) PREF[ch.id] = { section: "all", count: "10", level: "all", fig: "all" }; return PREF[ch.id]; }
+const lvLabel = l => (LEVELS.find(x => x[0] === l) || ["", ""])[1];
+function makeItem(q) { return { q, order: shuffle(q.o.map((_, i) => i)), pick: null }; }
+function startQuiz(ch, pool, label) {
+  const p = prefOf(ch);
+  let list = pool || ch.qcm.filter(q => (p.section === "all" || q.s === p.section) && lvlOk(q, p.level) && figOk(q, p.fig));
+  list = shuffle(list);
+  if (!pool && p.count !== "all") {
+    if (p.level === "prog") {
+      // mélange équilibré des 4 niveaux, présenté du plus facile au plus dur
+      const n = +p.count, by = [1, 2, 3, 4].map(l => list.filter(q => q.lv === l)), out = [];
+      for (let k = 0; out.length < n && by.some(b => b.length); k = (k + 1) % 4) if (by[k].length) out.push(by[k].shift());
+      list = out;
+    } else list = list.slice(0, +p.count);
+  }
+  if (!pool && p.level === "prog") list.sort((a, b) => a.lv - b.lv);
+  QZ = { key: ch ? ch.id : "errors", ch: ch ? ch.id : null, items: list.map(makeItem), i: 0, done: false, label: label || (p.section === "all" ? "Whole chapter" : secName(ch, p.section)) + (p.level !== "all" ? " · " + lvLabel(p.level).toLowerCase() : "") + (p.fig === "fig" ? " · charts" : "") };
+}
+function startErrQuiz() {
+  const list = shuffle(Object.keys(S.wrong).map(id => QBYID[id]).filter(Boolean));
+  QZ = { key: "errors", ch: null, items: list.map(makeItem), i: 0, done: false, label: "My mistakes" };
+}
+function figFor(q) {
+  if (q.img) return `<div class="qfig img">${shot(q.img, q.cap)}</div>`;
+  return q.cd ? `<div class="qfig">${candleSVG(CANDLES[q.cd], { w: 26, gap: 14, h: 140 })}</div>` : "";
+}
+function quizCard() {
+  const it = QZ.items[QZ.i], q = it.q, answered = it.pick !== null;
+  const opts = it.order.map((oi, k) => {
+    let cls = "";
+    if (answered) { if (oi === q.a) cls = "right"; else if (oi === it.pick) cls = "wrong"; }
+    return `<button class="opt ${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}><span class="L">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span><span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`;
+  }).join("");
+  const ok = it.pick === q.a;
+  return `<div class="qhead"><span class="chip acc">${QZ.ch ? esc(QZ.label) : `Ch. ${CH[q.ch].num} · ${esc(secName(CH[q.ch], q.s))}`}</span><span class="row" style="gap:8px">${lvChip(q.lv)}<span class="mono small muted">Question ${QZ.i + 1} / ${QZ.items.length} · ${QZ.items.filter(x => x.pick === x.q.a).length} correct</span></span></div>
+  ${meter(QZ.i + (answered ? 1 : 0), QZ.items.length)}
+  <div class="qcard"><h2>${esc(q.q)}</h2>${figFor(q)}<div class="opts">${opts}</div>
+  ${answered ? `<div class="explain ${ok ? "ok" : "ko"}"><b>${ok ? "Correct" : "Wrong — the right answer: " + esc(q.o[q.a])}</b>${esc(q.e)}</div>
+  <div class="row end"><button class="btn primary" id="qNext">${QZ.i < QZ.items.length - 1 ? "Next question ›" : "See the result"}</button></div>` : `<p class="small muted" style="margin:0">Shortcuts: <span class="kbd">1</span>–<span class="kbd">4</span> to answer, <span class="kbd">Enter</span> to continue.</p>`}
+  </div>`;
+}
+function ring(p) {
+  const r = 60, c = 2 * Math.PI * r, col = p >= 70 ? "var(--up)" : p >= 50 ? "var(--amber)" : "var(--down)";
+  return `<svg class="ring" viewBox="0 0 150 150"><circle class="bgc" cx="75" cy="75" r="${r}"/><circle class="fgc" cx="75" cy="75" r="${r}" stroke="${col}" stroke-dasharray="${c * p / 100} ${c}"/><text x="75" y="86" text-anchor="middle">${p}%</text></svg>`;
+}
+function quizResult() {
+  const n = QZ.items.length, good = QZ.items.filter(x => x.pick === x.q.a).length, p = pct(good, n);
+  const msg = p >= 85 ? "Excellent, you’ve mastered it." : p >= 70 ? "Good. Reread the explanations of your mistakes." : p >= 50 ? "Average: go back over the course notes, then try again." : "Needs work: start with the course notes and the flashcards.";
+  const wrong = QZ.items.filter(x => x.pick !== x.q.a);
+  return `<div class="qcard"><div class="result">${ring(p)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} correct answers</h2><p class="muted" style="margin:0">${msg}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="qAgain">New MCQ</button>${wrong.length ? `<button class="btn" id="qRetryWrong">Redo the ${wrong.length} mistake(s)</button>` : ""}<button class="btn ghost" id="qSetup">Change settings</button></div></div></div>
+  ${wrong.length ? `<h3 style="font-size:18px">Your mistakes</h3><div class="review">${wrong.map(x => `<div class="ritem"><div class="q">${lvChip(x.q.lv)} ${esc(x.q.q)}</div><div class="y">Your answer: ${esc(x.q.o[x.pick])}</div><div class="a">Correct answer: ${esc(x.q.o[x.q.a])}</div><div class="muted">${esc(x.q.e)}</div></div>`).join("")}</div>` : ""}`;
+}
+function quizSetup(ch) {
+  const p = prefOf(ch), best = S.best[ch.id];
+  const pool = ch.qcm.filter(q => lvlOk(q, p.level) && figOk(q, p.fig));
+  const n = pool.filter(q => p.section === "all" || q.s === p.section).length;
+  const dist = [1, 2, 3, 4].map(l => `${lvChip(l)} <span class="mono small">${ch.qcm.filter(q => q.lv === l).length}</span>`).join(" ");
+  return `<div class="panel setup">
+    <div class="row between"><h3 style="font-size:19px;font-weight:800">New MCQ</h3>${best != null ? `<span class="chip up">Best: ${best}%</span>` : ""}</div>
+    <div class="grid">
+      <label for="qLvl">Level<select class="select" id="qLvl">${LEVELS.map(([v, l]) => `<option value="${v}" ${p.level === v ? "selected" : ""}>${l} (${ch.qcm.filter(q => lvlOk(q, v)).length})</option>`).join("")}</select></label>
+      <label for="qFig">Question type<select class="select" id="qFig"><option value="all" ${p.fig !== "fig" ? "selected" : ""}>All</option><option value="fig" ${p.fig === "fig" ? "selected" : ""}>With a chart only (${ch.qcm.filter(q => q.img || q.cd).length})</option></select></label>
+      <label for="qSec">Section<select class="select" id="qSec"><option value="all">Whole chapter (${pool.length})</option>${ch.sections.map(s => { const k = pool.filter(q => q.s === s.id).length; return k ? `<option value="${s.id}" ${p.section === s.id ? "selected" : ""}>${esc(s.t)} (${k})</option>` : ""; }).join("")}</select></label>
+      <label for="qCount">Number of questions<select class="select" id="qCount">${["10", "20", "30", "all"].map(v => `<option value="${v}" ${p.count === v ? "selected" : ""}>${v === "all" ? "All (" + n + ")" : v}</option>`).join("")}</select></label>
+    </div>
+    <div class="row" style="gap:10px">${dist}</div>
+    <p class="small muted" style="margin:0"><b>Easy</b>: recall a concept · <b>Medium</b>: apply it or tell two close concepts apart · <b>Hard</b>: multi-step reasoning, reading a chart, avoiding a trap · <b>Expert</b>: combining several concepts, a full calculation or a fine point of the course.</p>
+    <div class="row"><button class="btn primary" id="qStart">Start</button><span class="muted small">Options are shuffled every time. Correction and explanation after each answer.</span></div>
+  </div>`;
+}
+function viewQcm(ch) {
+  let inner;
+  if (!QZ || QZ.key !== ch.id) inner = quizSetup(ch);
+  else if (QZ.done) inner = quizResult();
+  else inner = quizCard();
+  return `${chapterHeader(ch, "qcm")}<div id="quiz" style="display:grid;gap:14px">${inner}</div>`;
+}
+function answerQuiz(oi) {
+  const it = QZ.items[QZ.i]; if (it.pick !== null) return;
+  it.pick = oi;
+  const ok = oi === it.q.a;
+  S.qok[it.q.id] = ok ? 1 : 0;
+  if (ok) delete S.wrong[it.q.id]; else S.wrong[it.q.id] = 1;
+  save(); render();
+}
+function nextQuiz() {
+  if (QZ.items[QZ.i].pick === null) return;
+  if (QZ.i < QZ.items.length - 1) QZ.i++;
+  else {
+    QZ.done = true;
+    if (QZ.ch && QZ.items.length >= 10) { const p = pct(QZ.items.filter(x => x.pick === x.q.a).length, QZ.items.length); S.best[QZ.ch] = Math.max(S.best[QZ.ch] || 0, p); save(); }
+  }
+  render(); window.scrollTo({ top: 0 });
+}
+function bindQuiz(ch) {
+  const st = $("#qStart");
+  if (st) {
+    $("#qLvl").onchange = e => { const p = prefOf(ch); p.level = e.target.value; if (p.section !== "all" && !ch.qcm.some(q => q.s === p.section && lvlOk(q, p.level))) p.section = "all"; render(); };
+    $("#qFig").onchange = e => { const p = prefOf(ch); p.fig = e.target.value; if (p.section !== "all" && !ch.qcm.some(q => q.s === p.section && figOk(q, p.fig))) p.section = "all"; render(); };
+    $("#qSec").onchange = e => { prefOf(ch).section = e.target.value; render(); };
+    $("#qCount").onchange = e => { prefOf(ch).count = e.target.value; };
+    st.onclick = () => { startQuiz(ch); render(); };
+  }
+  $$(".opt[data-oi]").forEach(b => b.onclick = () => answerQuiz(+b.dataset.oi));
+  const nx = $("#qNext"); if (nx) nx.onclick = nextQuiz;
+  const ag = $("#qAgain"); if (ag) ag.onclick = () => { if (QZ.ch) startQuiz(CH[QZ.ch]); else startErrQuiz(); render(); };
+  const rw = $("#qRetryWrong"); if (rw) rw.onclick = () => { const w = QZ.items.filter(x => x.pick !== x.q.a).map(x => x.q); QZ = { key: QZ.key, ch: QZ.ch, items: shuffle(w).map(makeItem), i: 0, done: false, label: "Mistakes from the last MCQ" }; render(); };
+  const su = $("#qSetup"); if (su) su.onclick = () => { QZ = null; render(); };
+}
+
+/* ----- questions ouvertes ----- */
+function openFilter(ch) { if (!OPENF[ch.id] || typeof OPENF[ch.id] !== "object") OPENF[ch.id] = { st: "all", type: "all", lv: "all" }; return OPENF[ch.id]; }
+function viewOpen(ch) {
+  const f = openFilter(ch);
+  const list = ch.open.filter(o => (f.st === "all" || S.open[o.id] !== "ok") && (f.type === "all" || o.type === f.type) && (f.lv === "all" || o.lv === +f.lv));
+  const types = Object.keys(OTYPES).filter(t => ch.open.some(o => o.type === t));
+  return `${chapterHeader(ch, "open")}
+  <p class="muted" style="margin:0">Write your answer, then compare it with the model answer and tick the key points you covered. Questions range from definitions to case studies and chart commentaries. Your draft is kept in this browser.</p>
+  <div class="row"><button class="chip ${f.st === "all" ? "on" : ""}" data-ost="all">All · ${ch.open.length}</button><button class="chip ${f.st === "review" ? "on" : ""}" data-ost="review">Not mastered · ${ch.open.filter(o => S.open[o.id] !== "ok").length}</button></div>
+  <div class="row"><span class="small muted">Type:</span><button class="chip ${f.type === "all" ? "on" : ""}" data-otype="all">All</button>${types.map(t => `<button class="chip ${f.type === t ? "on" : ""}" data-otype="${t}">${OTYPES[t]} · ${ch.open.filter(o => o.type === t).length}</button>`).join("")}</div>
+  <div class="row"><span class="small muted">Level:</span><button class="chip ${f.lv === "all" ? "on" : ""}" data-olv="all">All</button>${[1, 2, 3, 4].map(l => `<button class="chip ${f.lv === String(l) ? "on" : ""}" data-olv="${l}">${LV[l]} · ${ch.open.filter(o => o.lv === l).length}</button>`).join("")}</div>
+  ${list.length ? list.map(o => openItem(o, ch.open.indexOf(o) + 1)).join("") : `<div class="panel empty">No question in this selection.</div>`}`;
+}
+function openItem(o, n) {
+  const kp = S.kp[o.id] || [], st = S.open[o.id], nk = kp.filter(Boolean).length;
+  return `<details class="oq" data-oid="${o.id}"><summary><span class="qn">Q${n}</span><span class="qt">${esc(o.q)}<span class="row" style="gap:6px;margin-top:6px;font-weight:400">${lvChip(o.lv)}${o.type ? `<span class="chip typechip">${OTYPES[o.type]}</span>` : ""}${o.img ? `<span class="chip">chart</span>` : ""}</span></span><span>${st === "ok" ? `<span class="chip up">mastered</span>` : st === "review" ? `<span class="chip down">to review</span>` : ""}</span></summary>
+  <div class="oqb">
+    ${o.img ? shot(o.img, o.cap) : ""}${o.ctx ? `<div class="note">${o.ctx}</div>` : ""}
+    <textarea id="dr-${o.id}" data-draft="${o.id}" placeholder="Your answer…">${esc(S.drafts[o.id] || "")}</textarea>
+    <div class="row"><button class="btn primary sm" data-reveal="${o.id}">Show the model answer</button><span class="chip">${esc(secName(CH[o.ch], o.s))}</span></div>
+    <div class="reveal" id="rv-${o.id}" hidden>
+      <div class="model"><h4>Model answer</h4><p>${esc(o.a)}</p></div>
+      <div class="kp" style="margin-top:12px"><b class="small">Expected key points <span class="mono" id="kc-${o.id}">${nk}/${o.k.length}</span></b>${o.k.map((k, i) => `<label><input type="checkbox" data-kp="${o.id}" data-ki="${i}" ${kp[i] ? "checked" : ""}> ${esc(k)}</label>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><span class="small muted">Your self-assessment:</span><button class="btn sm down" data-rate="review" data-id="${o.id}">To review</button><button class="btn sm up" data-rate="ok" data-id="${o.id}">Mastered</button></div>
+    </div>
+  </div></details>`;
+}
+let draftTimer = null;
+function bindOpen(ch) {
+  if (CH[ch.id]) {
+    const f = openFilter(ch);
+    $$("[data-ost]").forEach(b => b.onclick = () => { f.st = b.dataset.ost; render(); });
+    $$("[data-otype]").forEach(b => b.onclick = () => { f.type = b.dataset.otype; render(); });
+    $$("[data-olv]").forEach(b => b.onclick = () => { f.lv = b.dataset.olv; render(); });
+  }
+  $$("[data-draft]").forEach(t => t.oninput = () => { S.drafts[t.dataset.draft] = t.value; clearTimeout(draftTimer); draftTimer = setTimeout(save, 400); });
+  $$("[data-reveal]").forEach(b => b.onclick = () => { const r = $("#rv-" + b.dataset.reveal); r.hidden = !r.hidden; b.textContent = r.hidden ? "Show the model answer" : "Hide the model answer"; });
+  $$("[data-kp]").forEach(c => c.onchange = () => {
+    const id = c.dataset.kp, arr = S.kp[id] || []; arr[+c.dataset.ki] = c.checked; S.kp[id] = arr; save();
+    const o = OBYID[id]; $("#kc-" + id).textContent = `${arr.filter(Boolean).length}/${o.k.length}`;
+  });
+  $$("[data-rate]").forEach(b => b.onclick = () => {
+    S.open[b.dataset.id] = b.dataset.rate; save();
+    const d = b.closest("details"); const tag = d.querySelector("summary > span:last-child");
+    tag.innerHTML = b.dataset.rate === "ok" ? `<span class="chip up">mastered</span>` : `<span class="chip down">to review</span>`;
+    renderSide(parseRoute());
+  });
+}
+
+/* ----- fiche chandeliers (ch. 3) ----- */
+const KIND = { cont: ["Continuation", "acc"], up: ["Bullish reversal", "up"], down: ["Bearish reversal", "down"], indec: ["Indecision", "amber"], meca: ["Mechanical signal", ""] };
+let CSHEET = { hide: false, filter: "all", mode: "sheet" };
+/* ----- quiz chandeliers ----- */
+const CQ_TYPES = [["name", "Recognise the pattern"], ["draw", "Find the drawing"], ["signal", "Which signal?"], ["forme", "From the description"], ["trade", "How to trade it?"]];
+const TWIN = { hammer: "hanging", hanging: "hammer", invhammer: "shooting", shooting: "invhammer", gravestone: "dragonfly", dragonfly: "gravestone", longdoji: "spinning", spinning: "longdoji", shavenTop: "maruUp", shavenBottom: "maruDown", maruUp: "shavenTop", maruDown: "shavenBottom", bullEngulf: "bearEngulf", bearEngulf: "bullEngulf", standard: "maruUp", dojistar: "longdoji" };
+let CQ = null;
+let CQPREF = { n: "10", types: CQ_TYPES.map(t => t[0]) };
+const cqPool = () => CANDLE_SHEET.filter(p => p.kind !== "meca");
+function cqDistract(p, k = 3) {
+  const others = shuffle(cqPool().filter(x => x.id !== p.id && x.n !== p.n));
+  const tw = others.find(x => x.id === TWIN[p.id]);
+  const list = tw ? [tw, ...others.filter(x => x !== tw)] : others;
+  return list.slice(0, k);
+}
+function cqMake(p, type) {
+  if (type === "signal") {
+    const kinds = ["cont", "up", "down", "indec"];
+    return { type, p, choices: kinds.map(k => ({ k, label: KIND[k][0] })), answer: kinds.indexOf(p.kind) };
+  }
+  const opts = shuffle([p, ...cqDistract(p)]);
+  return { type, p, choices: opts.map(x => ({ p: x })), answer: opts.indexOf(p) };
+}
+function cqStart() {
+  const pool = cqPool(), types = CQPREF.types.length ? CQPREF.types : ["name"];
+  const n = CQPREF.n === "all" ? pool.length * types.length : +CQPREF.n;
+  let items = [];
+  while (items.length < n) items = items.concat(shuffle(pool).map((p, i) => cqMake(p, types[(items.length + i) % types.length])));
+  CQ = { items: shuffle(items).slice(0, n), i: 0, pick: [], done: false };
+}
+const cqDrawing = (p, size = "big") => `<div class="pc">${candleSVG(CANDLES[p.ctx], size === "big" ? { w: 24, gap: 12, h: 140 } : { w: 14, gap: 6, h: 84 })}</div>`;
+function cqPrompt(it) {
+  const p = it.p;
+  if (it.type === "name") return `<h2>Which pattern is this?</h2><div class="qfig">${cqDrawing(p)}</div><p class="small muted" style="margin:0">Look at the last candle (or the last two) and the context before it.</p>`;
+  if (it.type === "draw") return `<h2>Which drawing shows the <b>${esc(p.n)}</b>?</h2>`;
+  if (it.type === "signal") return `<h2>What does this pattern signal in this context?</h2><div class="qfig">${cqDrawing(p)}</div>`;
+  if (it.type === "forme") return `<h2>Which pattern matches this description?</h2><div class="note">${esc(p.forme)}</div>`;
+  return `<h2>How should you trade a <b>${esc(p.n)}</b> according to the course?</h2><div class="qfig">${cqDrawing(p)}</div>`;
+}
+function cqChoice(it, c) {
+  if (it.type === "signal") return esc(c.label);
+  if (it.type === "draw") return `<span class="pc">${candleSVG(CANDLES[c.p.ctx], { w: 12, gap: 5, h: 70 })}</span>`;
+  if (it.type === "trade") return esc(c.p.trade);
+  return esc(c.p.n);
+}
+function cqCard() {
+  const it = CQ.items[CQ.i], pk = CQ.pick[CQ.i], answered = pk !== undefined, good = CQ.pick.filter((x, k) => x === CQ.items[k].answer).length;
+  const opts = it.choices.map((c, k) => {
+    let cls = "";
+    if (answered) { if (k === it.answer) cls = "right"; else if (k === pk) cls = "wrong"; }
+    return `<button class="opt ${cls} ${it.type === "draw" ? "drawopt" : ""}" data-cq="${k}" ${answered ? "disabled" : ""}><span class="L">${"ABCD"[k]}</span><span>${cqChoice(it, c)}</span><span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`;
+  }).join("");
+  const p = it.p, ok = pk === it.answer;
+  return `<div class="qhead"><span class="chip acc">${esc((CQ_TYPES.find(t => t[0] === it.type) || [, ""])[1])}</span><span class="mono small muted">Question ${CQ.i + 1} / ${CQ.items.length} · ${good} correct</span></div>
+  ${meter(CQ.i + (answered ? 1 : 0), CQ.items.length)}
+  <div class="qcard">${cqPrompt(it)}<div class="opts ${it.type === "draw" ? "drawgrid" : ""}">${opts}</div>
+  ${answered ? `<div class="explain ${ok ? "ok" : "ko"}"><b>${ok ? "Correct" : "Wrong"}: ${esc(p.n)}</b><div class="row" style="gap:14px;align-items:center;margin-top:6px">${cqDrawing(p, "small")}<div class="small">${esc(p.signal)}<br><span class="muted">Don’t confuse: ${esc(p.piege)}</span></div></div></div>
+  <div class="row end"><button class="btn primary" id="cqNext">${CQ.i < CQ.items.length - 1 ? "Next question ›" : "See the result"}</button></div>` : `<p class="small muted" style="margin:0">Shortcuts: <span class="kbd">1</span>–<span class="kbd">4</span> to answer, <span class="kbd">Enter</span> to continue.</p>`}</div>`;
+}
+function cqResult() {
+  const n = CQ.items.length, good = CQ.pick.filter((x, k) => x === CQ.items[k].answer).length, pc = pct(good, n);
+  const miss = {}; CQ.items.forEach((it, k) => { if (CQ.pick[k] !== it.answer) miss[it.p.id] = it.p; });
+  const ml = Object.values(miss);
+  return `<div class="qcard"><div class="result">${ring(pc)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} correct answers</h2>
+    <p class="muted" style="margin:0">${pc >= 85 ? "Excellent: you recognise the patterns." : pc >= 60 ? "Not bad. Review the missed patterns below." : "Needs work: reread the sheet, then try again."}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="cqAgain">New quiz</button>${ml.length ? `<button class="btn" id="cqRetry">Replay the ${ml.length} missed pattern(s)</button>` : ""}<button class="btn ghost" id="cqSetup">Change settings</button></div></div></div>
+  ${ml.length ? `<h3 style="font-size:18px">Patterns to review</h3><div class="cgrid">${ml.map(candleCard).join("")}</div>` : ""}`;
+}
+function cqSetup() {
+  return `<div class="panel setup">
+    <h3 style="font-size:19px;font-weight:800">Candlestick quiz</h3>
+    <p class="muted small" style="margin:0">Test yourself on the sheet’s ${cqPool().length} patterns: recognise a drawing, find the right drawing from a name, say what signal it gives, identify it from its description and know how to trade it. The classic traps (hammer / hanging man, shooting star / inverted hammer, gravestone / dragonfly…) are offered on purpose.</p>
+    <div class="grid">
+      <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Question types</legend>${CQ_TYPES.map(([k, l]) => `<label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400"><input type="checkbox" class="cqt" value="${k}" ${CQPREF.types.includes(k) ? "checked" : ""}> ${l}</label>`).join("")}</fieldset>
+      <label for="cqN">Number of questions<select class="select" id="cqN">${["10", "20", "30", "all"].map(v => `<option value="${v}" ${CQPREF.n === v ? "selected" : ""}>${v === "all" ? "All" : v}</option>`).join("")}</select></label>
+    </div>
+    <div class="row"><button class="btn primary" id="cqGo">Start the quiz</button></div>
+  </div>`;
+}
+function viewCandleQuiz() { return `<div id="cquiz" style="display:grid;gap:14px">${!CQ ? cqSetup() : CQ.done ? cqResult() : cqCard()}</div>`; }
+function cqAnswer(k) { if (!CQ || CQ.done || CQ.pick[CQ.i] !== undefined) return; CQ.pick[CQ.i] = k; render(); }
+function cqNext() { if (CQ.pick[CQ.i] === undefined) return; if (CQ.i < CQ.items.length - 1) CQ.i++; else CQ.done = true; render(); window.scrollTo({ top: 0 }); }
+function bindCandleQuiz() {
+  const go = $("#cqGo");
+  if (go) {
+    $("#cqN").onchange = e => { CQPREF.n = e.target.value; };
+    $$(".cqt").forEach(c => c.onchange = () => { CQPREF.types = $$(".cqt").filter(x => x.checked).map(x => x.value); });
+    go.onclick = () => { cqStart(); render(); };
+  }
+  $$("[data-cq]").forEach(b => b.onclick = () => cqAnswer(+b.dataset.cq));
+  const nx = $("#cqNext"); if (nx) nx.onclick = cqNext;
+  const ag = $("#cqAgain"); if (ag) ag.onclick = () => { cqStart(); render(); };
+  const su = $("#cqSetup"); if (su) su.onclick = () => { CQ = null; render(); };
+  const rt = $("#cqRetry"); if (rt) rt.onclick = () => {
+    const miss = [...new Set(CQ.items.filter((it, k) => CQ.pick[k] !== it.answer).map(it => it.p))];
+    const types = CQPREF.types.length ? CQPREF.types : ["name"];
+    CQ = { items: shuffle(miss.flatMap(p => shuffle(types).slice(0, 2).map(t => cqMake(p, t)))), i: 0, pick: [], done: false }; render();
+  };
+}
+function anatomySVG() {
+  // bougie haussière et baissière légendées : open, high, low, close, corps, ombres
+  const c = (x, o, cl, h, l, cls) => { const top = Math.min(o, cl), bot = Math.max(o, cl); return `<line class="${cls} wick" x1="${x + 22}" x2="${x + 22}" y1="${h}" y2="${l}"/><rect class="${cls}" x="${x}" y="${top}" width="44" height="${bot - top}" rx="2"/>`; };
+  const t = (x, y, txt, a = "start") => `<text class="lbl" x="${x}" y="${y}" text-anchor="${a}">${txt}</text>`;
+  const ln = (x1, y1, x2, y2) => `<line class="gl" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-dasharray:3 3"/>`;
+  let s = `<svg viewBox="0 0 470 230" width="470" height="230" role="img" aria-label="Anatomy of a candlestick" style="max-width:100%;height:auto">`;
+  s += c(70, 170, 60, 20, 205, "cu") + c(300, 60, 170, 20, 205, "cd");
+  s += ln(118, 20, 170, 20) + t(174, 24, "High") + ln(118, 60, 170, 60) + t(174, 64, "Close") + ln(118, 170, 170, 170) + t(174, 174, "Open") + ln(118, 205, 170, 205) + t(174, 209, "Low");
+  s += t(60, 42, "shadow", "end") + t(60, 120, "body", "end") + t(60, 192, "shadow", "end");
+  s += t(350, 64, "← Open") + t(350, 174, "← Close") + t(322, 222, "bearish: close < open", "middle") + t(92, 222, "bullish: close > open", "middle");
+  return s + "</svg>";
+}
+function candleCard(p) {
+  const [kl, kc] = KIND[p.kind];
+  const sameCtx = p.ctx === p.solo;
+  return `<article class="ccard" id="cc-${p.id}" data-kind="${p.kind}">
+    <div class="ccard-figs">
+      <div class="cfig"><div class="pc">${candleSVG(CANDLES[p.solo], { w: 26, gap: 12, h: 120 })}</div><small>${p.kind === "meca" ? "buy" : sameCtx ? "in context" : "the candle alone"}</small></div>
+      ${sameCtx ? "" : `<div class="cfig"><div class="pc">${candleSVG(CANDLES[p.ctx], { w: 16, gap: 7, h: 120 })}</div><small>${p.kind === "meca" ? "sell" : "in context"}</small></div>`}
+    </div>
+    <div class="ccard-body">
+      <div class="row" style="gap:8px"><span class="mono small muted">#${esc(p.num)}</span><span class="chip ${kc}">${kl}</span></div>
+      <h3 class="cname" tabindex="0" title="Click to reveal">${esc(p.n)}<small>${esc(p.en)}</small></h3>
+      <dl>
+        <dt>Shape</dt><dd>${esc(p.forme)}</dd>
+        <dt>What it represents</dt><dd>${esc(p.repr)}</dd>
+        <dt>Where to look for it</dt><dd>${esc(p.ctx_t)}</dd>
+        <dt>Signal</dt><dd>${esc(p.signal)}</dd>
+        <dt>How to trade it</dt><dd>${esc(p.trade)}</dd>
+        <dt>Don’t confuse with</dt><dd>${esc(p.piege)}</dd>
+      </dl>
+      ${p.img ? `<details class="cslide"><summary>See the course slide</summary>${shot(p.img, p.n, "sm")}</details>` : ""}
+    </div>
+  </article>`;
+}
+function viewCandles(ch) {
+  const f = CSHEET.filter;
+  const list = CANDLE_SHEET.filter(p => f === "all" || p.kind === f);
+  const rowsum = CANDLE_SHEET.map(p => `<tr><td><a href="#ch3-bougies" data-cjump="${p.id}"><b>${esc(p.n)}</b></a></td><td class="pc mini">${candleSVG(CANDLES[p.solo], { w: 9, gap: 4, h: 44 })}</td><td>${esc(p.forme.split(".")[0])}.</td><td><span class="chip ${KIND[p.kind][1]}">${KIND[p.kind][0]}</span></td><td>${esc(p.ctx_t.split(";")[0].split(".")[0])}</td></tr>`).join("");
+  const modeBar = `<div class="row noprint"><button class="chip ${CSHEET.mode === "sheet" ? "on" : ""}" data-cmode="sheet">Revision sheet</button><button class="chip ${CSHEET.mode === "quiz" ? "on" : ""}" data-cmode="quiz">Quiz: test your knowledge</button></div>`;
+  if (CSHEET.mode === "quiz") return `${chapterHeader(ch, "bougies")}${modeBar}${viewCandleQuiz()}`;
+  return `${chapterHeader(ch, "bougies")}${modeBar}
+  <div class="sheet ${CSHEET.hide ? "quiz" : ""}">
+  <div class="row between noprint"><p class="muted" style="margin:0;max-width:60ch">Every candle and pattern from chapter 3: shape, what they represent, where to look for them, how to trade them and the traps. Turn on practice mode to hide the names and test yourself.</p>
+    <div class="row"><button class="btn sm ${CSHEET.hide ? "primary" : ""}" id="cHide">${CSHEET.hide ? "Show the names" : "Practice mode: hide the names"}</button><button class="btn sm ghost" id="cPrint">Print / PDF</button></div></div>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:6px">Anatomy of a candlestick</h3>
+    <div class="anat"><div class="figbox">${anatomySVG()}</div>
+    <ul class="small" style="margin:0;padding-left:18px;display:grid;gap:6px">
+      <li>A candle summarises a period (5 min, 1 h, 1 day…) with 4 prices: <b>Open, High, Low, Close</b>.</li>
+      <li><b>Body</b>: between the open and the close. <b>Green / blue</b>: close &gt; open (the bulls win). <b>Red</b>: close &lt; open (the bears win).</li>
+      <li><b>Shadow</b> (tail): up to the high and down to the low. It shows <b>where power shifted</b> from one camp to the other and the <b>uncertainty</b> about what comes next.</li>
+      <li>In an uptrend, long upper shadows = the bulls’ failure; in a downtrend, long lower shadows = the bears cannot hold their advantage.</li>
+      <li>Aim: be first to see the balance of power shift. There are <b>false signals</b>: always look at the <b>context</b> (trend, support / resistance, volume, time frame) and wait for <b>confirmation</b>.</li>
+    </ul></div>
+  </section>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:8px">Summary table</h3>
+    <div class="tablewrap"><table class="ctable"><tr><th>Pattern</th><th>Shape</th><th>In one sentence</th><th>Type</th><th>Where</th></tr>${rowsum}</table></div>
+  </section>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:8px">Same shape, opposite meaning: the context decides</h3>
+    <div class="tablewrap"><table class="ctable"><tr><th>Shape</th><th>After a decline (at the bottom)</th><th>After a rise (at the top)</th></tr>
+      <tr><td>Small body at the top, long lower shadow (umbrella)</td><td><b>Hammer</b>: bullish reversal, support</td><td><b>Hanging man</b>: weakness, confirmation required (close below support within 3 periods)</td></tr>
+      <tr><td>Small body at the bottom, long upper shadow</td><td><b>Inverted hammer</b>: buy if confirmed</td><td><b>Shooting star</b>: powerful bearish reversal on a new high</td></tr>
+      <tr><td>“T” / upside-down “T” doji</td><td><b>Dragonfly</b> (lower shadow): buyers come back strong</td><td><b>Gravestone</b> (upper shadow): the market rejects the highs</td></tr>
+      <tr><td>Two candles, the 2nd engulfs the body of the 1st</td><td><b>Bullish engulfing</b></td><td><b>Bearish engulfing</b> (≈ a shooting star if the two are combined)</td></tr>
+    </table></div>
+  </section>
+  <div class="row noprint"><span class="small muted">Filter:</span>${[["all", "All"], ...Object.entries(KIND).map(([k, v]) => [k, v[0]])].map(([k, l]) => `<button class="chip ${f === k ? "on" : ""}" data-cf="${k}">${l} · ${k === "all" ? CANDLE_SHEET.length : CANDLE_SHEET.filter(p => p.kind === k).length}</button>`).join("")}</div>
+  <div class="cgrid">${list.map(candleCard).join("")}</div>
+  <section class="panel">
+    <h3 style="font-size:19px;font-weight:800;margin-bottom:6px">The 4 reflexes</h3>
+    <ol class="small" style="margin:0;padding-left:20px;display:grid;gap:6px">
+      <li><b>Context first</b>: a reversal pattern only makes sense after a trend to reverse, ideally at support / resistance.</li>
+      <li><b>Confirmation</b>: wait for the next candle (or the break of the pattern’s high / low) before acting.</li>
+      <li><b>Stop</b>: beyond the pattern’s extreme (below the low of a hammer, a dragonfly, an engulfing bar; above the high of a shooting star).</li>
+      <li><b>Time frame</b>: patterns work everywhere, but carry more weight on longer frames; choose yours and trade in the direction of its trend.</li>
+    </ol>
+    <div class="row noprint" style="margin-top:12px"><button class="btn sm primary" id="cGoQuiz">Start the candlestick quiz</button><a class="btn sm" href="#ch3-exos">Exercise: recognising a candlestick</a><button class="btn sm" id="cQcm">MCQ on the patterns</button></div>
+  </section>
+  </div>`;
+}
+function bindCandles() {
+  $$("[data-cmode]").forEach(b => b.onclick = () => { CSHEET.mode = b.dataset.cmode; render(); });
+  if (CSHEET.mode === "quiz") { bindCandleQuiz(); return; }
+  $("#cHide").onclick = () => { CSHEET.hide = !CSHEET.hide; render(); };
+  $("#cPrint").onclick = () => { CSHEET.hide = false; render(); setTimeout(() => window.print(), 50); };
+  $$("[data-cf]").forEach(b => b.onclick = () => { CSHEET.filter = b.dataset.cf; render(); });
+  $$(".sheet.quiz .cname").forEach(h => h.onclick = () => h.classList.toggle("shown"));
+  $$("[data-cjump]").forEach(a => a.onclick = e => { e.preventDefault(); CSHEET.filter = "all"; render(); const el = $("#cc-" + a.dataset.cjump); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $("#cGoQuiz").onclick = () => { CSHEET.mode = "quiz"; CQ = null; render(); window.scrollTo({ top: 0 }); };
+  $("#cQcm").onclick = () => { PREF.ch3 = { section: "patterns", count: "all", level: "prog", fig: "all" }; startQuiz(CH.ch3); go("ch3-qcm"); };
+}
+
+/* ----- études de cas ----- */
+const STO = {};       // réponses dépliées par étude
+function viewStudies(ch) {
+  const done = ch.studies.filter(t => S.study[t.id] === "ok").length;
+  return `${chapterHeader(ch, "etudes")}
+  <div class="row between"><p class="muted" style="margin:0">Charts and figures from the course, with step-by-step questions. Answer in your head or on paper, then reveal each answer.</p><span class="chip acc">Completed: ${done} / ${ch.studies.length}</span></div>
+  ${ch.studies.length ? ch.studies.map((t, i) => studyCard(t, i)).join("") : `<div class="panel empty">No case study for this chapter yet.</div>`}`;
+}
+function studyCard(t, i) {
+  const open = STO[t.id] || [], st = S.study[t.id];
+  return `<article class="study" id="st-${t.id}"><h3><span class="mono" style="color:var(--accent)">Case ${i + 1}</span>${esc(t.t)} ${lvChip(t.lv)}${st === "ok" ? `<span class="chip up">completed</span>` : ""}</h3>
+    ${(t.imgs || (t.img ? [t.img] : [])).length > 1 ? `<div class="shots">${t.imgs.map(id => shot(id, "", "sm")).join("")}</div>` : t.img ? shot(t.img, t.cap) : ""}
+    <div class="intro">${t.intro}</div>
+    <div class="steps">${t.steps.map((sp, k) => `<div class="step"><div class="sq"><span>${sp.q}</span></div>
+      ${open[k] ? `<div class="sa">${sp.a}</div>` : ""}
+      <div class="row"><button class="btn sm ${open[k] ? "ghost" : ""}" data-stp="${t.id}" data-k="${k}">${open[k] ? "Hide the answer" : "Show the answer"}</button></div></div>`).join("")}</div>
+    <div class="row end"><button class="btn sm ghost" data-stall="${t.id}">Reveal all</button><button class="btn sm ${st === "ok" ? "" : "up"}" data-stdone="${t.id}">${st === "ok" ? "Mark as to redo" : "Mark as completed"}</button></div>
+  </article>`;
+}
+function bindStudies(ch) {
+  const redraw = id => { const t = ch.studies.find(x => x.id === id), el = $("#st-" + id); const tmp = document.createElement("div"); tmp.innerHTML = studyCard(t, ch.studies.indexOf(t)); el.replaceWith(tmp.firstElementChild); bindStudies(ch); };
+  $$("[data-stp]").forEach(b => b.onclick = () => { const a = STO[b.dataset.stp] || (STO[b.dataset.stp] = []); a[+b.dataset.k] = !a[+b.dataset.k]; redraw(b.dataset.stp); });
+  $$("[data-stall]").forEach(b => b.onclick = () => { const t = ch.studies.find(x => x.id === b.dataset.stall); STO[t.id] = t.steps.map(() => true); redraw(t.id); });
+  $$("[data-stdone]").forEach(b => b.onclick = () => { const id = b.dataset.stdone; if (S.study[id] === "ok") delete S.study[id]; else S.study[id] = "ok"; save(); redraw(id); renderSide(parseRoute()); const c = $(".main .chip.acc"); if (c) c.textContent = `Completed: ${ch.studies.filter(t => S.study[t.id] === "ok").length} / ${ch.studies.length}`; });
+}
+
+/* ----- exercices ----- */
+function exInst(ch, idx) { const k = ch.id + idx; if (!EXI[k]) EXI[k] = { g: GEN[ch.exos[idx]](), res: null, showSol: false, val: "" }; return EXI[k]; }
+function exoCard(ch, idx) {
+  const I = exInst(ch, idx), g = I.g;
+  let ans = "";
+  if (g.kind === "num") {
+    ans = `<div class="ansrow"><input class="input" id="ex-${ch.id}-${idx}" data-exin="${idx}" inputmode="decimal" placeholder="Your answer" value="${esc(I.val)}" aria-label="Answer">${g.unit ? `<span class="muted">${esc(g.unit)}</span>` : ""}<button class="btn primary sm" data-excheck="${idx}">Check</button><button class="btn sm ghost" data-exsol="${idx}">${I.showSol ? "Hide" : "Show"} the solution</button>${I.res ? `<span class="fb ${I.res}">${I.res === "ok" ? "✓ Correct" : "✗ Not quite"}</span>` : ""}</div>`;
+  } else {
+    ans = `<div class="opts">${g.choices.map((c, i) => { let cls = ""; if (I.res) { if (i === g.answer) cls = "right"; else if (i === I.pick) cls = "wrong"; } return `<button class="opt ${cls}" data-exch="${idx}" data-ci="${i}" ${I.res ? "disabled" : ""}><span class="L">${"ABCDE"[i]}</span><span>${esc(c)}</span><span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`; }).join("")}</div>`;
+  }
+  const showSol = I.showSol || (g.kind === "choice" && I.res);
+  return `<article class="exo"><h3><span class="mono" style="color:var(--accent)">Ex. ${idx + 1}</span>${esc(g.title)}</h3>
+    <div class="stmt">${g.html}</div>${ans}
+    ${showSol ? `<div class="sol">${g.kind === "num" ? `<p style="margin:0 0 8px"><b>Answer: ${fmt(g.answer)}${g.unit ? " " + esc(g.unit) : ""}</b></p>` : ""}${g.sol}</div>` : ""}
+    <div class="row end"><button class="btn sm" data-exnew="${idx}">New problem ↻</button></div></article>`;
+}
+function markowitzLab() {
+  return `<article class="exo"><h3><span class="mono" style="color:var(--accent)">Lab</span>Markowitz diversification</h3>
+  <p class="small muted" style="margin:0">Vary the share of A and the correlation: the curve shows every A/B portfolio, the orange point is yours. Default values = the course example.</p>
+  <div class="lab"><div class="ctl">
+    <label for="mw"><span>Share of stock A <b id="mwv"></b></span><input type="range" id="mw" min="0" max="100" step="5" value="70"></label>
+    <label for="mr"><span>Correlation ρ <b id="mrv"></b></span><input type="range" id="mr" min="-1" max="1" step="0.05" value="0.4"></label>
+    <label for="msa"><span>σ of A (%) <b id="msav"></b></span><input type="range" id="msa" min="5" max="60" step="1" value="30"></label>
+    <label for="msb"><span>σ of B (%) <b id="msbv"></b></span><input type="range" id="msb" min="5" max="60" step="1" value="35"></label>
+    <div class="kv"><div><small>Return</small><b id="mo-r"></b></div><div><small>Weighted σ</small><b id="mo-w"></b></div><div><small>Actual σp</small><b id="mo-s"></b></div></div>
+    <div class="small muted" id="mo-t"></div>
+  </div><div class="figbox" id="mchart"></div></div></article>`;
+}
+function drawLab() {
+  const w = +$("#mw").value / 100, rho = +$("#mr").value, sA = +$("#msa").value, sB = +$("#msb").value, rA = 20, rB = 25;
+  const sig = x => Math.sqrt((x * sA) ** 2 + ((1 - x) * sB) ** 2 + 2 * x * (1 - x) * sA * sB * rho);
+  $("#mwv").textContent = Math.round(w * 100) + " %"; $("#mrv").textContent = fmt(rho); $("#msav").textContent = sA; $("#msbv").textContent = sB;
+  const sp = sig(w), ret = w * rA + (1 - w) * rB, wavg = w * sA + (1 - w) * sB;
+  $("#mo-r").textContent = fmt(ret) + " %"; $("#mo-w").textContent = fmt(wavg) + " %"; $("#mo-s").textContent = fmt(sp) + " %";
+  $("#mo-t").innerHTML = `σp² = (${fmt(w, 2)}×${sA})² + (${fmt(1 - w, 2)}×${sB})² + 2×${fmt(w, 2)}×${fmt(1 - w, 2)}×${sA}×${sB}×${fmt(rho, 2)} = ${fmt(sp * sp)}. Diversification gain: <b>${fmt(wavg - sp)} pts</b>.`;
+  const W = 420, H = 280, L = 46, B = 36, T = 14, R = 14;
+  const xmax = Math.ceil((Math.max(sA, sB) + 5) / 10) * 10, ymin = 18, ymax = 27;
+  const X = v => L + v / xmax * (W - L - R), Y = v => T + (ymax - v) / (ymax - ymin) * (H - T - B);
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto" role="img" aria-label="Risk-return curve">`;
+  for (let v = 0; v <= xmax; v += 10) s += `<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="${T}" y2="${H - B}"/><text class="lbl" x="${X(v)}" y="${H - B + 16}" text-anchor="middle">${v}</text>`;
+  for (let v = ymin; v <= ymax; v += 1) s += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><text class="lbl" x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>`;
+  s += `<line class="axis" x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}"/><line class="axis" x1="${L}" x2="${L}" y1="${T}" y2="${H - B}"/>`;
+  s += `<text class="lbl" x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle">Risk σ (%)</text><text class="lbl" x="12" y="${(T + H - B) / 2}" text-anchor="middle" transform="rotate(-90 12 ${(T + H - B) / 2})">Return (%)</text>`;
+  const pts = []; for (let i = 0; i <= 100; i++) { const x = i / 100; pts.push(`${X(sig(x))},${Y(x * rA + (1 - x) * rB)}`); }
+  s += `<polyline class="curve" points="${pts.join(" ")}"/>`;
+  s += `<line class="ref" x1="${X(sA)}" y1="${Y(rA)}" x2="${X(sB)}" y2="${Y(rB)}"/>`;
+  s += `<circle class="zzp" cx="${X(sA)}" cy="${Y(rA)}" r="4"/><text class="lbl" x="${X(sA) + 8}" y="${Y(rA) + 4}">A</text><circle class="zzp" cx="${X(sB)}" cy="${Y(rB)}" r="4"/><text class="lbl" x="${X(sB) + 8}" y="${Y(rB) + 4}">B</text>`;
+  s += `<circle class="dot" cx="${X(sp)}" cy="${Y(ret)}" r="7"/>`;
+  $("#mchart").innerHTML = s + `</svg>`;
+}
+function viewExos(ch) {
+  const st = S.exo[ch.id] || { done: 0, ok: 0 };
+  return `${chapterHeader(ch, "exos")}
+  <div class="row between"><p class="muted" style="margin:0">Each exercise regenerates with new figures. Rounding tolerance: 1%. Comma or point accepted as decimal separator.</p><span class="chip acc">Solved: ${st.ok} / ${st.done}</span></div>
+  ${ch.id === "ch2" ? markowitzLab() : ""}
+  ${ch.exos.map((_, i) => exoCard(ch, i)).join("")}`;
+}
+function exoScore(ch, ok) { const st = S.exo[ch.id] || { done: 0, ok: 0 }; st.done++; if (ok) st.ok++; S.exo[ch.id] = st; save(); }
+function bindExos(ch) {
+  if ($("#mw")) { ["#mw", "#mr", "#msa", "#msb"].forEach(id => $(id).oninput = drawLab); drawLab(); }
+  $$("[data-exin]").forEach(inp => inp.oninput = () => { exInst(ch, +inp.dataset.exin).val = inp.value; });
+  $$("[data-exin]").forEach(inp => inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); checkNum(ch, +inp.dataset.exin); } });
+  $$("[data-excheck]").forEach(b => b.onclick = () => checkNum(ch, +b.dataset.excheck));
+  $$("[data-exsol]").forEach(b => b.onclick = () => { const I = exInst(ch, +b.dataset.exsol); I.showSol = !I.showSol; rerenderExo(ch, +b.dataset.exsol); });
+  $$("[data-exnew]").forEach(b => b.onclick = () => { delete EXI[ch.id + b.dataset.exnew]; rerenderExo(ch, +b.dataset.exnew); });
+  $$("[data-exch]").forEach(b => b.onclick = () => { const idx = +b.dataset.exch, I = exInst(ch, idx); if (I.res) return; I.pick = +b.dataset.ci; I.res = I.pick === I.g.answer ? "ok" : "ko"; exoScore(ch, I.res === "ok"); rerenderExo(ch, idx); });
+}
+function checkNum(ch, idx) {
+  const I = exInst(ch, idx), raw = (I.val || "").replace(/\s| |%|\$|€|M/g, "").replace(",", ".");
+  const v = parseFloat(raw);
+  if (!raw || isNaN(v)) { I.res = null; rerenderExo(ch, idx); const inp = $(`#ex-${ch.id}-${idx}`); if (inp) inp.focus(); return; }
+  const ok = Math.abs(v - I.g.answer) <= tolOf(I.g.answer);
+  if (I.res !== "ok") exoScore(ch, ok);
+  I.res = ok ? "ok" : "ko"; rerenderExo(ch, idx);
+}
+function rerenderExo(ch, idx) {
+  const cards = $$(".exo").filter(e => !e.querySelector("#mw"));
+  const el = cards[idx]; if (!el) return render();
+  const tmp = document.createElement("div"); tmp.innerHTML = exoCard(ch, idx); el.replaceWith(tmp.firstElementChild);
+  bindExos(ch);
+  const st = S.exo[ch.id] || { done: 0, ok: 0 }; const chip = $(".main .chip.acc"); if (chip) chip.textContent = `Solved: ${st.ok} / ${st.done}`;
+}
+
+/* ----- examen blanc ----- */
+let exTimer = null;
+function viewExam() {
+  const head = `<header class="chead"><div class="eyebrow">Practice</div><h1>Mock exam</h1></header>`;
+  if (!EX) {
+    return `${head}<div class="panel setup">
+      <p class="muted" style="margin:0">Questions drawn at random from the chosen chapters, evenly split between chapters (and between levels in “All levels” mode). No correction until the end.</p>
+      <div class="grid">
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Chapters</legend>${CHAPTERS.map(c => `<label style="flex-direction:row;display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400"><input type="checkbox" class="exch" id="exch-${c.id}" value="${c.id}" checked> Ch. ${c.num} · ${esc(c.title)}</label>`).join("")}</fieldset>
+        <label for="exLvl">Level<select class="select" id="exLvl">${LEVELS.filter(([v]) => v !== "prog").map(([v, l]) => `<option value="${v}" ${v === "all" ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label for="exN">Number of MCQs<select class="select" id="exN"><option value="16">16 (≈ 15 min)</option><option value="32" selected>32 (≈ 30 min)</option><option value="48">48 (≈ 45 min)</option><option value="60">60 (≈ 1 h)</option></select></label>
+      </div>
+      <div class="row"><button class="btn primary" id="exGo">Start the exam</button></div></div>`;
+  }
+  if (EX.done) return head + examResult();
+  const it = EX.items[EX.i], q = it.q;
+  return `${head}
+  <div class="row between"><span class="timer" id="exClock">00:00</span><span class="mono small muted">${EX.items.filter(x => x.pick !== null).length} / ${EX.items.length} answered</span></div>
+  <div class="qnav">${EX.items.map((x, k) => `<button data-goto="${k}" class="${x.pick !== null ? "ans" : ""} ${k === EX.i ? "cur" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+  <div class="qcard"><div class="row between"><span class="row" style="gap:6px"><span class="chip">Ch. ${CH[q.ch].num}</span>${lvChip(q.lv)}</span><span class="mono small muted">Question ${EX.i + 1}</span></div>
+    <h2>${esc(q.q)}</h2>${figFor(q)}
+    <div class="opts">${it.order.map((oi, k) => `<button class="opt ${it.pick === oi ? "picked" : ""}" data-exoi="${oi}"><span class="L">${"ABCD"[k]}</span><span>${esc(q.o[oi])}</span><span></span></button>`).join("")}</div>
+    <div class="row between"><button class="btn ghost" id="exPrev" ${EX.i === 0 ? "disabled" : ""}>‹ Previous</button><div class="row"><button class="btn" id="exNext" ${EX.i === EX.items.length - 1 ? "disabled" : ""}>Next ›</button><button class="btn primary" id="exEnd">Finish</button></div></div>
+    <div id="exConfirm"></div>
+  </div>`;
+}
+function clock() { const s = Math.floor(((EX.end || Date.now()) - EX.start) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function examResult() {
+  const n = EX.items.length, good = EX.items.filter(x => x.pick === x.q.a).length, p = pct(good, n);
+  const per = EX.chs.map(id => { const its = EX.items.filter(x => x.q.ch === id); const g = its.filter(x => x.pick === x.q.a).length; return `<div><span class="small muted">Ch. ${CH[id].num} · ${esc(CH[id].title)}</span><br><b>${g}/${its.length}</b> <span class="muted">(${pct(g, its.length)} %)</span>${meter(g, its.length, pct(g, its.length) >= 70 ? "up" : "amber")}</div>`; }).join("");
+  const note = round(20 * good / n, 1);
+  return `<div class="qcard"><div class="result">${ring(p)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} · ${fmt(note, 1)} / 20</h2><p class="muted" style="margin:0">Time: ${clock()}</p><div class="bychap ${EX.chs.length === 4 ? "n4" : ""}">${per}</div>
+  <div class="row" style="justify-content:center"><button class="btn primary" id="exRestart">New exam</button></div></div></div>
+  <h3 style="font-size:18px">Essay topics</h3>
+  <p class="muted" style="margin:0">One topic per chapter: practise writing, then open the model answer.</p>
+  ${EX.open.map((o, k) => openItem(o, k + 1)).join("")}
+  <h3 style="font-size:18px">Detailed correction</h3>
+  <div class="review">${EX.items.map((x, k) => { const ok = x.pick === x.q.a; return `<div class="ritem ${ok ? "ok" : ""}"><div class="q">${k + 1}. ${lvChip(x.q.lv)} ${esc(x.q.q)}</div>${ok ? `<div class="a">✓ ${esc(x.q.o[x.q.a])}</div>` : `<div class="y">${x.pick === null ? "No answer" : "Your answer: " + esc(x.q.o[x.pick])}</div><div class="a">Correct answer: ${esc(x.q.o[x.q.a])}</div>`}<div class="muted">${esc(x.q.e)}</div></div>`; }).join("")}</div>`;
+}
+function bindExam() {
+  clearInterval(exTimer);
+  const gobtn = $("#exGo");
+  if (gobtn) {
+    gobtn.onclick = () => {
+      const chs = $$(".exch").filter(c => c.checked).map(c => c.value); if (!chs.length) return;
+      const N = +$("#exN").value, per = Math.floor(N / chs.length), lv = $("#exLvl").value;
+      let items = [];
+      chs.forEach((id, k) => {
+        const n = per + (k < N - per * chs.length ? 1 : 0);
+        if (lv === "all") {
+          const by = [1, 2, 3, 4].map(l => shuffle(CH[id].qcm.filter(q => q.lv === l))), out = [];
+          for (let j = 0; out.length < n && by.some(b => b.length); j = (j + 1) % 4) if (by[j].length) out.push(by[j].shift());
+          items = items.concat(out);
+        } else items = items.concat(shuffle(CH[id].qcm.filter(q => lvlOk(q, lv))).slice(0, n));
+      });
+      EX = { chs, items: shuffle(items).map(makeItem), i: 0, done: false, start: Date.now(), end: null, open: chs.map(id => pick(CH[id].open)) };
+      render();
+    };
+    return;
+  }
+  if (!EX) return;
+  if (EX.done) { $("#exRestart").onclick = () => { EX = null; render(); }; bindOpen({ id: "exam" }); return; }
+  const tick = () => { const c = $("#exClock"); if (c) c.textContent = clock(); else clearInterval(exTimer); };
+  tick(); exTimer = setInterval(tick, 1000);
+  $$("[data-exoi]").forEach(b => b.onclick = () => { EX.items[EX.i].pick = +b.dataset.exoi; if (EX.i < EX.items.length - 1) EX.i++; render(); });
+  $$("[data-goto]").forEach(b => b.onclick = () => { EX.i = +b.dataset.goto; render(); });
+  $("#exPrev").onclick = () => { EX.i--; render(); };
+  $("#exNext").onclick = () => { EX.i++; render(); };
+  $("#exEnd").onclick = () => {
+    const left = EX.items.filter(x => x.pick === null).length;
+    if (left && !$("#exConfirm").innerHTML) { $("#exConfirm").innerHTML = `<div class="confirm">${left} unanswered question(s). <button class="btn sm down" id="exForce">Finish anyway</button></div>`; $("#exForce").onclick = finishExam; return; }
+    finishExam();
+  };
+}
+function finishExam() {
+  EX.done = true; EX.end = Date.now();
+  EX.items.forEach(x => { if (x.pick === null) return; const ok = x.pick === x.q.a; S.qok[x.q.id] = ok ? 1 : 0; if (ok) delete S.wrong[x.q.id]; else S.wrong[x.q.id] = 1; });
+  save(); render(); window.scrollTo({ top: 0 });
+}
+
+/* ----- erreurs ----- */
+function viewErrors() {
+  const head = `<header class="chead"><div class="eyebrow">Practice</div><h1>My mistakes</h1></header>`;
+  if (QZ && QZ.key === "errors") return `${head}<div id="quiz" style="display:grid;gap:14px">${QZ.done ? quizResult() : quizCard()}</div>`;
+  const ids = Object.keys(S.wrong).filter(id => QBYID[id]);
+  if (!ids.length) return `${head}<div class="panel empty">No mistakes recorded. Do a few MCQs: missed questions will appear here, and disappear once you get them right.</div>`;
+  return `${head}<div class="row between"><p class="muted" style="margin:0">${ids.length} missed question(s). A question you get right leaves the list.</p><button class="btn primary" id="errGo">Redo all my mistakes</button></div>
+  ${CHAPTERS.map(ch => { const l = ids.filter(id => QBYID[id].ch === ch.id); return l.length ? `<h3 style="font-size:18px">Ch. ${ch.num} · ${esc(ch.title)} <span class="chip down">${l.length}</span></h3><div class="review">${l.map(id => { const q = QBYID[id]; return `<div class="ritem"><div class="q">${esc(q.q)}</div><div class="a">Correct answer: ${esc(q.o[q.a])}</div><div class="muted">${esc(q.e)}</div></div>`; }).join("")}</div>` : ""; }).join("")}`;
+}
+function bindErrors() {
+  const b = $("#errGo"); if (b) b.onclick = () => { startErrQuiz(); render(); };
+  if (QZ && QZ.key === "errors") {
+    $$(".opt[data-oi]").forEach(x => x.onclick = () => answerQuiz(+x.dataset.oi));
+    const nx = $("#qNext"); if (nx) nx.onclick = nextQuiz;
+    const ag = $("#qAgain"); if (ag) ag.onclick = () => { if (Object.keys(S.wrong).length) startErrQuiz(); else QZ = null; render(); };
+    const rw = $("#qRetryWrong"); if (rw) rw.onclick = () => { const w = QZ.items.filter(x => x.pick !== x.q.a).map(x => x.q); QZ = { key: "errors", ch: null, items: shuffle(w).map(makeItem), i: 0, done: false, label: "My mistakes" }; render(); };
+    const su = $("#qSetup"); if (su) { su.textContent = "Back to the list"; su.onclick = () => { QZ = null; render(); }; }
+  }
+}
+
+/* ===================== rendu principal ===================== */
+let lastRouteKey = "";
+function render() {
+  const r = parseRoute();
+  const key = r.view + (r.ch ? r.ch.id : "");
+  renderSide(r);
+  const main = $("#wrap");
+  let html = "";
+  if (r.view === "home") html = viewHome();
+  else if (r.view === "cours") html = viewCours(r.ch);
+  else if (r.view === "defs") html = viewDefs(r.ch);
+  else if (r.view === "qcm") html = viewQcm(r.ch);
+  else if (r.view === "open") html = viewOpen(r.ch);
+  else if (r.view === "etudes") html = viewStudies(r.ch);
+  else if (r.view === "bougies") html = viewCandles(r.ch);
+  else if (r.view === "graph") html = CL.view(r.ch);
+  else if (r.view === "exos") html = viewExos(r.ch);
+  else if (r.view === "exam") html = viewExam();
+  else if (r.view === "errors") html = viewErrors();
+  main.innerHTML = html;
+  hydrateCandles(main);
+  if (r.view === "home") bindHome();
+  else if (r.view === "cours") bindCours(r.ch);
+  else if (r.view === "defs") bindDefs(r.ch);
+  else if (r.view === "qcm") bindQuiz(r.ch);
+  else if (r.view === "open") bindOpen(r.ch);
+  else if (r.view === "etudes") bindStudies(r.ch);
+  else if (r.view === "bougies") bindCandles();
+  else if (r.view === "graph") CL.bind();
+  else if (r.view === "exos") bindExos(r.ch);
+  else if (r.view === "exam") bindExam();
+  else if (r.view === "errors") bindErrors();
+  if (key !== lastRouteKey) { window.scrollTo({ top: 0 }); lastRouteKey = key; }
+  const ll = $("#langLink"); if (ll) ll.href = ll.getAttribute("href").split("#")[0] + location.hash;
+  setMenu(false);
+  document.title = "Equity Markets Revision";
+}
+function setMenu(v) { menuOpen = v; $("#app").classList.toggle("menu-open", v); $("#scrim").hidden = !v; }
+
+window.addEventListener("hashchange", render);
+document.addEventListener("click", e => {
+  const box = $("#lightbox");
+  if (box && box.contains(e.target)) { box.remove(); return; }
+  const img = e.target.closest && e.target.closest(".shot img");
+  if (!img) return;
+  const lb = document.createElement("div");
+  lb.className = "lightbox"; lb.id = "lightbox"; lb.setAttribute("role", "dialog"); lb.setAttribute("aria-label", "Enlarged image");
+  lb.innerHTML = `<div><img src="${img.getAttribute("src")}" alt="${esc(img.alt)}"><p>${esc(img.dataset.zoom || "")} · click or Esc to close</p></div>`;
+  document.body.appendChild(lb);
+});
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && $("#lightbox")) { $("#lightbox").remove(); return; }
+  if (CSHEET.mode === "quiz" && CQ && !CQ.done && $("#cquiz") && !/textarea|input|select/i.test(e.target.tagName || "")) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    if (n !== undefined) { cqAnswer(n); return; }
+    if (e.key === "Enter") { e.preventDefault(); cqNext(); return; }
+  }
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || tag === "input" || tag === "select") return;
+  const r = parseRoute();
+  if (r.view === "graph" && CL.key(e)) return;
+  if (r.view === "defs" && $("#flash")) {
+    if (e.key === " ") { e.preventDefault(); $("#flash").click(); }
+    else if (e.key === "ArrowRight") fcMark(r.ch, "known");
+    else if (e.key === "ArrowLeft") fcMark(r.ch, "review");
+    return;
+  }
+  const inQuiz = (r.view === "qcm" || r.view === "errors") && QZ && !QZ.done && $("#quiz") && $(".qcard .opts");
+  if (inQuiz) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    if (n !== undefined) { const it = QZ.items[QZ.i]; if (it.pick === null && it.order[n] !== undefined) answerQuiz(it.order[n]); }
+    else if (e.key === "Enter") { e.preventDefault(); nextQuiz(); }
+    return;
+  }
+  if (r.view === "exam" && EX && !EX.done) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+    if (n !== undefined) { const b = $$("[data-exoi]")[n]; if (b) b.click(); }
+    else if (e.key === "ArrowRight" && EX.i < EX.items.length - 1) { EX.i++; render(); }
+    else if (e.key === "ArrowLeft" && EX.i > 0) { EX.i--; render(); }
+  }
+});
+
+function boot() {
+  $("#menuBtn").onclick = () => setMenu(!menuOpen);
+  $("#scrim").onclick = () => setMenu(false);
+  $("#resetBtn").onclick = () => {
+    const box = $("#resetBox");
+    box.innerHTML = `<div class="confirm">Erase all your progress? <button class="btn sm down" id="resetYes">Yes, erase</button><button class="btn sm ghost" id="resetNo">Cancel</button></div>`;
+    $("#resetYes").onclick = () => { S = blankState(); save(); QZ = null; EX = null; FC = {}; box.innerHTML = `<span class="chip up">Progress erased</span>`; render(); };
+    $("#resetNo").onclick = () => { box.innerHTML = ""; };
+  };
+  render();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
+</script>
+</body>
+</html>

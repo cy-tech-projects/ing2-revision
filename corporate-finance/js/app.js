@@ -1,0 +1,703 @@
+"use strict";
+/* ===================== utilitaires ===================== */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const strip = s => String(s).replace(/<[^>]*>/g, "");
+const shuffle = arr => { const a = [...arr]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickOne = arr => arr[Math.floor(Math.random() * arr.length)];
+const pct = (a, b) => (b ? Math.round(100 * a / b) : 0);
+const r1 = (x, d = 1) => Math.round(x * 10 ** d) / 10 ** d;
+const en = p => Array.isArray(p) ? p[0] : p;
+const frOf = p => Array.isArray(p) ? p[1] : "";
+const tr = p => Array.isArray(p) ? T(p[0], p[1]) : p;
+
+/* ===================== données ===================== */
+CHAPTERS.forEach(ch => {
+  ["sections", "defs", "qcm", "open", "studies", "exos", "formulas", "vocab"].forEach(k => { if (!ch[k]) ch[k] = []; });
+  ch.qcm.forEach((q, i) => { q.id = ch.id + "q" + i; q.ch = ch.id; q.lv = q.lv || 2; q.a = 0; });
+  ch.defs.forEach((d, i) => { d.id = ch.id + "d" + i; d.ch = ch.id; });
+  ch.open.forEach((o, i) => { o.id = ch.id + "o" + i; o.ch = ch.id; o.lv = o.lv || 2; });
+  ch.studies.forEach((t, i) => { t.id = ch.id + "s" + i; t.ch = ch.id; t.lv = t.lv || 2; });
+});
+const LV = ["", "Facile", "Moyen", "Difficile", "Expert"];
+const lvChip = lv => `<span class="chip lv${lv}" title="Niveau ${lv}/4"><span class="lvbar" aria-hidden="true">${[1, 2, 3, 4].map(k => `<i class="${k <= lv ? "on" : ""}"></i>`).join("")}</span>${LV[lv]}</span>`;
+const OTYPES = { def: "Définition", explain: "Explication", compare: "Comparaison", calc: "Calcul", case: "Cas pratique", discuss: "Discussion" };
+const CH = Object.fromEntries(CHAPTERS.map(c => [c.id, c]));
+const ALLQ = CHAPTERS.flatMap(c => c.qcm);
+const QBYID = Object.fromEntries(ALLQ.map(q => [q.id, q]));
+const OBYID = Object.fromEntries(CHAPTERS.flatMap(c => c.open).map(o => [o.id, o]));
+const secName = (ch, sid) => (ch.sections.find(s => s.id === sid) || {}).t || "";
+const TABS = [["cours", "Fiche de cours"], ["defs", "Définitions"], ["qcm", "QCM"], ["open", "Questions ouvertes"], ["etudes", "Études de cas"], ["exos", "Exercices"]];
+
+/* ===================== progression (navigateur) ===================== */
+const KEYST = "cf-revision-v1";
+const blankState = () => ({ qok: {}, best: {}, cards: {}, open: {}, kp: {}, drafts: {}, wrong: {}, exo: {}, study: {}, frAll: false, qfr: false, ebk: {} });
+let S = blankState();
+try { const raw = localStorage.getItem(KEYST); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* stockage indisponible */ }
+function save() { try { localStorage.setItem(KEYST, JSON.stringify(S)); } catch (e) { /* ignore */ } }
+function chStats(ch) {
+  return {
+    q: ch.qcm.filter(x => S.qok[x.id] === 1).length, qt: ch.qcm.length,
+    d: ch.defs.filter(x => S.cards[x.id] === "known").length, dt: ch.defs.length,
+    o: ch.open.filter(x => S.open[x.id] === "ok").length, ot: ch.open.length,
+    s: ch.studies.filter(x => S.study[x.id] === "ok").length, st: ch.studies.length
+  };
+}
+
+/* ===================== état de navigation ===================== */
+let QZ = null, EX = null, FC = {}, PREF = {}, OPENF = {}, menuOpen = false;
+const EXI = {};
+function go(h) { if (location.hash === "#" + h) render(); else location.hash = h; }
+function parseRoute() {
+  const h = (location.hash || "#home").slice(1);
+  const m = h.match(/^(ch\d+)-(cours|defs|qcm|open|etudes|exos)$/);
+  if (m && CH[m[1]]) return { view: m[2], ch: CH[m[1]] };
+  if (["exam", "errors", "formulas", "english", "exbook"].includes(h)) return { view: h };
+  return { view: "home" };
+}
+
+/* ===================== barre latérale ===================== */
+function renderSide(r) {
+  const cur = r.ch ? r.ch.id : null, nWrong = Object.keys(S.wrong).filter(id => QBYID[id]).length;
+  $("#nav").innerHTML = `
+    <a href="#home" class="${r.view === "home" ? "on" : ""}">Accueil</a>
+    <div class="nav-label">Chapitres</div>
+    ${CHAPTERS.map(ch => {
+      const st = chStats(ch), on = cur === ch.id;
+      const tick = k => k === "qcm" ? `<span class="tick">${st.q}/${st.qt}</span>` : k === "defs" ? `<span class="tick">${st.d}/${st.dt}</span>` : k === "open" ? `<span class="tick">${st.o}/${st.ot}</span>` : k === "etudes" ? `<span class="tick">${st.s}/${st.st}</span>` : "";
+      return `<a href="#${ch.id}-cours" class="chap ${on ? "on" : ""}"><span class="n">${ch.num}</span><span>${esc(ch.title)}</span></a>
+      ${on ? TABS.map(([k, l]) => `<a href="#${ch.id}-${k}" class="sub ${r.view === k ? "on" : ""}">${l}${tick(k)}</a>`).join("") : ""}`;
+    }).join("")}
+    <div class="nav-label">Outils</div>
+    <a href="#formulas" class="${r.view === "formulas" ? "on" : ""}">Formulaire</a>
+    <a href="#english" class="${r.view === "english" ? "on" : ""}">Exam English</a>
+    ${EXBOOK.length ? `<a href="#exbook" class="${r.view === "exbook" ? "on" : ""}">Exercise books corrigés</a>` : ""}
+    <div class="nav-label">Entraînement</div>
+    <a href="#exam" class="${r.view === "exam" ? "on" : ""}">Examen blanc</a>
+    <a href="#errors" class="${r.view === "errors" ? "on" : ""}">Mes erreurs<span class="tick">${nWrong}</span></a>`;
+}
+
+/* ===================== vues ===================== */
+function chapterHeader(ch, tab) {
+  return `<header class="chead"><div class="eyebrow">Chapter ${ch.num}</div><h1>${esc(ch.title)}</h1><div class="fr-t">${esc(ch.fr)}</div></header>
+  <nav class="tabs" aria-label="Modes de révision">${TABS.map(([k, l]) => `<a href="#${ch.id}-${k}" class="${k === tab ? "on" : ""}">${l}</a>`).join("")}</nav>`;
+}
+const meter = (a, b, cls = "") => `<div class="meter ${cls}"><i style="width:${pct(a, b)}%"></i></div>`;
+
+function viewHome() {
+  const nd = CHAPTERS.reduce((n, c) => n + c.defs.length, 0), no = CHAPTERS.reduce((n, c) => n + c.open.length, 0), ns = CHAPTERS.reduce((n, c) => n + c.studies.length, 0);
+  const tape = ["V^L = V^U", "r_E = r_U + D/E (r_U − r_D)", "PV(ITS) = τc × D", "V^L = V^U + PV(ITS) − PV(FDC)", "P_cum = Div + PV(future div)", "P_ex = P_cum − Div", "Price = PV(cash flows)", "Chapter 7 = liquidation", "Chapter 11 = reorganization", "Retained earnings → debt → equity", "Direct costs ≈ 3–4 %", "Indirect costs ≈ 10–20 %", "Cash = negative leverage", "OCC = market rate, similar risk"];
+  const tapeHTML = tape.map(t => `<span>▸ <b>${esc(t)}</b></span>`).join("");
+  return `<section class="hero">
+    <div class="eyebrow">Corporate Finance · EF4313 · révisions du partiel</div>
+    <h1>Le cours <em>en anglais</em>, la traduction quand tu en as besoin</h1>
+    <p>Tout est rédigé en anglais, comme l’examen, avec les formulations des slides. Clique sur une phrase pour voir sa traduction juste en dessous. Fiches, flashcards, QCM sur 4 niveaux, questions ouvertes avec corrigé rédigé en anglais, études de cas et exercices générés à l’infini.</p>
+  </section>
+  <div class="tape" aria-hidden="true"><div class="tape-track">${tapeHTML}${tapeHTML}</div></div>
+  <div class="stats">
+    <div class="stat"><div class="v">${ALLQ.length}</div><div class="l">questions QCM</div></div>
+    <div class="stat"><div class="v">${nd}</div><div class="l">définitions</div></div>
+    <div class="stat"><div class="v">${no}</div><div class="l">questions ouvertes</div></div>
+    <div class="stat"><div class="v">${ns}</div><div class="l">études de cas</div></div>
+    <div class="stat"><div class="v">${CHAPTERS.reduce((n, c) => n + c.exos.length, 0)}</div><div class="l">exercices générés</div></div>
+  </div>
+  <div class="duo">
+    <div class="panel"><h3>Examen blanc</h3><p>QCM mélangés des chapitres choisis, sans correction immédiate, chronomètre, note sur 20 par chapitre, plus un sujet de rédaction par chapitre.</p><a class="btn primary" href="#exam">Lancer un examen</a></div>
+    <div class="panel"><h3>Exam English</h3><p>Les tournures pour rédiger en anglais (« In a perfect capital market… », « This is because… ») et tout le vocabulaire du cours, avec un mode « cacher l’anglais » pour s’auto-tester.</p><a class="btn" href="#english">Ouvrir</a> <a class="btn" href="#formulas">Formulaire</a></div>
+  </div>
+  <div class="chapters">${CHAPTERS.map(ch => {
+    const st = chStats(ch), best = S.best[ch.id];
+    return `<article class="chcard"><div class="big">${ch.num}</div><div>
+      <h2>${esc(ch.title)}</h2><div class="fr-t">${esc(ch.fr)}</div>
+      <p>${esc(ch.blurb)}</p>
+      <div class="progress3">
+        <div><div class="lab"><span>QCM réussis</span><b>${st.q}/${st.qt}</b></div>${meter(st.q, st.qt, "up")}</div>
+        <div><div class="lab"><span>Définitions sues</span><b>${st.d}/${st.dt}</b></div>${meter(st.d, st.dt)}</div>
+        <div><div class="lab"><span>Rédactions</span><b>${st.o}/${st.ot}</b></div>${meter(st.o, st.ot, "amber")}</div>
+        <div><div class="lab"><span>Études de cas</span><b>${st.s}/${st.st}</b></div>${meter(st.s, st.st)}</div>
+      </div>
+      <div class="row">
+        <a class="btn primary sm" href="#${ch.id}-cours">Fiche</a>
+        <a class="btn sm" href="#${ch.id}-defs">Flashcards</a>
+        <a class="btn sm" href="#${ch.id}-qcm">QCM${best != null ? ` <span class="chip up">record ${best} %</span>` : ""}</a>
+        <a class="btn sm" href="#${ch.id}-open">Questions ouvertes</a>
+        <a class="btn sm" href="#${ch.id}-etudes">Études de cas</a>
+        <a class="btn sm" href="#${ch.id}-exos">Exercices</a>
+      </div></div></article>`;
+  }).join("")}</div>
+  <section class="panel">
+    <div class="row between"><h3 style="font-size:19px;font-weight:800">Chercher une notion</h3><span class="muted small">en anglais ou en français</span></div>
+    <input id="gsearch" class="input" style="width:100%;margin-top:12px" placeholder="ex. tax shield, faillite, homemade leverage, dividende…" autocomplete="off">
+    <div id="gres" class="gloss" style="margin-top:12px"></div>
+  </section>`;
+}
+function bindHome() {
+  const inp = $("#gsearch"), out = $("#gres");
+  inp.addEventListener("input", () => {
+    const q = inp.value.trim().toLowerCase();
+    if (q.length < 2) { out.innerHTML = ""; return; }
+    const hits = CHAPTERS.flatMap(c => c.defs).filter(d => strip(d.t.join(" ") + " " + d.d.join(" ")).toLowerCase().includes(q)).slice(0, 14);
+    out.innerHTML = hits.length ? hits.map(d => glossItem(d, q)).join("") : `<div class="empty">Aucune définition trouvée.</div>`;
+  });
+}
+
+/* ----- fiche ----- */
+function viewCours(ch) {
+  return `${chapterHeader(ch, "cours")}
+  <div class="hint-fr">Clique sur n’importe quelle phrase anglaise pour afficher sa traduction en dessous (re-clique pour la masquer).</div>
+  <div class="toc">${ch.sections.map((s, i) => `<button class="chip" data-jump="${s.id}">${i + 1}. ${esc(s.t)}</button>`).join("")}</div>
+  <div class="row end"><button class="btn sm ghost" data-all="open">Tout déplier</button><button class="btn sm ghost" data-all="close">Tout replier</button></div>
+  ${ch.sections.map((s, i) => {
+    const nq = ch.qcm.filter(q => q.s === s.id).length, nd = ch.defs.filter(d => d.s === s.id).length;
+    return `<details class="sec" id="sec-${s.id}" open><summary><span class="sn">${ch.num}.${i + 1}</span><h3>${esc(s.t)}<small>${esc(s.tf || "")}</small></h3><span class="chev">›</span></summary>
+    <div class="body">${s.html}
+      <div class="sec-foot">${nq ? `<button class="btn sm primary" data-secqcm="${s.id}">QCM sur cette section (${nq})</button>` : ""}${nd ? `<button class="btn sm" data-secdef="${s.id}">Définitions de la section (${nd})</button>` : ""}</div>
+    </div></details>`;
+  }).join("")}`;
+}
+function bindCours(ch) {
+  $$("[data-jump]").forEach(b => b.onclick = () => { const el = $("#sec-" + b.dataset.jump); el.open = true; el.scrollIntoView({ behavior: "smooth", block: "start" }); });
+  $$("[data-all]").forEach(b => b.onclick = () => $$(".sec").forEach(d => d.open = b.dataset.all === "open"));
+  $$("[data-secqcm]").forEach(b => b.onclick = () => { PREF[ch.id] = Object.assign(prefOf(ch), { section: b.dataset.secqcm, count: "all", level: "prog" }); startQuiz(ch); go(ch.id + "-qcm"); });
+  $$("[data-secdef]").forEach(b => b.onclick = () => { FC[ch.id] = Object.assign(fcState(ch), { mode: "list", section: b.dataset.secdef, search: "" }); go(ch.id + "-defs"); });
+}
+
+/* ----- définitions ----- */
+function fcState(ch) {
+  if (!FC[ch.id]) FC[ch.id] = { mode: "cards", dir: "en", filter: "all", section: "all", order: null, i: 0, flipped: false, search: "" };
+  return FC[ch.id];
+}
+function fcList(ch, st) {
+  let list = ch.defs.filter(d => st.section === "all" || d.s === st.section);
+  if (st.filter === "review") list = list.filter(d => S.cards[d.id] === "review");
+  if (st.filter === "new") list = list.filter(d => !S.cards[d.id]);
+  if (st.filter === "known") list = list.filter(d => S.cards[d.id] === "known");
+  return list;
+}
+function hl(t, q) {
+  const s = esc(strip(t)); if (!q) return s;
+  const i = s.toLowerCase().indexOf(esc(q)); return i < 0 ? s : s.slice(0, i) + "<mark>" + s.slice(i, i + esc(q).length) + "</mark>" + s.slice(i + esc(q).length);
+}
+function glossItem(d, q) {
+  const st = S.cards[d.id];
+  return `<div class="gitem"><b>${hl(d.t[0], q)}</b> <span class="tf">— ${hl(d.t[1], q)}</span><p>${hl(d.d[0], q)}</p><p class="f">${hl(d.d[1], q)}</p>
+    <div class="row" style="margin-top:6px;gap:6px"><span class="chip">Ch. ${CH[d.ch].num} · ${esc(secName(CH[d.ch], d.s))}</span>${st === "known" ? `<span class="chip up">sue</span>` : st === "review" ? `<span class="chip down">à revoir</span>` : ""}</div></div>`;
+}
+function viewDefs(ch) {
+  const st = fcState(ch);
+  const secOpts = `<option value="all">Toutes les sections</option>` + ch.sections.map(s => `<option value="${s.id}" ${st.section === s.id ? "selected" : ""}>${esc(s.t)}</option>`).join("");
+  const counts = { all: ch.defs.length, new: ch.defs.filter(d => !S.cards[d.id]).length, review: ch.defs.filter(d => S.cards[d.id] === "review").length, known: ch.defs.filter(d => S.cards[d.id] === "known").length };
+  let body = "";
+  if (st.mode === "cards") {
+    const list = fcList(ch, st);
+    if (!st.order || st.order.length !== list.length || st.order.some(id => !list.find(d => d.id === id))) { st.order = list.map(d => d.id); st.i = 0; }
+    if (!list.length) body = `<div class="panel empty">Aucune carte dans cette sélection.</div>`;
+    else {
+      st.i = Math.min(st.i, st.order.length - 1);
+      const d = ch.defs.find(x => x.id === st.order[st.i]), s = S.cards[d.id];
+      const front = st.dir === "en"
+        ? `<div class="term">${d.t[0]}</div><div class="muted small">Donne la définition en anglais</div>`
+        : `<div class="term term-fr">${d.t[1]}</div><div class="muted small">Quel est le terme anglais ? Et sa définition ?</div>`;
+      body = `<div class="fc-wrap">
+        <div class="row between"><span class="mono small muted">Carte ${st.i + 1} / ${st.order.length}</span><button class="btn sm ghost" id="fcShuffle">Mélanger</button></div>
+        <div class="flash ${st.flipped ? "flipped" : ""}" id="flash" tabindex="0" role="button" aria-label="Retourner la carte">
+          <div class="flash-inner">
+            <div class="face front"><span class="tag chip">${esc(secName(ch, d.s))}</span>${s ? `<span class="st chip ${s === "known" ? "up" : "down"}">${s === "known" ? "sue" : "à revoir"}</span>` : ""}${front}<div class="hint">clic ou <span class="kbd">Espace</span> pour retourner</div></div>
+            <div class="face back"><div class="eyebrow">${d.t[0]} · <span style="color:var(--fr)">${d.t[1]}</span></div><div class="def">${d.d[0]}</div><div class="def-fr">${d.d[1]}</div><div class="hint"><span class="kbd">←</span> à revoir · <span class="kbd">→</span> je savais</div></div>
+          </div></div>
+        <div class="row" style="justify-content:center">
+          <button class="btn sm ghost" id="fcPrev" ${st.i === 0 ? "disabled" : ""}>‹ Précédente</button>
+          <button class="btn down" id="fcReview">À revoir</button>
+          <button class="btn up" id="fcKnow">Je savais</button>
+          <button class="btn sm ghost" id="fcNext" ${st.i >= st.order.length - 1 ? "disabled" : ""}>Suivante ›</button>
+        </div></div>`;
+    }
+  } else {
+    const q = st.search.trim().toLowerCase();
+    const list = ch.defs.filter(d => (st.section === "all" || d.s === st.section) && (!q || strip(d.t.join(" ") + " " + d.d.join(" ")).toLowerCase().includes(q)));
+    body = `<input id="gl-search" class="input" style="width:100%" placeholder="Rechercher un terme (anglais ou français)…" value="${esc(st.search)}" autocomplete="off"><div class="gloss" id="gl-list">${list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">Aucun résultat.</div>`}</div>`;
+  }
+  return `${chapterHeader(ch, "defs")}
+  <div class="row between">
+    <div class="row"><button class="chip ${st.mode === "cards" ? "on" : ""}" data-mode="cards">Flashcards</button><button class="chip ${st.mode === "list" ? "on" : ""}" data-mode="list">Glossaire</button></div>
+    <select class="select" id="fcSec" aria-label="Section">${secOpts}</select>
+  </div>
+  ${st.mode === "cards" ? `<div class="row"><span class="small muted">Sens :</span><button class="chip ${st.dir === "en" ? "on" : ""}" data-dir="en">Terme anglais → définition</button><button class="chip ${st.dir === "fr" ? "on" : ""}" data-dir="fr">Terme français → terme anglais</button></div>
+  <div class="row">${[["all", "Toutes"], ["new", "Jamais vues"], ["review", "À revoir"], ["known", "Sues"]].map(([k, l]) => `<button class="chip ${st.filter === k ? "on" : ""}" data-filter="${k}">${l} · ${counts[k]}</button>`).join("")}</div>` : ""}
+  ${body}`;
+}
+function bindDefs(ch) {
+  const st = fcState(ch);
+  $$("[data-mode]").forEach(b => b.onclick = () => { st.mode = b.dataset.mode; render(); });
+  $$("[data-dir]").forEach(b => b.onclick = () => { st.dir = b.dataset.dir; st.flipped = false; render(); });
+  $$("[data-filter]").forEach(b => b.onclick = () => { st.filter = b.dataset.filter; st.order = null; st.flipped = false; render(); });
+  $("#fcSec").onchange = e => { st.section = e.target.value; st.order = null; st.flipped = false; render(); };
+  const flash = $("#flash");
+  if (flash) {
+    flash.onclick = () => { st.flipped = !st.flipped; flash.classList.toggle("flipped", st.flipped); };
+    $("#fcShuffle").onclick = () => { st.order = shuffle(st.order); st.i = 0; st.flipped = false; render(); };
+    $("#fcPrev").onclick = () => fcMove(ch, -1);
+    $("#fcNext").onclick = () => fcMove(ch, 1);
+    $("#fcKnow").onclick = () => fcMark(ch, "known");
+    $("#fcReview").onclick = () => fcMark(ch, "review");
+  }
+  const gs = $("#gl-search");
+  if (gs) gs.oninput = () => {
+    st.search = gs.value; const q = st.search.trim().toLowerCase();
+    const list = ch.defs.filter(d => (st.section === "all" || d.s === st.section) && (!q || strip(d.t.join(" ") + " " + d.d.join(" ")).toLowerCase().includes(q)));
+    $("#gl-list").innerHTML = list.length ? list.map(d => glossItem(d, q)).join("") : `<div class="empty">Aucun résultat.</div>`;
+  };
+}
+function fcMove(ch, dir) { const st = fcState(ch); st.i = Math.max(0, Math.min(st.order.length - 1, st.i + dir)); st.flipped = false; render(); }
+function fcMark(ch, v) {
+  const st = fcState(ch), id = st.order[st.i]; S.cards[id] = v; save();
+  const list = fcList(ch, st);
+  if (st.filter !== "all" && !list.find(d => d.id === id)) { st.order = st.order.filter(x => x !== id); if (st.i >= st.order.length) st.i = Math.max(0, st.order.length - 1); }
+  else if (st.i < st.order.length - 1) st.i++;
+  st.flipped = false; render();
+}
+
+/* ----- QCM ----- */
+const LEVELS = [["all", "Tous niveaux"], ["1", "Facile"], ["2", "Moyen"], ["3", "Difficile"], ["4", "Expert"], ["34", "Difficile + Expert"], ["prog", "Progressif (facile → expert)"]];
+const lvlOk = (q, l) => l === "all" || l === "prog" || (l === "34" ? q.lv >= 3 : q.lv === +l);
+function prefOf(ch) { if (!PREF[ch.id]) PREF[ch.id] = { section: "all", count: "10", level: "all" }; return PREF[ch.id]; }
+const lvLabel = l => (LEVELS.find(x => x[0] === l) || ["", ""])[1];
+const makeItem = q => ({ q, order: shuffle(q.o.map((_, i) => i)), pick: null });
+function startQuiz(ch, pool, label) {
+  const p = prefOf(ch);
+  let list = shuffle(pool || ch.qcm.filter(q => (p.section === "all" || q.s === p.section) && lvlOk(q, p.level)));
+  if (!pool && p.count !== "all") {
+    if (p.level === "prog") {
+      const n = +p.count, by = [1, 2, 3, 4].map(l => list.filter(q => q.lv === l)), out = [];
+      for (let k = 0; out.length < n && by.some(b => b.length); k = (k + 1) % 4) if (by[k].length) out.push(by[k].shift());
+      list = out;
+    } else list = list.slice(0, +p.count);
+  }
+  if (!pool && p.level === "prog") list.sort((a, b) => a.lv - b.lv);
+  QZ = { key: ch.id, ch: ch.id, items: list.map(makeItem), i: 0, done: false, label: label || (p.section === "all" ? "Tout le chapitre" : secName(ch, p.section)) + (p.level !== "all" ? " · " + lvLabel(p.level).toLowerCase() : "") };
+}
+function startErrQuiz() {
+  const list = shuffle(Object.keys(S.wrong).map(id => QBYID[id]).filter(Boolean));
+  QZ = { key: "errors", ch: null, items: list.map(makeItem), i: 0, done: false, label: "Mes erreurs" };
+}
+const trBtn = () => `<button class="trbtn ${S.qfr ? "on" : ""}" data-qfr title="Afficher la traduction de la question et des réponses">${S.qfr ? "Masquer la traduction" : "Traduire"}</button>`;
+const qTitle = q => `<h2>${q.q[0]}${S.qfr ? `<span class="qfr">${q.q[1]}</span>` : ""}</h2>`;
+const optBody = o => `<span>${o[0]}${S.qfr ? `<span class="ofr">${o[1]}</span>` : ""}</span>`;
+function quizCard() {
+  const it = QZ.items[QZ.i], q = it.q, answered = it.pick !== null, ok = it.pick === q.a;
+  const opts = it.order.map((oi, k) => {
+    let cls = "";
+    if (answered) { if (oi === q.a) cls = "right"; else if (oi === it.pick) cls = "wrong"; }
+    return `<button class="opt ${cls}" data-oi="${oi}" ${answered ? "disabled" : ""}><span class="L">${"ABCD"[k]}</span>${optBody(q.o[oi])}<span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`;
+  }).join("");
+  return `<div class="qhead"><span class="chip acc">${QZ.ch ? esc(QZ.label) : `Ch. ${CH[q.ch].num} · ${esc(secName(CH[q.ch], q.s))}`}</span><span class="row" style="gap:8px">${lvChip(q.lv)}<span class="mono small muted">Question ${QZ.i + 1} / ${QZ.items.length} · ${QZ.items.filter(x => x.pick === x.q.a).length} bonne(s)</span></span></div>
+  ${meter(QZ.i + (answered ? 1 : 0), QZ.items.length)}
+  <div class="qcard"><div class="qtop">${qTitle(q)}${trBtn()}</div><div class="opts">${opts}</div>
+  ${answered ? `<div class="explain ${ok ? "ok" : "ko"}"><b>${ok ? "Bonne réponse" : "Mauvaise réponse — la bonne : " + q.o[q.a][0]}</b>${q.e}</div>
+  <div class="row end"><button class="btn primary" id="qNext">${QZ.i < QZ.items.length - 1 ? "Question suivante ›" : "Voir le résultat"}</button></div>` : `<p class="small muted" style="margin:0">Raccourcis : <span class="kbd">1</span>–<span class="kbd">4</span> pour répondre, <span class="kbd">T</span> pour traduire, <span class="kbd">Entrée</span> pour continuer.</p>`}
+  </div>`;
+}
+function ring(p) {
+  const r = 60, c = 2 * Math.PI * r, col = p >= 70 ? "var(--up)" : p >= 50 ? "var(--amber)" : "var(--down)";
+  return `<svg class="ring" viewBox="0 0 150 150"><circle class="bgc" cx="75" cy="75" r="${r}"/><circle class="fgc" cx="75" cy="75" r="${r}" stroke="${col}" stroke-dasharray="${c * p / 100} ${c}"/><text x="75" y="86" text-anchor="middle">${p}%</text></svg>`;
+}
+const reviewItem = (x, k) => {
+  const ok = x.pick === x.q.a;
+  return `<div class="ritem ${ok ? "ok" : ""}"><div class="q">${k != null ? k + 1 + ". " : ""}${lvChip(x.q.lv)} ${x.q.q[0]}<div class="ofr">${x.q.q[1]}</div></div>${ok ? `<div class="a">✓ ${x.q.o[x.q.a][0]}</div>` : `<div class="y">${x.pick === null ? "Pas de réponse" : "Ta réponse : " + x.q.o[x.pick][0]}</div><div class="a">Bonne réponse : ${x.q.o[x.q.a][0]} <span class="ofr" style="display:inline">(${x.q.o[x.q.a][1]})</span></div>`}<div class="muted">${x.q.e}</div></div>`;
+};
+function quizResult() {
+  const n = QZ.items.length, good = QZ.items.filter(x => x.pick === x.q.a).length, p = pct(good, n);
+  const msg = p >= 85 ? "Excellent, c’est maîtrisé." : p >= 70 ? "Bien. Relis les explications des erreurs." : p >= 50 ? "Moyen : repasse par la fiche puis recommence." : "À retravailler : commence par la fiche et les flashcards.";
+  const wrong = QZ.items.filter(x => x.pick !== x.q.a);
+  return `<div class="qcard"><div class="result">${ring(p)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} bonnes réponses</h2><p class="muted" style="margin:0">${msg}</p>
+    <div class="row" style="justify-content:center"><button class="btn primary" id="qAgain">Nouveau QCM</button>${wrong.length ? `<button class="btn" id="qRetryWrong">Refaire les ${wrong.length} erreur(s)</button>` : ""}<button class="btn ghost" id="qSetup">Changer les réglages</button></div></div></div>
+  ${wrong.length ? `<h3 style="font-size:18px">Tes erreurs</h3><div class="review">${wrong.map(x => reviewItem(x)).join("")}</div>` : ""}`;
+}
+function quizSetup(ch) {
+  const p = prefOf(ch), best = S.best[ch.id];
+  const pool = ch.qcm.filter(q => lvlOk(q, p.level));
+  const n = pool.filter(q => p.section === "all" || q.s === p.section).length;
+  const dist = [1, 2, 3, 4].map(l => `${lvChip(l)} <span class="mono small">${ch.qcm.filter(q => q.lv === l).length}</span>`).join(" ");
+  return `<div class="panel setup">
+    <div class="row between"><h3 style="font-size:19px;font-weight:800">Nouveau QCM</h3>${best != null ? `<span class="chip up">Record : ${best} %</span>` : ""}</div>
+    <div class="grid">
+      <label for="qLvl">Niveau<select class="select" id="qLvl">${LEVELS.map(([v, l]) => `<option value="${v}" ${p.level === v ? "selected" : ""}>${l} (${ch.qcm.filter(q => lvlOk(q, v)).length})</option>`).join("")}</select></label>
+      <label for="qSec">Section<select class="select" id="qSec"><option value="all">Tout le chapitre (${pool.length})</option>${ch.sections.map(s => { const k = pool.filter(q => q.s === s.id).length; return k ? `<option value="${s.id}" ${p.section === s.id ? "selected" : ""}>${esc(s.t)} (${k})</option>` : ""; }).join("")}</select></label>
+      <label for="qCount">Nombre de questions<select class="select" id="qCount">${["10", "20", "30", "all"].map(v => `<option value="${v}" ${p.count === v ? "selected" : ""}>${v === "all" ? "Toutes (" + n + ")" : v}</option>`).join("")}</select></label>
+    </div>
+    <div class="row" style="gap:10px">${dist}</div>
+    <p class="small muted" style="margin:0"><b>Facile</b> : restituer une notion · <b>Moyen</b> : l’appliquer ou distinguer deux notions proches · <b>Difficile</b> : raisonner en plusieurs étapes, faire un calcul, déjouer un piège · <b>Expert</b> : combiner plusieurs notions ou chapitres, calcul complet, nuance fine du cours.</p>
+    <div class="row"><button class="btn primary" id="qStart">Commencer</button><span class="muted small">Questions et réponses en anglais (bouton « Traduire » si besoin), explications en français.</span></div>
+  </div>`;
+}
+function viewQcm(ch) {
+  const inner = !QZ || QZ.key !== ch.id ? quizSetup(ch) : QZ.done ? quizResult() : quizCard();
+  return `${chapterHeader(ch, "qcm")}<div id="quiz" style="display:grid;gap:14px">${inner}</div>`;
+}
+function answerQuiz(oi) {
+  const it = QZ.items[QZ.i]; if (it.pick !== null) return;
+  it.pick = oi;
+  const ok = oi === it.q.a;
+  S.qok[it.q.id] = ok ? 1 : 0;
+  if (ok) delete S.wrong[it.q.id]; else S.wrong[it.q.id] = 1;
+  save(); render();
+}
+function nextQuiz() {
+  if (QZ.items[QZ.i].pick === null) return;
+  if (QZ.i < QZ.items.length - 1) QZ.i++;
+  else {
+    QZ.done = true;
+    if (QZ.ch && QZ.items.length >= 10) { const p = pct(QZ.items.filter(x => x.pick === x.q.a).length, QZ.items.length); S.best[QZ.ch] = Math.max(S.best[QZ.ch] || 0, p); save(); }
+  }
+  render(); window.scrollTo({ top: 0 });
+}
+function bindQuizCommon() {
+  $$(".opt[data-oi]").forEach(b => b.onclick = () => answerQuiz(+b.dataset.oi));
+  const nx = $("#qNext"); if (nx) nx.onclick = nextQuiz;
+}
+function bindQuiz(ch) {
+  const st = $("#qStart");
+  if (st) {
+    $("#qLvl").onchange = e => { const p = prefOf(ch); p.level = e.target.value; if (p.section !== "all" && !ch.qcm.some(q => q.s === p.section && lvlOk(q, p.level))) p.section = "all"; render(); };
+    $("#qSec").onchange = e => { prefOf(ch).section = e.target.value; render(); };
+    $("#qCount").onchange = e => { prefOf(ch).count = e.target.value; };
+    st.onclick = () => { startQuiz(ch); render(); };
+  }
+  bindQuizCommon();
+  const ag = $("#qAgain"); if (ag) ag.onclick = () => { startQuiz(CH[QZ.ch]); render(); };
+  const rw = $("#qRetryWrong"); if (rw) rw.onclick = () => { const w = QZ.items.filter(x => x.pick !== x.q.a).map(x => x.q); QZ = { key: QZ.key, ch: QZ.ch, items: shuffle(w).map(makeItem), i: 0, done: false, label: "Erreurs du dernier QCM" }; render(); };
+  const su = $("#qSetup"); if (su) su.onclick = () => { QZ = null; render(); };
+}
+
+/* ----- questions ouvertes ----- */
+function openFilter(ch) { if (!OPENF[ch.id]) OPENF[ch.id] = { st: "all", type: "all", lv: "all" }; return OPENF[ch.id]; }
+function viewOpen(ch) {
+  const f = openFilter(ch);
+  const list = ch.open.filter(o => (f.st === "all" || S.open[o.id] !== "ok") && (f.type === "all" || o.type === f.type) && (f.lv === "all" || o.lv === +f.lv));
+  const types = Object.keys(OTYPES).filter(t => ch.open.some(o => o.type === t));
+  return `${chapterHeader(ch, "open")}
+  <p class="muted" style="margin:0">Rédige ta réponse <b>en anglais</b>, puis compare avec le corrigé (chaque phrase du corrigé se traduit au clic) et coche les points clés que tu as cités. Ton brouillon est gardé dans ce navigateur.</p>
+  <div class="row"><button class="chip ${f.st === "all" ? "on" : ""}" data-ost="all">Toutes · ${ch.open.length}</button><button class="chip ${f.st === "review" ? "on" : ""}" data-ost="review">Non maîtrisées · ${ch.open.filter(o => S.open[o.id] !== "ok").length}</button></div>
+  <div class="row"><span class="small muted">Type :</span><button class="chip ${f.type === "all" ? "on" : ""}" data-otype="all">Tous</button>${types.map(t => `<button class="chip ${f.type === t ? "on" : ""}" data-otype="${t}">${OTYPES[t]} · ${ch.open.filter(o => o.type === t).length}</button>`).join("")}</div>
+  <div class="row"><span class="small muted">Niveau :</span><button class="chip ${f.lv === "all" ? "on" : ""}" data-olv="all">Tous</button>${[1, 2, 3, 4].map(l => `<button class="chip ${f.lv === String(l) ? "on" : ""}" data-olv="${l}">${LV[l]} · ${ch.open.filter(o => o.lv === l).length}</button>`).join("")}</div>
+  ${list.length ? list.map(o => openItem(o, ch.open.indexOf(o) + 1)).join("") : `<div class="panel empty">Aucune question dans cette sélection.</div>`}`;
+}
+function openItem(o, n) {
+  const kp = S.kp[o.id] || [], st = S.open[o.id], nk = kp.filter(Boolean).length;
+  return `<details class="oq" data-oid="${o.id}"><summary><span class="qn">Q${n}</span><span class="qt">${o.q[0]}<span class="qfr">${o.q[1]}</span><span class="row" style="gap:6px;margin-top:6px;font-weight:400">${lvChip(o.lv)}${o.type ? `<span class="chip typechip">${OTYPES[o.type]}</span>` : ""}<span class="chip">Ch. ${CH[o.ch].num}</span></span></span><span>${st === "ok" ? `<span class="chip up">maîtrisée</span>` : st === "review" ? `<span class="chip down">à revoir</span>` : ""}</span></summary>
+  <div class="oqb">
+    ${o.ctx ? `<div class="note">${o.ctx}</div>` : ""}
+    <textarea id="dr-${o.id}" data-draft="${o.id}" placeholder="Your answer in English…" spellcheck="true" lang="en">${esc(S.drafts[o.id] || "")}</textarea>
+    <div class="row"><button class="btn primary sm" data-reveal="${o.id}">Voir le corrigé</button><span class="chip">${esc(secName(CH[o.ch], o.s))}</span></div>
+    <div class="reveal" id="rv-${o.id}" hidden>
+      <div class="model"><h4>Model answer</h4>${o.a.map(p => `<p>${tr(p)}</p>`).join("")}</div>
+      <div class="kp" style="margin-top:12px"><b class="small">Points clés attendus <span class="mono" id="kc-${o.id}">${nk}/${o.k.length}</span></b>${o.k.map((k, i) => `<label><input type="checkbox" data-kp="${o.id}" data-ki="${i}" ${kp[i] ? "checked" : ""}><span>${en(k)}<span class="ofr">${frOf(k)}</span></span></label>`).join("")}</div>
+      <div class="row" style="margin-top:12px"><span class="small muted">Ton auto-évaluation :</span><button class="btn sm down" data-rate="review" data-id="${o.id}">À revoir</button><button class="btn sm up" data-rate="ok" data-id="${o.id}">Maîtrisée</button></div>
+    </div>
+  </div></details>`;
+}
+let draftTimer = null;
+function bindOpen(ch) {
+  if (ch && CH[ch.id]) {
+    const f = openFilter(ch);
+    $$("[data-ost]").forEach(b => b.onclick = () => { f.st = b.dataset.ost; render(); });
+    $$("[data-otype]").forEach(b => b.onclick = () => { f.type = b.dataset.otype; render(); });
+    $$("[data-olv]").forEach(b => b.onclick = () => { f.lv = b.dataset.olv; render(); });
+  }
+  $$("[data-draft]").forEach(t => t.oninput = () => { S.drafts[t.dataset.draft] = t.value; clearTimeout(draftTimer); draftTimer = setTimeout(save, 400); });
+  $$("[data-reveal]").forEach(b => b.onclick = () => { const r = $("#rv-" + b.dataset.reveal); r.hidden = !r.hidden; b.textContent = r.hidden ? "Voir le corrigé" : "Masquer le corrigé"; });
+  $$("[data-kp]").forEach(c => c.onchange = () => {
+    const id = c.dataset.kp, arr = S.kp[id] || []; arr[+c.dataset.ki] = c.checked; S.kp[id] = arr; save();
+    $("#kc-" + id).textContent = `${arr.filter(Boolean).length}/${OBYID[id].k.length}`;
+  });
+  $$("[data-rate]").forEach(b => b.onclick = () => {
+    S.open[b.dataset.id] = b.dataset.rate; save();
+    const tag = b.closest("details").querySelector("summary > span:last-child");
+    tag.innerHTML = b.dataset.rate === "ok" ? `<span class="chip up">maîtrisée</span>` : `<span class="chip down">à revoir</span>`;
+    renderSide(parseRoute());
+  });
+}
+
+/* ----- études de cas ----- */
+const STO = {};
+function viewStudies(ch) {
+  const done = ch.studies.filter(t => S.study[t.id] === "ok").length;
+  return `${chapterHeader(ch, "etudes")}
+  <div class="row between"><p class="muted" style="margin:0">Les exemples chiffrés du cours, découpés en questions. Réponds sur papier, puis déplie chaque réponse.</p><span class="chip acc" id="stCount">Terminées : ${done} / ${ch.studies.length}</span></div>
+  ${ch.studies.length ? ch.studies.map((t, i) => studyCard(t, i)).join("") : `<div class="panel empty">Pas encore d’étude de cas pour ce chapitre.</div>`}`;
+}
+function studyCard(t, i) {
+  const open = STO[t.id] || [], st = S.study[t.id];
+  return `<article class="study" id="st-${t.id}"><h3><span class="mono" style="color:var(--accent)">Case ${i + 1}</span>${t.t[0]} <small>${t.t[1]}</small> ${lvChip(t.lv)}${st === "ok" ? `<span class="chip up">terminée</span>` : ""}</h3>
+    <div class="intro">${t.intro}</div>
+    <div class="steps">${t.steps.map((sp, k) => `<div class="step"><div class="sq"><span>${tr(sp.q)}</span></div>
+      ${open[k] ? `<div class="sa">${sp.a}</div>` : ""}
+      <div class="row"><button class="btn sm ${open[k] ? "ghost" : ""}" data-stp="${t.id}" data-k="${k}">${open[k] ? "Masquer la réponse" : "Voir la réponse"}</button></div></div>`).join("")}</div>
+    <div class="row end"><button class="btn sm ghost" data-stall="${t.id}">Tout déplier</button><button class="btn sm ${st === "ok" ? "" : "up"}" data-stdone="${t.id}">${st === "ok" ? "Marquer à refaire" : "Marquer comme terminée"}</button></div>
+  </article>`;
+}
+function bindStudies(ch) {
+  const redraw = id => { const t = ch.studies.find(x => x.id === id), el = $("#st-" + id), tmp = document.createElement("div"); tmp.innerHTML = studyCard(t, ch.studies.indexOf(t)); el.replaceWith(tmp.firstElementChild); bindStudies(ch); };
+  $$("[data-stp]").forEach(b => b.onclick = () => { const a = STO[b.dataset.stp] || (STO[b.dataset.stp] = []); a[+b.dataset.k] = !a[+b.dataset.k]; redraw(b.dataset.stp); });
+  $$("[data-stall]").forEach(b => b.onclick = () => { const t = ch.studies.find(x => x.id === b.dataset.stall); STO[t.id] = t.steps.map(() => true); redraw(t.id); });
+  $$("[data-stdone]").forEach(b => b.onclick = () => {
+    const id = b.dataset.stdone; if (S.study[id] === "ok") delete S.study[id]; else S.study[id] = "ok"; save(); redraw(id); renderSide(parseRoute());
+    $("#stCount").textContent = `Terminées : ${ch.studies.filter(t => S.study[t.id] === "ok").length} / ${ch.studies.length}`;
+  });
+}
+
+/* ----- exercices générés ----- */
+const tolOf = ans => Math.max(0.011, Math.abs(ans) * 0.01);
+function exInst(ch, idx) { const k = ch.id + idx; if (!EXI[k]) EXI[k] = { g: GEN[ch.exos[idx]](), res: null, showSol: false, val: "" }; return EXI[k]; }
+function exoCard(ch, idx) {
+  const I = exInst(ch, idx), g = I.g;
+  let ans;
+  if (g.kind === "num") {
+    ans = `<div class="ansrow"><input class="input" id="ex-${ch.id}-${idx}" data-exin="${idx}" inputmode="decimal" placeholder="Ta réponse" value="${esc(I.val)}" aria-label="Réponse">${g.unit ? `<span class="muted">${esc(g.unit)}</span>` : ""}<button class="btn primary sm" data-excheck="${idx}">Vérifier</button><button class="btn sm ghost" data-exsol="${idx}">${I.showSol ? "Masquer" : "Voir"} la solution</button>${I.res ? `<span class="fb ${I.res}">${I.res === "ok" ? "✓ Correct" : "✗ Pas tout à fait"}</span>` : ""}</div>`;
+  } else {
+    ans = `<div class="opts">${g.choices.map((c, i) => { let cls = ""; if (I.res) { if (i === g.answer) cls = "right"; else if (i === I.pick) cls = "wrong"; } return `<button class="opt ${cls}" data-exch="${idx}" data-ci="${i}" ${I.res ? "disabled" : ""}><span class="L">${"ABCDEFGH"[i]}</span><span>${en(c)}${S.qfr && frOf(c) ? `<span class="ofr">${frOf(c)}</span>` : ""}</span><span>${cls === "right" ? "✓" : cls === "wrong" ? "✗" : ""}</span></button>`; }).join("")}</div>`;
+  }
+  const showSol = I.showSol || (g.kind === "choice" && I.res);
+  return `<article class="exo" data-exo="${idx}"><h3><span class="mono" style="color:var(--accent)">Ex. ${idx + 1}</span>${en(g.title)} <small>${frOf(g.title)}</small></h3>
+    <div class="stmt">${g.html}</div>${ans}
+    ${showSol ? `<div class="sol">${g.kind === "num" ? `<p style="margin:0 0 8px"><b>Answer: ${fmtN(g.answer)}${g.unit ? " " + esc(g.unit) : ""}</b></p>` : ""}${g.sol}</div>` : ""}
+    <div class="row end"><button class="btn sm" data-exnew="${idx}">Nouvel énoncé ↻</button></div></article>`;
+}
+function viewExos(ch) {
+  const st = S.exo[ch.id] || { done: 0, ok: 0 };
+  return `${chapterHeader(ch, "exos")}
+  <div class="row between"><p class="muted" style="margin:0">Chaque exercice se régénère avec de nouveaux chiffres. Tolérance d’arrondi : 1 %. Virgule ou point acceptés. Énoncés en anglais : clique sur une phrase pour la traduire.</p><span class="chip acc" id="exCount">Réussis : ${st.ok} / ${st.done}</span></div>
+  ${ch.exos.map((_, i) => exoCard(ch, i)).join("")}`;
+}
+function exoScore(ch, ok) { const st = S.exo[ch.id] || { done: 0, ok: 0 }; st.done++; if (ok) st.ok++; S.exo[ch.id] = st; save(); }
+function bindExos(ch) {
+  $$("[data-exin]").forEach(inp => {
+    inp.oninput = () => { exInst(ch, +inp.dataset.exin).val = inp.value; };
+    inp.onkeydown = e => { if (e.key === "Enter") { e.preventDefault(); checkNum(ch, +inp.dataset.exin); } };
+  });
+  $$("[data-excheck]").forEach(b => b.onclick = () => checkNum(ch, +b.dataset.excheck));
+  $$("[data-exsol]").forEach(b => b.onclick = () => { const I = exInst(ch, +b.dataset.exsol); I.showSol = !I.showSol; rerenderExo(ch, +b.dataset.exsol); });
+  $$("[data-exnew]").forEach(b => b.onclick = () => { delete EXI[ch.id + b.dataset.exnew]; rerenderExo(ch, +b.dataset.exnew); });
+  $$("[data-exch]").forEach(b => b.onclick = () => { const idx = +b.dataset.exch, I = exInst(ch, idx); if (I.res) return; I.pick = +b.dataset.ci; I.res = I.pick === I.g.answer ? "ok" : "ko"; exoScore(ch, I.res === "ok"); rerenderExo(ch, idx); });
+}
+function checkNum(ch, idx) {
+  const I = exInst(ch, idx), raw = (I.val || "").replace(/[\s %$€M]/g, "").replace(",", ".");
+  const v = parseFloat(raw);
+  if (!raw || isNaN(v)) { I.res = null; rerenderExo(ch, idx); return; }
+  const ok = Math.abs(v - I.g.answer) <= tolOf(I.g.answer);
+  if (I.res !== "ok") exoScore(ch, ok);
+  I.res = ok ? "ok" : "ko"; rerenderExo(ch, idx);
+}
+function rerenderExo(ch, idx) {
+  const el = $(`.exo[data-exo="${idx}"]`); if (!el) return render();
+  const tmp = document.createElement("div"); tmp.innerHTML = exoCard(ch, idx); el.replaceWith(tmp.firstElementChild);
+  bindExos(ch);
+  const st = S.exo[ch.id] || { done: 0, ok: 0 }; $("#exCount").textContent = `Réussis : ${st.ok} / ${st.done}`;
+  const inp = $(`#ex-${ch.id}-${idx}`); if (inp && !EXI[ch.id + idx].res) inp.focus();
+}
+
+/* ----- formulaire ----- */
+function viewFormulas() {
+  return `<header class="chead"><div class="eyebrow">Outils</div><h1>Formulaire</h1><div class="fr-t">Toutes les formules du cours, chapitre par chapitre</div></header>
+  <div class="row end noprint"><button class="btn sm" onclick="window.print()">Imprimer</button></div>
+  ${CHAPTERS.filter(c => c.formulas.length).map(ch => `<section class="fgroup"><h3>Ch. ${ch.num} · ${esc(ch.title)}</h3>
+    ${ch.formulas.map(f => `<div class="fcard"><div class="fn">${tr(f.n)}</div>${F("", f.f)}${f.d ? `<div class="small">${tr(f.d)}</div>` : ""}</div>`).join("")}</section>`).join("")}`;
+}
+
+/* ----- Exam English ----- */
+let VT = { hide: "none", q: "" };
+function viewEnglish() {
+  const voc = CHAPTERS.flatMap(ch => ch.vocab.map(v => ({ e: v[0], f: v[1], ch: ch.num })));
+  const q = VT.q.trim().toLowerCase();
+  const list = voc.filter(v => !q || (v.e + " " + v.f).toLowerCase().includes(q));
+  return `<header class="chead"><div class="eyebrow">Outils</div><h1>Exam English</h1><div class="fr-t">Rédiger ses réponses en anglais sans perdre de points</div></header>
+  ${ENGLISH.tips ? `<div class="panel body">${ENGLISH.tips}</div>` : ""}
+  ${ENGLISH.phrases.map(g => `<section class="fgroup"><h3>${g.g}</h3><div class="phr">${g.items.map(p => `<div class="p">${tr(p)}</div>`).join("")}</div></section>`).join("")}
+  <section class="fgroup"><h3>Vocabulaire du cours (${voc.length} termes)</h3>
+    <div class="row"><input id="vtq" class="input" style="flex:1;min-width:200px" placeholder="Filtrer…" value="${esc(VT.q)}" autocomplete="off">
+      <button class="chip ${VT.hide === "none" ? "on" : ""}" data-vh="none">Tout voir</button><button class="chip ${VT.hide === "en" ? "on" : ""}" data-vh="en">Cacher l’anglais</button><button class="chip ${VT.hide === "fr" ? "on" : ""}" data-vh="fr">Cacher le français</button></div>
+    <p class="small muted" style="margin:0">En mode « cacher », clique sur un mot flouté pour le révéler.</p>
+    <div class="panel" style="padding:8px 14px"><table class="vt ${VT.hide === "en" ? "hide-en" : VT.hide === "fr" ? "hide-fr" : ""}" id="vtab"><tr><th>English</th><th>Ch.</th><th>Français</th></tr>${list.map(v => `<tr><td><span>${v.e}</span></td><td class="mono small muted">${v.ch}</td><td><span>${v.f}</span></td></tr>`).join("")}</table></div>
+  </section>`;
+}
+function bindEnglish() {
+  const q = $("#vtq"); q.oninput = () => { VT.q = q.value; const pos = q.selectionStart; render(); const n = $("#vtq"); n.focus(); n.setSelectionRange(pos, pos); };
+  $$("[data-vh]").forEach(b => b.onclick = () => { VT.hide = b.dataset.vh; render(); });
+  $("#vtab").onclick = e => { const s = e.target.closest("td span"); if (s) s.classList.toggle("shown"); };
+}
+
+/* ----- exercise books ----- */
+const EBO = {};
+function viewExbook() {
+  return `<header class="chead"><div class="eyebrow">Outils</div><h1>Exercise books — corrigés</h1><div class="fr-t">Corrigés détaillés des exercise books des chapitres 14, 15 et 16</div></header>
+  <p class="muted" style="margin:0">Énoncés résumés en anglais (traduction au clic), puis la correction pas à pas. Cherche d’abord sur papier.</p>
+  ${EXBOOK.map(x => `<article class="study" id="eb-${x.id.replace(".", "-")}"><h3><span class="mono" style="color:var(--accent)">Exercise ${x.id}</span>${x.t[0]} <small>${x.t[1]}</small></h3>
+    <div class="intro">${x.stmt}</div>
+    <div class="steps">${x.parts.map((p, k) => { const o = (EBO[x.id] || [])[k]; return `<div class="step"><div class="sq"><span>${tr(p.q)}</span></div>${o ? `<div class="sa">${p.a}</div>` : ""}<div class="row"><button class="btn sm ${o ? "ghost" : ""}" data-ebp="${x.id}" data-k="${k}">${o ? "Masquer" : "Voir la correction"}</button></div></div>`; }).join("")}</div>
+  </article>`).join("")}`;
+}
+function bindExbook() {
+  $$("[data-ebp]").forEach(b => b.onclick = () => { const a = EBO[b.dataset.ebp] || (EBO[b.dataset.ebp] = []); a[+b.dataset.k] = !a[+b.dataset.k]; const y = window.scrollY; render(); window.scrollTo({ top: y }); });
+}
+
+/* ----- examen blanc ----- */
+let exTimer = null;
+function viewExam() {
+  const head = `<header class="chead"><div class="eyebrow">Entraînement</div><h1>Examen blanc</h1></header>`;
+  if (!EX) {
+    return `${head}<div class="panel setup">
+      <p class="muted" style="margin:0">Questions tirées au hasard dans les chapitres choisis, réparties équitablement (et entre niveaux en mode « Tous niveaux »). Aucune correction avant la fin. Le bouton « Traduire » reste disponible : essaie de t’en passer.</p>
+      <div class="grid">
+        <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px"><legend class="small muted" style="font-weight:600;margin-bottom:6px">Chapitres</legend>${CHAPTERS.map(c => `<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-weight:400"><input type="checkbox" class="exch" value="${c.id}" checked> Ch. ${c.num} · ${esc(c.title)}</label>`).join("")}</fieldset>
+        <label for="exLvl">Niveau<select class="select" id="exLvl">${LEVELS.filter(([v]) => v !== "prog").map(([v, l]) => `<option value="${v}">${l}</option>`).join("")}</select></label>
+        <label for="exN">Nombre de QCM<select class="select" id="exN"><option value="20">20 (≈ 20 min)</option><option value="35" selected>35 (≈ 35 min)</option><option value="50">50 (≈ 50 min)</option><option value="70">70 (≈ 1 h 10)</option></select></label>
+      </div>
+      <div class="row"><button class="btn primary" id="exGo">Commencer l’examen</button></div></div>`;
+  }
+  if (EX.done) return head + examResult();
+  const it = EX.items[EX.i], q = it.q;
+  return `${head}
+  <div class="row between"><span class="timer" id="exClock">00:00</span><span class="mono small muted">${EX.items.filter(x => x.pick !== null).length} / ${EX.items.length} répondues</span></div>
+  <div class="qnav">${EX.items.map((x, k) => `<button data-goto="${k}" class="${x.pick !== null ? "ans" : ""} ${k === EX.i ? "cur" : ""}" aria-label="Question ${k + 1}">${k + 1}</button>`).join("")}</div>
+  <div class="qcard"><div class="row between"><span class="row" style="gap:6px"><span class="chip">Ch. ${CH[q.ch].num}</span>${lvChip(q.lv)}</span><span class="mono small muted">Question ${EX.i + 1}</span></div>
+    <div class="qtop">${qTitle(q)}${trBtn()}</div>
+    <div class="opts">${it.order.map((oi, k) => `<button class="opt ${it.pick === oi ? "picked" : ""}" data-exoi="${oi}"><span class="L">${"ABCD"[k]}</span>${optBody(q.o[oi])}<span></span></button>`).join("")}</div>
+    <div class="row between"><button class="btn ghost" id="exPrev" ${EX.i === 0 ? "disabled" : ""}>‹ Précédente</button><div class="row"><button class="btn" id="exNext" ${EX.i === EX.items.length - 1 ? "disabled" : ""}>Suivante ›</button><button class="btn primary" id="exEnd">Terminer</button></div></div>
+    <div id="exConfirm"></div>
+  </div>`;
+}
+function clock() { const s = Math.floor(((EX.end || Date.now()) - EX.start) / 1000); return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+function examResult() {
+  const n = EX.items.length, good = EX.items.filter(x => x.pick === x.q.a).length, p = pct(good, n);
+  const per = EX.chs.map(id => { const its = EX.items.filter(x => x.q.ch === id), g = its.filter(x => x.pick === x.q.a).length; return `<div><span class="small muted">Ch. ${CH[id].num} · ${esc(CH[id].title)}</span><br><b>${g}/${its.length}</b> <span class="muted">(${pct(g, its.length)} %)</span>${meter(g, its.length, pct(g, its.length) >= 70 ? "up" : "amber")}</div>`; }).join("");
+  return `<div class="qcard"><div class="result">${ring(p)}<h2 style="font-family:var(--f-display);font-size:24px">${good} / ${n} · ${String(r1(20 * good / n)).replace(".", ",")} / 20</h2><p class="muted" style="margin:0">Temps : ${clock()}</p><div class="bychap">${per}</div>
+  <div class="row" style="justify-content:center"><button class="btn primary" id="exRestart">Nouvel examen</button></div></div></div>
+  <h3 style="font-size:18px">Sujets de rédaction</h3>
+  <p class="muted" style="margin:0">Un sujet par chapitre : rédige en anglais, puis ouvre le corrigé.</p>
+  ${EX.open.map((o, k) => openItem(o, k + 1)).join("")}
+  <h3 style="font-size:18px">Correction détaillée</h3>
+  <div class="review">${EX.items.map((x, k) => reviewItem(x, k)).join("")}</div>`;
+}
+function bindExam() {
+  clearInterval(exTimer);
+  const gobtn = $("#exGo");
+  if (gobtn) {
+    gobtn.onclick = () => {
+      const chs = $$(".exch").filter(c => c.checked).map(c => c.value); if (!chs.length) return;
+      const N = +$("#exN").value, per = Math.floor(N / chs.length), lv = $("#exLvl").value;
+      let items = [];
+      chs.forEach((id, k) => {
+        const n = per + (k < N - per * chs.length ? 1 : 0);
+        if (lv === "all") {
+          const by = [1, 2, 3, 4].map(l => shuffle(CH[id].qcm.filter(q => q.lv === l))), out = [];
+          for (let j = 0; out.length < n && by.some(b => b.length); j = (j + 1) % 4) if (by[j].length) out.push(by[j].shift());
+          items = items.concat(out);
+        } else items = items.concat(shuffle(CH[id].qcm.filter(q => lvlOk(q, lv))).slice(0, n));
+      });
+      EX = { chs, items: shuffle(items).map(makeItem), i: 0, done: false, start: Date.now(), end: null, open: chs.map(id => CH[id].open.length ? pickOne(CH[id].open) : null).filter(Boolean) };
+      render();
+    };
+    return;
+  }
+  if (!EX) return;
+  if (EX.done) { $("#exRestart").onclick = () => { EX = null; render(); }; bindOpen(null); return; }
+  const tick = () => { const c = $("#exClock"); if (c) c.textContent = clock(); else clearInterval(exTimer); };
+  tick(); exTimer = setInterval(tick, 1000);
+  $$("[data-exoi]").forEach(b => b.onclick = () => { EX.items[EX.i].pick = +b.dataset.exoi; if (EX.i < EX.items.length - 1) EX.i++; render(); });
+  $$("[data-goto]").forEach(b => b.onclick = () => { EX.i = +b.dataset.goto; render(); });
+  $("#exPrev").onclick = () => { EX.i--; render(); };
+  $("#exNext").onclick = () => { EX.i++; render(); };
+  $("#exEnd").onclick = () => {
+    const left = EX.items.filter(x => x.pick === null).length;
+    if (left && !$("#exConfirm").innerHTML) { $("#exConfirm").innerHTML = `<div class="confirm">${left} question(s) sans réponse. <button class="btn sm down" id="exForce">Terminer quand même</button></div>`; $("#exForce").onclick = finishExam; return; }
+    finishExam();
+  };
+}
+function finishExam() {
+  EX.done = true; EX.end = Date.now();
+  EX.items.forEach(x => { if (x.pick === null) return; const ok = x.pick === x.q.a; S.qok[x.q.id] = ok ? 1 : 0; if (ok) delete S.wrong[x.q.id]; else S.wrong[x.q.id] = 1; });
+  save(); render(); window.scrollTo({ top: 0 });
+}
+
+/* ----- erreurs ----- */
+function viewErrors() {
+  const head = `<header class="chead"><div class="eyebrow">Entraînement</div><h1>Mes erreurs</h1></header>`;
+  if (QZ && QZ.key === "errors") return `${head}<div id="quiz" style="display:grid;gap:14px">${QZ.done ? quizResult() : quizCard()}</div>`;
+  const ids = Object.keys(S.wrong).filter(id => QBYID[id]);
+  if (!ids.length) return `${head}<div class="panel empty">Aucune erreur enregistrée. Les questions ratées apparaîtront ici et disparaîtront quand tu les réussiras.</div>`;
+  return `${head}<div class="row between"><p class="muted" style="margin:0">${ids.length} question(s) ratée(s). Une question réussie sort de la liste.</p><button class="btn primary" id="errGo">Refaire toutes mes erreurs</button></div>
+  ${CHAPTERS.map(ch => { const l = ids.filter(id => QBYID[id].ch === ch.id); return l.length ? `<h3 style="font-size:18px">Ch. ${ch.num} · ${esc(ch.title)} <span class="chip down">${l.length}</span></h3><div class="review">${l.map(id => { const q = QBYID[id]; return `<div class="ritem"><div class="q">${q.q[0]}<div class="ofr">${q.q[1]}</div></div><div class="a">Bonne réponse : ${q.o[0][0]}</div><div class="muted">${q.e}</div></div>`; }).join("")}</div>` : ""; }).join("")}`;
+}
+function bindErrors() {
+  const b = $("#errGo"); if (b) b.onclick = () => { startErrQuiz(); render(); };
+  if (QZ && QZ.key === "errors") {
+    bindQuizCommon();
+    const ag = $("#qAgain"); if (ag) ag.onclick = () => { if (Object.keys(S.wrong).length) startErrQuiz(); else QZ = null; render(); };
+    const rw = $("#qRetryWrong"); if (rw) rw.onclick = () => { const w = QZ.items.filter(x => x.pick !== x.q.a).map(x => x.q); QZ = { key: "errors", ch: null, items: shuffle(w).map(makeItem), i: 0, done: false, label: "Mes erreurs" }; render(); };
+    const su = $("#qSetup"); if (su) { su.textContent = "Retour à la liste"; su.onclick = () => { QZ = null; render(); }; }
+  }
+}
+
+/* ===================== rendu principal ===================== */
+let lastRouteKey = "";
+const VIEWS = { home: [viewHome, bindHome], cours: [viewCours, bindCours], defs: [viewDefs, bindDefs], qcm: [viewQcm, bindQuiz], open: [viewOpen, bindOpen], etudes: [viewStudies, bindStudies], exos: [viewExos, bindExos], formulas: [viewFormulas, () => {}], english: [viewEnglish, bindEnglish], exbook: [viewExbook, bindExbook], exam: [viewExam, bindExam], errors: [viewErrors, bindErrors] };
+function render() {
+  const r = parseRoute(), key = r.view + (r.ch ? r.ch.id : ""), [view, bind] = VIEWS[r.view];
+  renderSide(r);
+  $("#wrap").innerHTML = view(r.ch);
+  bind(r.ch);
+  if (key !== lastRouteKey) { window.scrollTo({ top: 0 }); lastRouteKey = key; }
+  setMenu(false);
+  document.title = (r.ch ? `Ch. ${r.ch.num} · ` : "") + "Révisions Corporate Finance";
+}
+function setMenu(v) { menuOpen = v; $("#app").classList.toggle("menu-open", v); $("#scrim").hidden = !v; }
+function toggleQfr() { S.qfr = !S.qfr; save(); const r = parseRoute(); if (r.view === "exos") { $$(".exo").forEach(el => rerenderExo(r.ch, +el.dataset.exo)); } else render(); }
+
+window.addEventListener("hashchange", render);
+document.addEventListener("click", e => {
+  if (e.target.closest("[data-qfr]")) { toggleQfr(); return; }
+  const t = e.target.closest(".t");
+  if (t && !e.target.closest(".fr") && !e.target.closest("button, a, summary, label")) t.classList.toggle("on");
+});
+document.addEventListener("keydown", e => {
+  const tag = (e.target.tagName || "").toLowerCase();
+  if (tag === "textarea" || tag === "input" || tag === "select") return;
+  if (e.target.classList && e.target.classList.contains("t") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.classList.toggle("on"); return; }
+  const r = parseRoute();
+  if (r.view === "defs" && $("#flash")) {
+    if (e.key === " ") { e.preventDefault(); $("#flash").click(); }
+    else if (e.key === "ArrowRight") fcMark(r.ch, "known");
+    else if (e.key === "ArrowLeft") fcMark(r.ch, "review");
+    return;
+  }
+  const inQuiz = (r.view === "qcm" || r.view === "errors") && QZ && !QZ.done && $("#quiz") && $(".qcard .opts");
+  if ((inQuiz || (r.view === "exam" && EX && !EX.done)) && e.key.toLowerCase() === "t") { toggleQfr(); return; }
+  if (inQuiz) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 }[e.key.toLowerCase()];
+    if (n !== undefined) { const it = QZ.items[QZ.i]; if (it.pick === null && it.order[n] !== undefined) answerQuiz(it.order[n]); }
+    else if (e.key === "Enter") { e.preventDefault(); nextQuiz(); }
+    return;
+  }
+  if (r.view === "exam" && EX && !EX.done) {
+    const n = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+    if (n !== undefined) { const b = $$("[data-exoi]")[n]; if (b) b.click(); }
+    else if (e.key === "ArrowRight" && EX.i < EX.items.length - 1) { EX.i++; render(); }
+    else if (e.key === "ArrowLeft" && EX.i > 0) { EX.i--; render(); }
+  }
+});
+
+function boot() {
+  $("#menuBtn").onclick = () => setMenu(!menuOpen);
+  $("#scrim").onclick = () => setMenu(false);
+  const fa = $("#frAll"); fa.checked = !!S.frAll; document.body.classList.toggle("fr-all", !!S.frAll);
+  fa.onchange = () => { S.frAll = fa.checked; save(); document.body.classList.toggle("fr-all", S.frAll); };
+  $("#resetBtn").onclick = () => {
+    const box = $("#resetBox");
+    box.innerHTML = `<div class="confirm">Effacer toute ta progression ? <button class="btn sm down" id="resetYes">Oui, effacer</button><button class="btn sm ghost" id="resetNo">Annuler</button></div>`;
+    $("#resetYes").onclick = () => { S = blankState(); save(); QZ = null; EX = null; FC = {}; box.innerHTML = `<span class="chip up">Progression effacée</span>`; render(); };
+    $("#resetNo").onclick = () => { box.innerHTML = ""; };
+  };
+  render();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot); else boot();
