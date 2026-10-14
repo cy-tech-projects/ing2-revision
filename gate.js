@@ -3,7 +3,7 @@
    Ce n'est pas une vraie sécurité (le site reste un site statique public) : ça arrête les curieux et les moteurs de recherche.
    Changer le mot de passe : node .claude/skills/ing2-revision/scripts/set_password.js "nouveau mot de passe" */
 (function () {
-  var HASH = "bb87e93b34d209d5ace8dc0b4135d54bbab77bb15946f8d8bcd234df85204302";   // SHA-256 de (SEL + mot de passe), écrit par set_password.js
+  var HASH = "d21906d10cf7dae27da78c705a14686c8785c103debf8e0db4ea5e30d8f52a69";   // SHA-256 de (SEL + mot de passe), écrit par set_password.js
   var SALT = "ing2-revision:";
   var KEY = "ing2-gate";
 
