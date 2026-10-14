@@ -8,7 +8,7 @@ const showLong = process.argv.includes("--long");
 const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
 let code = "";
 for (const m of html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)) {
-  if (m[1]) { if (m[1].includes("app.js")) continue; const p = path.join(root, m[1]); if (fs.existsSync(p)) code += "\n" + fs.readFileSync(p, "utf8"); else console.log("FICHIER MANQUANT :", m[1]); }
+  if (m[1]) { if (m[1].includes("app.js") || m[1].includes("gate.js")) continue; const p = path.join(root, m[1]); if (fs.existsSync(p)) code += "\n" + fs.readFileSync(p, "utf8"); else console.log("FICHIER MANQUANT :", m[1]); }
   else code += "\n" + m[2];
 }
 code += "\n;globalThis.__C = CHAPTERS; globalThis.__G = GEN; globalThis.__E = EXBOOK; globalThis.__S = (typeof SUBJECT !== 'undefined' ? SUBJECT : {});";

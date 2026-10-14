@@ -23,10 +23,18 @@
 
 Claude ne pousse sur `main`, ne merge et ne publie que si l'utilisateur le demande explicitement.
 
+## Mot de passe d'accès
+
+- Toutes les pages chargent `gate.js` (racine du dépôt) en premier : un écran demande le mot de passe de la promo, puis le navigateur le retient. `robots.txt` et la balise `noindex` évitent l'indexation par Google.
+- Ce n'est pas une vraie sécurité : les fichiers restent publics pour quelqu'un qui sait où regarder. Ça arrête les curieux.
+- Le mot de passe en clair n'est **jamais** écrit dans le dépôt (seulement son empreinte SHA-256) : il se transmet de vive voix ou en message privé. Ne l'écris pas dans un commit, une PR ou un fichier.
+- Changer le mot de passe (s'il a fuité) : `node .claude/skills/ing2-revision/scripts/set_password.js "nouveau mot de passe"`, puis commit + push ; chacun devra le saisir à nouveau.
+- Toute nouvelle page HTML doit inclure `<script src="(../)gate.js"></script>` juste après `<meta charset>` (le modèle `assets/subject-index.html` le fait déjà).
+
 ## Publication
 
 - Le site est publié par GitHub Actions (`.github/workflows/jekyll-gh-pages.yml`) à chaque push sur `main` ; compter 1 à 2 minutes. Suivi : `gh run list --limit 3` puis `gh run watch <id>`.
-- Le site publié est **public**, même si le dépôt est privé : n'importe qui avec le lien peut le lire.
+- Le site publié est public (même si le dépôt est privé), seulement masqué par le mot de passe ci-dessus.
 - Ne pas versionner les cours PDF, les slides traduites ni les captures de slides : ils restent sur la machine de chacun (droits d'auteur, taille du dépôt). Les corrigés de TD dont l'énoncé porte une mention « ne pas diffuser » ne sont publiés que si le propriétaire du dépôt l'a décidé (c'est le cas pour les exercise books de Corporate Finance).
 
 ## Ajouter une nouvelle personne à une discussion Claude Code

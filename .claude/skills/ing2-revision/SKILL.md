@@ -16,6 +16,7 @@ Le but est de **préparer le partiel**, pas de faire joli : le contenu doit coll
 3. Lis `references/content-standards.md` avant d'écrire du contenu (fiches, QCM, questions) : c'est là qu'est défini le niveau attendu.
 4. Les cours PDF restent **hors du dépôt** (droits d'auteur, taille) : demande où ils sont sur la machine (ex. `D:\ECOLE\<matière>\`).
 5. Réponds à l'utilisateur en français, phrases simples ; il n'est pas développeur de métier.
+6. Le site est protégé par un mot de passe (`gate.js`) : toute nouvelle page doit charger `gate.js`, et le mot de passe en clair ne doit jamais apparaître dans le dépôt (détails dans `references/collaboration.md`).
 
 ## Choisir le bon flux
 

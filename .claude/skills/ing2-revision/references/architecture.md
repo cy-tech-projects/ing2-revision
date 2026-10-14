@@ -14,6 +14,8 @@
 ```
 ing2-revision/
 ├── index.html              page d'accueil : une carte par matière (+ redirection des anciens liens Equity)
+├── gate.js                 écran de mot de passe, chargé en premier par toutes les pages (voir collaboration.md)
+├── robots.txt              interdit l'indexation
 ├── engine/                 moteur commun à toutes les matières
 │   ├── app.js              vues, navigation, QCM, flashcards, examen, sauvegarde
 │   ├── helpers.js          fonctions pour écrire les données (T, P, UL, F…) + outils des générateurs
