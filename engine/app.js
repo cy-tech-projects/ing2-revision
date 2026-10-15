@@ -690,6 +690,49 @@ document.addEventListener("keydown", e => {
   }
 });
 
+/* ===================== notation mathématique ===================== */
+/* Les données sont écrites en texte simple (« TestScore^ », « β̂_1 », « V^U », « SEs (0.03) (0.10) »).
+   mathify() les met en forme à l’affichage, pour toutes les matières : chapeau large, indices, exposants,
+   police mathématique pour les lettres à chapeau, équations estimées avec l’erreur type sous chaque coefficient. */
+const MATH_SKIP = "code, pre, script, style, textarea, select, option, svg, .reg, .hatw, .m, sub, sup, .nomath";
+const escT = s => s.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+const HAT_WORD = /(^|[^\w>])((?:[A-Za-z]+\([^()<>]*\)|Δ?[A-Za-z][A-Za-z/]*))\^(?=[\s,.;:)\]]|$)/g;
+function mathText(raw) {
+  let s = escT(raw), o = s;
+  // 1. Équation estimée suivie de ses erreurs types : « deny^ = −0.080 + 0.604 P/I (n = 2380), SEs (0.032) (0.098) »
+  s = s.replace(/((?:[A-Za-z]+\([^()<>]*\)|Δ?[A-Za-z][A-Za-z/]*)\^) ?= ?([^;]+?)(?: ?(\(n ?= ?[\d,. ]+\)))?, SEs? ((?:\([−-]?\d[\d.,]*\) ?){2,})/g, (m, lhs, expr, nobs, ses) => {
+    let extra = "";
+    const cut = expr.indexOf(", ");
+    if (cut >= 0) { extra = expr.slice(cut); expr = expr.slice(0, cut); }
+    const terms = expr.trim().split(/ (?=[+−] )/), se = ses.match(/\([−-]?\d[\d.,]*\)/g);
+    if (terms.length !== se.length) return m;
+    const cells = terms.map((t, i) => { const op = /^[+−] /.test(t) ? t[0] : ""; return (op ? `<span class="op">${op}</span>` : "") + `<span class="rt"><span>${op ? t.slice(2) : t}</span><small>${se[i]}</small></span>`; }).join("");
+    return `<span class="reg"><span class="rt"><span><span class="hatw">${lhs.slice(0, -1)}</span> =</span></span>${cells}</span>${nobs ? " " + nobs : ""}${extra}`;
+  });
+  // 2. Chapeau large : « TestScore^ », « ln(P)^ »
+  s = s.replace(HAT_WORD, (m, pre, w) => `${pre}<span class="hatw">${w}</span>`);
+  // 3. Indices : β_1, X_1i, s_YZ, σ²_X, β̂_1,0
+  s = s.replace(/(^|[^A-Za-z_]|<\/sub>)([A-Za-zα-ωΑ-Ω][̂̄]?²?)_([0-9]+(?:,[0-9]+)?[a-z]{0,2}(?![a-z0-9])|[a-z]{1,3}(?![A-Za-z0-9])|[A-Z][A-Za-z]{0,3}(?![A-Za-z0-9])|[α-ω](?![A-Za-z0-9]))/g, "$1$2<sub>$3</sub>");
+  // 4. Exposants : V^U, e^0.458, 10^−3, β̂_1^TSLS, e^−(β0 + β1X)
+  s = s.replace(/([A-Za-z0-9)\]>²])\^([−-]?(?:\([^()<>]{1,40}\)|[A-Za-z0-9.]*[A-Za-z0-9]))/g, "$1<sup>$2</sup>");
+  // 5. Lettres à chapeau ou barre (X̂, β̂, X̄) dans la police mathématique, où l’accent est bien placé
+  s = s.replace(/([A-Za-zα-ωΑ-Ω][̂̄])/g, '<span class="m">$1</span>');
+  return s === o ? null : s;
+}
+function mathify(root) {
+  if (!root || root.nodeType !== 1 || root.closest(MATH_SKIP)) return;
+  const doc = root.ownerDocument, walker = doc.createTreeWalker(root, 4 /* SHOW_TEXT */), nodes = [];
+  while (walker.nextNode()) { const n = walker.currentNode; if ((/[\^_̂̄]/.test(n.data) || (/-/.test(n.data) && n.parentElement.closest(".formula, td.n, .datatable td"))) && !n.parentElement.closest(MATH_SKIP)) nodes.push(n); }
+  nodes.forEach(n => {
+    let txt = n.data;
+    if (n.parentElement.closest(".formula, td.n, .datatable td")) txt = txt.replace(/ - /g, " − ").replace(/(^|[\s(=×*\/])-(?=[\d$A-Za-z(.])/g, "$1−");
+    const html = mathText(txt);
+    if (html === null) { if (txt !== n.data) n.data = txt; return; }
+    const tpl = doc.createElement("template"); tpl.innerHTML = html; n.replaceWith(tpl.content);
+  });
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => mathify(n.nodeType === 3 ? n.parentElement : n)))).observe(document.documentElement, { childList: true, subtree: true });
+
 function boot() {
   $("#menuBtn").onclick = () => setMenu(!menuOpen);
   $("#scrim").onclick = () => setMenu(false);

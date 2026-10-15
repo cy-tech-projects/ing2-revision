@@ -1,4 +1,11 @@
 /* Style commun à toutes les matières (moteur ING2). */
+/* Chiffres sans zéro barré (Noto Sans, chiffres seulement) et police mathématique (Noto Sans Math : grec, chapeaux, symboles). */
+@font-face { font-family: "Ing2 Digits"; font-style: normal; font-weight: 100 900; font-display: swap; unicode-range: U+0030-0039;
+  src: url(https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2) format("woff2"); }
+@font-face { font-family: "Ing2 Digits"; font-style: italic; font-weight: 100 900; font-display: swap; unicode-range: U+0030-0039;
+  src: url(https://fonts.gstatic.com/s/notosans/v42/o-0kIpQlx3QUlC5A4PNr4C5OaxRsfNNlKbCePevHtVtX57DGjDU1QDce2VDSyA.woff2) format("woff2"); }
+@font-face { font-family: "Noto Sans Math"; font-style: normal; font-weight: 400; font-display: swap;
+  src: url(https://fonts.gstatic.com/s/notosansmath/v19/7Aump_cpkSecTWaHRlH2hyV5UHkD.woff2) format("woff2"); }
 /* Poste de travail : rail de navigation à gauche, fiche au centre. Contenu en anglais, traduction à la demande. */
 :root {
   --bg: #f4f3ee;
@@ -20,7 +27,8 @@
   --fr-soft: #fbf3e4;
   --shadow: 0 1px 2px rgba(20, 24, 40, .06), 0 4px 16px rgba(20, 24, 40, .05);
   --f-display: "Archivo", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-body: "Ing2 Digits", "Atkinson Hyperlegible", "Noto Sans Math", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --f-math: "Ing2 Digits", "Noto Sans Math", "Cambria Math", "STIX Two Math", "Segoe UI", serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
   --r: 10px;
 }
@@ -137,7 +145,7 @@ button.chip.on { border-color: var(--accent); color: var(--accent); background: 
 .hero h1 { font-size: clamp(30px, 5vw, 46px); font-weight: 800; font-stretch: 115%; letter-spacing: -.01em; }
 .hero h1 em { font-style: normal; color: var(--accent); }
 .hero p { max-width: 64ch; color: var(--muted); margin: 0; font-size: 17px; }
-.tape { display: flex; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--f-mono); font-size: 13px; white-space: nowrap; color: var(--muted); }
+.tape { display: flex; overflow: hidden; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-family: var(--f-math); font-size: 14px; white-space: nowrap; color: var(--muted); }
 .tape-track { display: flex; gap: 30px; padding: 8px 0; animation: tape 60s linear infinite; }
 .tape span b { color: var(--ink); font-weight: 600; }
 @keyframes tape { from { transform: translateX(0); } to { transform: translateX(-50%); } }
@@ -192,7 +200,7 @@ button.chip.on { border-color: var(--accent); color: var(--accent); background: 
 .body th { background: var(--surface-2); font-family: var(--f-display); font-weight: 700; }
 .tablewrap { overflow-x: auto; max-width: 100%; }
 td.n, th.n { text-align: right; }
-td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
+td.n { font-family: var(--f-body); font-variant-numeric: tabular-nums; }
 .note { background: var(--accent-soft); border-radius: 8px; padding: 12px 14px; margin: 12px 0; }
 .note.up { background: var(--up-soft); }
 .note.down { background: var(--down-soft); }
@@ -206,11 +214,22 @@ td.n { font-family: var(--f-mono); font-variant-numeric: tabular-nums; }
 .two .note { margin: 0; }
 @media (max-width: 640px) { .two { grid-template-columns: minmax(0, 1fr); } }
 .formulas { display: grid; gap: 8px; margin: 12px 0; }
-.formula { font-family: var(--f-mono); font-size: 14.5px; background: var(--surface-2); border-left: 3px solid var(--amber); padding: 10px 12px; border-radius: 0 8px 8px 0; overflow-x: auto; }
-.formula > span:first-child { color: var(--amber); font-weight: 700; margin-right: 6px; }
+.formula { font-family: var(--f-math); font-size: 16px; line-height: 1.6; background: var(--surface-2); border-left: 3px solid var(--amber); padding: 10px 12px; border-radius: 0 8px 8px 0; overflow-x: auto; }
+.formula > span:first-child:not([class]) { color: var(--amber); font-weight: 700; margin-right: 6px; font-family: var(--f-body); font-size: 14.5px; }
 .formula small { display: block; font-family: var(--f-body); font-size: 13.5px; color: var(--muted); margin-top: 4px; }
 .frac { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; margin: 0 2px; line-height: 1.15; }
 .frac > span:last-child { border-top: 1px solid currentColor; padding-top: 1px; }
+/* Notation mathématique (posée par engine/app.js : mathify) */
+.m { font-family: var(--f-math); }
+.hatw { display: inline-block; position: relative; padding-top: .12em; }
+.hatw::before { content: ""; position: absolute; left: 8%; right: 8%; top: -.12em; height: .32em; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 19 L50 2 L100 19' fill='none' stroke='black' stroke-width='3.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0 19 L50 2 L100 19' fill='none' stroke='black' stroke-width='3.5' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.reg { display: inline-flex; flex-wrap: wrap; align-items: flex-start; gap: 0 .3em; font-family: var(--f-math); vertical-align: top; line-height: 1.3; margin: .1em 0; }
+.reg .rt { display: inline-flex; flex-direction: column; align-items: center; }
+.reg .rt small { font-size: .8em; color: var(--muted); }
+.reg .op { padding: 0 .05em; }
+sub, sup { font-size: .72em; line-height: 0; }
 .voc { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 12px 0; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; }
 .voc div { display: flex; flex-direction: column; }
 .voc b { font-weight: 700; }
@@ -317,7 +336,7 @@ svg .bA { fill: var(--accent); } svg .bB { fill: var(--amber); } svg .bC { fill:
 .sol { background: var(--surface-2); border-radius: 8px; padding: 12px 14px; font-size: 14.5px; }
 .sol .formula { background: var(--surface); }
 .sol p { margin: 6px 0; }
-.datatable { border-collapse: collapse; font-family: var(--f-mono); font-size: 13.5px; font-variant-numeric: tabular-nums; margin: 8px 0; }
+.datatable { border-collapse: collapse; font-family: var(--f-body); font-size: 13.5px; font-variant-numeric: tabular-nums; margin: 8px 0; }
 .datatable th, .datatable td { border: 1px solid var(--line); padding: 5px 10px; text-align: right; }
 .datatable th { background: var(--surface-2); font-family: var(--f-body); }
 .datatable td:first-child, .datatable th:first-child { text-align: left; font-family: var(--f-body); }

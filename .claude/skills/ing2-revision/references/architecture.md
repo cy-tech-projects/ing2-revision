@@ -89,6 +89,13 @@ Règles qui comptent pour le moteur :
 | `VOC([en, fr], …)` | bloc vocabulaire en bas de section |
 | `OFF` | badge « hors slides » à placer à côté d'un ajout qui ne vient pas du cours |
 
+Notation mathématique : le moteur met en forme le texte à l’affichage (`mathify` dans `engine/app.js`), dans toutes les vues (fiche, QCM, corrigés, exercices). On peut donc écrire en texte simple :
+- `TestScore^`, `ln(P)^` → chapeau large sur le mot (valeur prédite) ;
+- `β_1`, `X_1i`, `s_YZ`, `σ²_X`, `β_1,0` → indices ; `V^U`, `e^0.5`, `10^−3`, `β̂_1^TSLS` → exposants ;
+- `deny^ = −0.080 + 0.604 P/I, SEs (0.032) (0.098)` → équation estimée avec l’erreur type sous chaque coefficient (autant d’erreurs types que de termes, sinon rien n’est changé) ;
+- dans un encadré `F(...)` ou une cellule numérique, ` - ` devient un vrai signe moins.
+Les lettres à chapeau (`β̂`, `X̂`) et les formules utilisent la police mathématique Noto Sans Math, et les chiffres ne sont plus barrés. Le texte dans `<code>` n’est jamais modifié (noms de variables STATA comme `expn_stu`).
+
 Des schémas simples peuvent être dessinés en SVG inline (voir la figure 15.1 de `corporate-finance/data/ch15.js`) avec les classes `ax`, `gl`, `lbl`, `lblk`, `c1`, `c2`, `c3`, `dash`, `bA`…`bD`, qui suivent le thème clair/sombre.
 
 ## 5. Exercices générés (js/gen.js)
