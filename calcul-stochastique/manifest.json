@@ -1,0 +1,16 @@
+{
+  "name": "Révisions Calcul stochastique",
+  "short_name": "Calcul sto",
+  "description": "Révisions de Calcul stochastique et évaluation des actifs contingents 1 (ING2) : fiches LaTeX, mode train, annales corrigées.",
+  "lang": "fr",
+  "start_url": "./index.html#train",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f3ee",
+  "theme_color": "#23407a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

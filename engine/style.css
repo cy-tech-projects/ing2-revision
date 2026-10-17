@@ -180,6 +180,7 @@ button.chip.on { border-color: var(--accent); color: var(--accent); background: 
 
 /* ---------- fiche ---------- */
 .toc { display: flex; flex-wrap: wrap; gap: 6px; }
+.toc .chip { white-space: normal; text-align: left; }
 .sec { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; scroll-margin-top: 70px; }
 .sec > summary { list-style: none; cursor: pointer; padding: 16px 20px; display: flex; align-items: baseline; gap: 12px; }
 .sec > summary::-webkit-details-marker { display: none; }
@@ -390,6 +391,45 @@ svg .bA { fill: var(--accent); } svg .bB { fill: var(--amber); } svg .bC { fill:
 .vt.hide-en td:first-child span { filter: blur(6px); cursor: pointer; }
 .vt.hide-fr td:last-child span { filter: blur(6px); cursor: pointer; }
 .vt td span.shown { filter: none !important; }
+
+/* encadrés mathématiques + LaTeX (KaTeX) */
+.mbox { border-left: 3px solid var(--accent); background: var(--surface-2); border-radius: 0 8px 8px 0; padding: 10px 14px; margin: 12px 0; }
+.mbox.thm { border-left-color: var(--down); }
+.mbox.prop { border-left-color: var(--up); }
+.mbox.rem { border-left-color: var(--muted); background: transparent; border: 1px dashed var(--line); border-left: 3px solid var(--muted); }
+.mbox.meth { border-left-color: var(--amber); background: var(--amber-soft); }
+.mbox-h { font-family: var(--f-mono); font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.mbox.thm .mbox-h { color: var(--down); } .mbox.prop .mbox-h { color: var(--up); } .mbox.rem .mbox-h { color: var(--muted); } .mbox.meth .mbox-h { color: var(--amber); }
+.mbox p:first-of-type { margin-top: 0; } .mbox p:last-child { margin-bottom: 0; }
+.proof { border: 1px solid var(--line); border-radius: 8px; margin: 10px 0; background: var(--surface); }
+.proof > summary { cursor: pointer; padding: 8px 12px; font-weight: 700; font-size: 14px; color: var(--accent); }
+.proof > div { padding: 0 14px 10px; border-top: 1px dashed var(--line); }
+.katex { font-size: 1.08em; }
+.katex-display { overflow-x: auto; overflow-y: hidden; padding: 4px 2px; margin: .6em 0; }
+.formula .katex-display { margin: 0; }
+.formula .katex-display > .katex { text-align: left; }
+.formula .fpart { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: middle; margin: 2px 1.4em 2px 0; padding: 2px 0; }
+
+/* mode train : une carte à la fois, boutons au pouce */
+.tr { display: grid; gap: 12px; }
+.tr-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tr-card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 20px; display: grid; gap: 12px; box-shadow: var(--shadow); min-height: 42vh; align-content: start; }
+.tr-q { font-size: 18.5px; font-weight: 700; line-height: 1.45; }
+.tr-a { border-top: 1px dashed var(--line); padding-top: 12px; display: grid; gap: 10px; }
+.tr-a .formula { margin: 0; }
+.tr-a .kp ul { margin: 4px 0 0; padding-left: 20px; }
+.tr-bar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to bottom, transparent, var(--bg) 35%); }
+.tr-bar .btn { flex: 1; padding: 14px 12px; font-size: 16px; border-radius: 12px; }
+.trhome { display: grid; gap: 12px; border-color: var(--accent); }
+.trhome h3 { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
+.trhome p { margin: 0; color: var(--muted); font-size: 15px; }
+@media (max-width: 640px) {
+  .tr-card { padding: 16px 14px; border-radius: 12px; }
+  .sec .body { padding: 0 14px 16px; }
+  .sec > summary { padding: 14px; }
+  .mbox { padding: 9px 11px; }
+  .body ul, .body ol { padding-left: 18px; }
+}
 
 @media print {
   .side, .topbar, .tabs, .noprint, .scrim { display: none !important; }

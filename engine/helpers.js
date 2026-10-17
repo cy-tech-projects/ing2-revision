@@ -23,6 +23,11 @@ const TRAP = (en, fr) => NOTE("Piège d’examen", T(en, fr), "down");
 const KEY = (en, fr) => NOTE("À retenir", T(en, fr), "up");
 const VOC = (...pairs) => `<div class="voc">${pairs.map(([e, f]) => `<div><b>${e}</b><span>${f}</span></div>`).join("")}</div>`;
 const OFF = `<span class="offslide" title="Complément absent des slides (manuel ou connaissance générale)">hors slides</span>`;
+/* Encadrés mathématiques (matières en LaTeX) : DEF / THM / PROP / LEM / REM / METH(titre, contenu) ;
+   PROOF(contenu[, titre]) = démonstration repliée, à déplier au clic. */
+const BOX = (kind, label) => (title, body) => `<div class="mbox ${kind}"><div class="mbox-h">${label}${title ? " — " + title : ""}</div>${body}</div>`;
+const DEF = BOX("def", "Définition"), THM = BOX("thm", "Théorème"), PROP = BOX("prop", "Proposition"), LEM = BOX("prop", "Lemme"), REM = BOX("rem", "Remarque"), METH = BOX("meth", "Méthode");
+const PROOF = (body, title = "Démonstration") => `<details class="proof"><summary>${title}</summary><div>${body}</div></details>`;
 /* TBL(entêtes, lignes, indice de la 1re colonne numérique ; 9 = aucune) */
 const TBL = (head, rows, numFrom = 1) => `<div class="tablewrap"><table><tr>${head.map((h, i) => `<th class="${i >= numFrom ? "n" : ""}">${h}</th>`).join("")}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td class="${i >= numFrom ? "n" : ""}">${c}</td>`).join("")}</tr>`).join("")}</table></div>`;
 

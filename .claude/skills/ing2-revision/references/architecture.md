@@ -98,6 +98,17 @@ Les lettres à chapeau (`β̂`, `X̂`) et les formules utilisent la police math�
 
 Des schémas simples peuvent être dessinés en SVG inline (voir la figure 15.1 de `corporate-finance/data/ch15.js`) avec les classes `ax`, `gl`, `lbl`, `lblk`, `c1`, `c2`, `c3`, `dash`, `bA`…`bD`, qui suivent le thème clair/sombre.
 
+### Matières mathématiques : LaTeX et mode train (exemple : `calcul-stochastique/`)
+
+- `SUBJECT.latex: true` : tout le texte mathématique s’écrit en LaTeX, `$…$` en ligne et `$$…$$` centré, rendu par KaTeX (`engine/vendor/katex/`, chargé dans l’`index.html` de la matière avant `helpers.js`). `mathify` n’est alors pas utilisé. Macros communes : `\E \P \Q \R \N \F \Var \Cov \Corr \1 \dd \indep \Norm \eps` ; macros propres à la matière dans `SUBJECT.macros`.
+- Dans les fichiers de données, écrire le contenu avec `const R = String.raw;` et des gabarits ``R`…` `` (les `\` restent intacts). Jamais de `<` brut dans une formule : `\lt`, `\le` (le HTML lirait `<t` comme une balise). Ne pas commencer une formule par `{` juste après `$` (`${` est une interpolation JS).
+- Encadrés : `DEF / THM / PROP / LEM / REM / METH(titre, html)` et `PROOF(html[, titre])` (démonstration repliée).
+- Dans le formulaire et le mode train, une formule `$$A,\quad B$$` est coupée aux `\quad` de premier niveau pour passer à la ligne sur téléphone.
+- Vérifier que toutes les formules compilent : un script qui passe chaque `$…$` dans `katex.renderToString(…, { throwOnError: true })` (voir l’historique de `calcul-stochastique`).
+- `SUBJECT.train: true` : vue `#train` (« Mode train ») : sessions de 10, 20 ou 40 cartes, une à la fois, boutons en bas d’écran ; cartes = formules, définitions/théorèmes, questions ouvertes (démonstrations), études de cas pas à pas, QCM. Les cartes ratées reviennent d’abord, puis les jamais vues, puis les plus anciennes ; la session en cours est sauvegardée (`S.trs`), les résultats alimentent la progression des autres onglets.
+- Hors connexion : `calcul-stochastique/sw.js` (service worker, réseau d’abord puis cache) + `manifest.json` (ajout à l’écran d’accueil). Ajouter tout nouveau fichier de données dans la liste `PRECACHE` de `sw.js` et changer `VERSION`.
+- `SUBJECT.exbook.nav` : libellé du lien de la page des corrigés (ex. « Annales corrigées »).
+
 ## 5. Exercices générés (js/gen.js)
 
 ```js

@@ -1,7 +1,7 @@
 "use strict";
 /* Moteur ING2 — partagé par toutes les matières (sauf equity/, ancien moteur).
    La matière se configure dans son index.html via l'objet SUBJECT (voir le skill ing2-revision). */
-const CFG = Object.assign({ key: "ing2-subject", name: "Révisions", bilingual: false, eyebrow: "Révisions ING2", h1: "Réviser", intro: "", tape: [], search: "Rechercher une notion…", exbook: { title: "Corrigés", sub: "" } }, typeof SUBJECT !== "undefined" ? SUBJECT : {});
+const CFG = Object.assign({ key: "ing2-subject", name: "Révisions", bilingual: false, eyebrow: "Révisions ING2", h1: "Réviser", intro: "", tape: [], search: "Rechercher une notion…", exbook: { title: "Corrigés", sub: "" }, latex: false, macros: {}, train: false }, typeof SUBJECT !== "undefined" ? SUBJECT : {});
 const BI = !!CFG.bilingual;
 /* ===================== utilitaires ===================== */
 const $ = (s, r = document) => r.querySelector(s);
@@ -23,6 +23,7 @@ CHAPTERS.forEach(ch => {
   ch.defs.forEach((d, i) => { d.id = ch.id + "d" + i; d.ch = ch.id; });
   ch.open.forEach((o, i) => { o.id = ch.id + "o" + i; o.ch = ch.id; o.lv = o.lv || 2; });
   ch.studies.forEach((t, i) => { t.id = ch.id + "s" + i; t.ch = ch.id; t.lv = t.lv || 2; });
+  ch.formulas.forEach((f, i) => { f.id = ch.id + "f" + i; });
 });
 const LV = ["", "Facile", "Moyen", "Difficile", "Expert"];
 const lvChip = lv => `<span class="chip lv${lv}" title="Niveau ${lv}/4"><span class="lvbar" aria-hidden="true">${[1, 2, 3, 4].map(k => `<i class="${k <= lv ? "on" : ""}"></i>`).join("")}</span>${LV[lv]}</span>`;
@@ -36,7 +37,7 @@ const TABS = [["cours", "Fiche de cours"], ["defs", "Définitions"], ["qcm", "QC
 
 /* ===================== progression (navigateur) ===================== */
 const KEYST = CFG.key;
-const blankState = () => ({ qok: {}, best: {}, cards: {}, open: {}, kp: {}, drafts: {}, wrong: {}, exo: {}, study: {}, frAll: false, qfr: false, ebk: {} });
+const blankState = () => ({ qok: {}, best: {}, cards: {}, open: {}, kp: {}, drafts: {}, wrong: {}, exo: {}, study: {}, frAll: false, qfr: false, ebk: {}, tr: {}, trs: null, trp: null });
 let S = blankState();
 try { const raw = localStorage.getItem(KEYST); if (raw) S = Object.assign(S, JSON.parse(raw)); } catch (e) { /* stockage indisponible */ }
 function save() { try { localStorage.setItem(KEYST, JSON.stringify(S)); } catch (e) { /* ignore */ } }
@@ -57,7 +58,7 @@ function parseRoute() {
   const h = (location.hash || "#home").slice(1);
   const m = h.match(/^(ch\d+)-(cours|defs|qcm|open|etudes|exos)$/);
   if (m && CH[m[1]]) return { view: m[2], ch: CH[m[1]] };
-  if (["exam", "errors", "formulas", "english", "exbook"].includes(h)) return { view: h };
+  if (["exam", "errors", "formulas", "english", "exbook"].includes(h) || (h === "train" && CFG.train)) return { view: h };
   return { view: "home" };
 }
 
@@ -76,8 +77,9 @@ function renderSide(r) {
     <div class="nav-label">Outils</div>
     <a href="#formulas" class="${r.view === "formulas" ? "on" : ""}">Formulaire</a>
     ${typeof ENGLISH !== "undefined" ? `<a href="#english" class="${r.view === "english" ? "on" : ""}">Exam English</a>` : ""}
-    ${EXBOOK.length ? `<a href="#exbook" class="${r.view === "exbook" ? "on" : ""}">Exercise books corrigés</a>` : ""}
+    ${EXBOOK.length ? `<a href="#exbook" class="${r.view === "exbook" ? "on" : ""}">${esc(CFG.exbook.nav || "Exercise books corrigés")}</a>` : ""}
     <div class="nav-label">Entraînement</div>
+    ${CFG.train ? `<a href="#train" class="${r.view === "train" ? "on" : ""}">Mode train<span class="tick">${trainDue()}</span></a>` : ""}
     <a href="#exam" class="${r.view === "exam" ? "on" : ""}">Examen blanc</a>
     <a href="#errors" class="${r.view === "errors" ? "on" : ""}">Mes erreurs<span class="tick">${nWrong}</span></a>`;
 }
@@ -105,6 +107,7 @@ function viewHome() {
     <div class="stat"><div class="v">${ns}</div><div class="l">études de cas</div></div>
     <div class="stat"><div class="v">${CHAPTERS.reduce((n, c) => n + c.exos.length, 0)}</div><div class="l">exercices générés</div></div>
   </div>
+  ${CFG.train ? trainHomePanel() : ""}
   <div class="duo">
     <div class="panel"><h3>Examen blanc</h3><p>QCM mélangés des chapitres choisis, sans correction immédiate, chronomètre, note sur 20 par chapitre, plus un sujet de rédaction par chapitre.</p><a class="btn primary" href="#exam">Lancer un examen</a></div>
     ${typeof ENGLISH !== "undefined" ? `<div class="panel"><h3>Exam English</h3><p>Les tournures pour rédiger en anglais (« In a perfect capital market… », « This is because… ») et tout le vocabulaire du cours, avec un mode « cacher l’anglais » pour s’auto-tester.</p><a class="btn" href="#english">Ouvrir</a> <a class="btn" href="#formulas">Formulaire</a></div>` : `<div class="panel"><h3>Formulaire</h3><p>Toutes les formules du cours, chapitre par chapitre, prêtes à imprimer.</p><a class="btn" href="#formulas">Ouvrir le formulaire</a></div>`}
@@ -500,12 +503,31 @@ function rerenderExo(ch, idx) {
   const inp = $(`#ex-${ch.id}-${idx}`); if (inp && !EXI[ch.id + idx].res) inp.focus();
 }
 
+/* Matière en LaTeX : une formule « $$A,\quad B$$ » est coupée aux \quad de premier niveau en morceaux $\displaystyle A$
+   qui passent à la ligne sur téléphone (formulaire et mode train). */
+function texWrap(f) {
+  const m = /^\s*\$\$([\s\S]*)\$\$\s*$/.exec(f);
+  if (!CFG.latex || !m) return f;
+  const s = m[1], parts = [];
+  let depth = 0, last = 0;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === "\\") {
+      const w = /^\\q?quad(?![a-zA-Z])/.exec(s.slice(i));
+      if (w && depth === 0) { parts.push(s.slice(last, i)); i += w[0].length - 1; last = i + 1; } else i++;
+    } else if ("{([".includes(c)) depth++;
+    else if ("})]".includes(c)) depth--;
+  }
+  parts.push(s.slice(last));
+  return parts.map(p => p.trim()).filter(Boolean).map(p => `<span class="fpart">$\\displaystyle ${p}$</span>`).join(" ");
+}
+
 /* ----- formulaire ----- */
 function viewFormulas() {
   return `<header class="chead"><div class="eyebrow">Outils</div><h1>Formulaire</h1><div class="fr-t">Toutes les formules du cours, chapitre par chapitre</div></header>
   <div class="row end noprint"><button class="btn sm" onclick="window.print()">Imprimer</button></div>
   ${CHAPTERS.filter(c => c.formulas.length).map(ch => `<section class="fgroup"><h3>Ch. ${ch.num} · ${esc(ch.title)}</h3>
-    ${ch.formulas.map(f => `<div class="fcard"><div class="fn">${tr(f.n)}</div>${F("", f.f)}${f.d ? `<div class="small">${tr(f.d)}</div>` : ""}</div>`).join("")}</section>`).join("")}`;
+    ${ch.formulas.map(f => `<div class="fcard"><div class="fn">${tr(f.n)}</div>${F("", texWrap(f.f))}${f.d ? `<div class="small">${tr(f.d)}</div>` : ""}</div>`).join("")}</section>`).join("")}`;
 }
 
 /* ----- Exam English ----- */
@@ -642,9 +664,123 @@ function bindErrors() {
   }
 }
 
+/* ----- mode train (SUBJECT.train) : une carte à la fois, pensé pour le téléphone ----- */
+/* Cartes : formules, définitions/théorèmes, questions ouvertes (démonstrations), études de cas (pas à pas), QCM.
+   Ordre de priorité : cartes ratées, puis jamais vues, puis sues depuis le plus longtemps. La session en cours est sauvegardée. */
+const TRK = { f: "Formule", d: "Définition / théorème", o: "À démontrer", s: "Exercice du cours", q: "QCM" };
+const TRMIX = { f: 3, d: 2, o: 2, s: 1, q: 2 };
+const TRITEM = {};
+CHAPTERS.forEach(ch => {
+  [["f", ch.formulas], ["d", ch.defs], ["o", ch.open], ["s", ch.studies], ["q", ch.qcm]].forEach(([k, arr]) => arr.forEach(x => { TRITEM[k + ":" + x.id] = { k, ch, x }; }));
+});
+const trPrefs = () => S.trp || (S.trp = { chs: CHAPTERS.map(c => c.id), kinds: Object.keys(TRK), n: 20 });
+const trainDue = () => Object.keys(S.tr).filter(id => TRITEM[id] && S.tr[id].r === "ko").length;
+function trainDeck(p) {
+  const now = Date.now();
+  const rank = id => { const r = S.tr[id]; return !r ? 1 + Math.random() : r.r === "ko" ? Math.random() : 2 + r.t / now; };
+  const by = {};
+  p.kinds.forEach(k => { by[k] = Object.keys(TRITEM).filter(id => TRITEM[id].k === k && p.chs.includes(TRITEM[id].ch.id)).sort((a, b) => rank(a) - rank(b)); });
+  const pattern = p.kinds.flatMap(k => Array(TRMIX[k]).fill(k)), deck = [];
+  while (deck.length < p.n && p.kinds.some(k => by[k].length)) for (const k of shuffle(pattern)) if (deck.length < p.n && by[k].length) deck.push(by[k].shift());
+  return deck;
+}
+function startTrain(deck) { S.trs = { deck, i: 0, open: 0, pick: null, order: null, res: {} }; save(); }
+function trainHomePanel() {
+  const T = S.trs, live = T && T.i < T.deck.length;
+  return `<div class="panel trhome"><div><h3>Mode train</h3><p>Une carte à la fois, au pouce : formules, théorèmes, démonstrations à refaire, exercices du cours pas à pas et quelques QCM. Les cartes ratées reviennent en priorité.</p></div>
+    <div class="row">${live ? `<a class="btn primary" href="#train">Reprendre (${T.i + 1} / ${T.deck.length})</a>` : `<a class="btn primary" href="#train">Lancer une session</a>`}${trainDue() ? `<span class="chip down">${trainDue()} carte(s) à revoir</span>` : ""}</div></div>`;
+}
+function trainSetup() {
+  const p = trPrefs(), T = S.trs, live = T && T.i < T.deck.length;
+  const pool = Object.keys(TRITEM).filter(id => p.kinds.includes(TRITEM[id].k) && p.chs.includes(TRITEM[id].ch.id));
+  const ko = pool.filter(id => S.tr[id] && S.tr[id].r === "ko").length, ok = pool.filter(id => S.tr[id] && S.tr[id].r === "ok").length;
+  return `${live ? `<div class="panel row between"><span>Session en cours : carte <b>${T.i + 1} / ${T.deck.length}</b></span><button class="btn primary" id="trResume">Reprendre</button></div>` : ""}
+  <div class="panel setup">
+    <p class="muted" style="margin:0">Choisis ce que tu veux revoir. Réponds dans ta tête ou sur papier, retourne la carte, puis dis honnêtement si tu savais.</p>
+    <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Durée</div><div class="row">${[[10, "Courte · 10 cartes"], [20, "Moyenne · 20 cartes"], [40, "Trajet d’1 h · 40 cartes"]].map(([n, l]) => `<button class="chip ${p.n === n ? "on" : ""}" data-trn="${n}">${l}</button>`).join("")}</div></div>
+    <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Types de cartes</div><div class="row">${Object.entries(TRK).map(([k, l]) => `<button class="chip ${p.kinds.includes(k) ? "on" : ""}" data-trk="${k}">${l}</button>`).join("")}</div></div>
+    <div><div class="small muted" style="font-weight:600;margin-bottom:6px">Chapitres <button class="btn sm ghost" id="trAll">tous</button> <button class="btn sm ghost" id="trNone">aucun</button></div><div class="row">${CHAPTERS.map(c => `<button class="chip ${p.chs.includes(c.id) ? "on" : ""}" data-trc="${c.id}">${c.num} · ${esc(c.title)}</button>`).join("")}</div></div>
+    <div class="row"><span class="chip">${pool.length} cartes</span><span class="chip down">${ko} à revoir</span><span class="chip up">${ok} sues</span><span class="chip">${pool.length - ko - ok} jamais vues</span></div>
+    <div class="row"><button class="btn primary" id="trGo" ${pool.length ? "" : "disabled"}>${live ? "Nouvelle session" : "Commencer"}</button>${ko ? `<button class="btn down" id="trKo">Seulement les ${ko} à revoir</button>` : ""}</div>
+  </div>`;
+}
+function trainCard() {
+  const T = S.trs, id = T.deck[T.i], it = TRITEM[id], x = it.x, shown = T.open > 0;
+  let body = "", bar = "";
+  if (it.k === "f") body = `<div class="tr-q">${tr(x.n)}</div>${shown ? `<div class="tr-a">${F("", texWrap(x.f), x.d)}</div>` : `<p class="muted small">Écris la formule de tête, puis vérifie.</p>`}`;
+  else if (it.k === "d") body = `<div class="tr-q">${x.t[0]}</div>${shown ? `<div class="tr-a">${x.d[0]}</div>` : `<p class="muted small">Énonce-le précisément (hypothèses comprises).</p>`}`;
+  else if (it.k === "o") body = `<div class="tr-q">${x.q[0]}</div>${x.ctx ? `<div class="note">${x.ctx}</div>` : ""}${shown ? `<div class="tr-a"><div class="model"><h4>Corrigé</h4>${x.a.map(a => `<p>${en(a)}</p>`).join("")}</div><div class="kp"><b class="small">Points clés attendus</b><ul>${x.k.map(k => `<li>${en(k)}</li>`).join("")}</ul></div></div>` : `<p class="muted small">Rédige les étapes sur papier, puis compare avec le corrigé.</p>`}`;
+  else if (it.k === "s") body = `<div class="tr-q">${en(x.t)}</div><div class="intro">${x.intro}</div><div class="steps">${x.steps.map((sp, k) => `<div class="step"><div class="sq"><span>${en(sp.q)}</span></div>${k < T.open ? `<div class="sa">${sp.a}</div>` : ""}</div>`).join("")}</div>`;
+  else {
+    if (!T.order || T.order.length !== x.o.length) { T.order = shuffle(x.o.map((_, i) => i)); save(); }
+    body = `<div class="tr-q">${x.q[0]}</div><div class="opts">${T.order.map((oi, k) => { let c = ""; if (T.pick !== null) { if (oi === 0) c = "right"; else if (oi === T.pick) c = "wrong"; } return `<button class="opt ${c}" data-tro="${oi}" ${T.pick !== null ? "disabled" : ""}><span class="L">${"ABCD"[k]}</span><span>${x.o[oi][0]}</span><span>${c === "right" ? "✓" : c === "wrong" ? "✗" : ""}</span></button>`; }).join("")}</div>${T.pick !== null ? `<div class="explain ${T.pick === 0 ? "ok" : "ko"}"><b>${T.pick === 0 ? "Bonne réponse" : "Mauvaise réponse"}</b>${x.e}</div>` : ""}`;
+  }
+  if (it.k === "q") bar = T.pick === null ? `<span class="muted small" style="margin:auto">Touche une réponse</span>` : `<button class="btn primary" data-trnext>Carte suivante ›</button>`;
+  else if (it.k === "s" && T.open < x.steps.length) bar = `<button class="btn ghost" data-trshowall>Tout voir</button><button class="btn primary" data-trshow>Voir l’étape ${T.open + 1} / ${x.steps.length}</button>`;
+  else if (!shown) bar = `<button class="btn primary" data-trshow>Voir la réponse</button>`;
+  else bar = `<button class="btn down" data-trrate="ko">À revoir</button><button class="btn up" data-trrate="ok">Je savais</button>`;
+  return `<div class="tr-head"><span class="chip acc">${TRK[it.k]}</span><span class="chip">Ch. ${it.ch.num}</span><span class="mono small muted" style="margin-left:auto">${T.i + 1} / ${T.deck.length}</span></div>
+  ${meter(T.i, T.deck.length)}
+  <article class="tr-card body">${body}</article>
+  <div class="tr-bar">${bar}</div>
+  <div class="row between"><button class="btn sm ghost" data-trskip>Passer</button><button class="btn sm ghost" data-trstop>Arrêter la session</button></div>`;
+}
+function trainEnd() {
+  const T = S.trs, ids = Object.keys(T.res), ok = ids.filter(id => T.res[id]).length, ko = ids.filter(id => !T.res[id]);
+  return `<div class="qcard"><div class="result">${ring(pct(ok, ids.length))}<h2 style="font-family:var(--f-display);font-size:24px">${ok} / ${ids.length} cartes sues</h2>
+    <div class="row" style="justify-content:center">${ko.length ? `<button class="btn down" id="trRetry">Refaire les ${ko.length} ratée(s)</button>` : ""}<button class="btn primary" id="trNew">Nouvelle session</button></div></div></div>
+  ${ko.length ? `<h3 style="font-size:18px">À revoir</h3><div class="review">${ko.map(id => { const it = TRITEM[id]; return it ? `<div class="ritem"><div class="q">${TRK[it.k]} · Ch. ${it.ch.num}</div><div>${it.k === "f" ? en(it.x.n) : it.k === "d" ? it.x.t[0] : it.k === "s" ? en(it.x.t) : it.x.q[0]}</div></div>` : ""; }).join("")}</div>` : ""}`;
+}
+function viewTrain() {
+  const T = S.trs, head = `<header class="chead"><div class="eyebrow">Entraînement</div><h1>Mode train</h1></header>`;
+  if (T && T.playing && T.i < T.deck.length && TRITEM[T.deck[T.i]]) return `<div class="tr">${trainCard()}</div>`;
+  if (T && T.playing && T.i >= T.deck.length) return `${head}${trainEnd()}`;
+  return `${head}${trainSetup()}`;
+}
+function trainMark(id, ok) {
+  const it = TRITEM[id], prev = S.tr[id];
+  S.tr[id] = { r: ok ? "ok" : "ko", t: Date.now(), n: (prev ? prev.n : 0) + 1 };
+  if (it.k === "d") S.cards[it.x.id] = ok ? "known" : "review";
+  if (it.k === "o") S.open[it.x.id] = ok ? "ok" : "review";
+  if (it.k === "s" && ok) S.study[it.x.id] = "ok";
+  if (it.k === "q") { S.qok[it.x.id] = ok ? 1 : 0; if (ok) delete S.wrong[it.x.id]; else S.wrong[it.x.id] = 1; }
+  S.trs.res[id] = ok;
+}
+function trainNext() { const T = S.trs; T.i++; T.open = 0; T.pick = null; T.order = null; save(); render(); window.scrollTo({ top: 0 }); }
+function trainAct(a) {
+  const T = S.trs; if (!T || !T.playing || T.i >= T.deck.length) return;
+  const id = T.deck[T.i], it = TRITEM[id];
+  if (a === "show") { T.open++; save(); const y = window.scrollY; render(); window.scrollTo({ top: y }); }
+  else if (a === "showall") { T.open = it.x.steps ? it.x.steps.length : 1; save(); render(); }
+  else if (a === "ok" || a === "ko") { trainMark(id, a === "ok"); trainNext(); }
+  else if (a === "skip") trainNext();
+  else if (a === "next" && T.pick !== null) trainNext();
+}
+function bindTrain() {
+  const p = trPrefs(), toggle = (arr, v) => arr.includes(v) ? arr.filter(x => x !== v) : arr.concat(v);
+  $$("[data-trn]").forEach(b => b.onclick = () => { p.n = +b.dataset.trn; save(); render(); });
+  $$("[data-trk]").forEach(b => b.onclick = () => { p.kinds = toggle(p.kinds, b.dataset.trk); save(); render(); });
+  $$("[data-trc]").forEach(b => b.onclick = () => { p.chs = toggle(p.chs, b.dataset.trc); save(); render(); });
+  const on = (sel, f) => { const el = $(sel); if (el) el.onclick = f; };
+  on("#trAll", () => { p.chs = CHAPTERS.map(c => c.id); save(); render(); });
+  on("#trNone", () => { p.chs = []; save(); render(); });
+  on("#trGo", () => { startTrain(trainDeck(p)); S.trs.playing = true; save(); render(); });
+  on("#trKo", () => { startTrain(shuffle(Object.keys(S.tr).filter(id => TRITEM[id] && S.tr[id].r === "ko" && p.chs.includes(TRITEM[id].ch.id) && p.kinds.includes(TRITEM[id].k))).slice(0, p.n)); S.trs.playing = true; save(); render(); });
+  on("#trResume", () => { S.trs.playing = true; save(); render(); });
+  on("#trNew", () => { S.trs = null; save(); render(); });
+  on("#trRetry", () => { startTrain(shuffle(Object.keys(S.trs.res).filter(id => !S.trs.res[id]))); S.trs.playing = true; save(); render(); });
+  $$("[data-trshow]").forEach(b => b.onclick = () => trainAct("show"));
+  $$("[data-trshowall]").forEach(b => b.onclick = () => trainAct("showall"));
+  $$("[data-trrate]").forEach(b => b.onclick = () => trainAct(b.dataset.trrate));
+  $$("[data-trskip]").forEach(b => b.onclick = () => trainAct("skip"));
+  $$("[data-trnext]").forEach(b => b.onclick = () => trainAct("next"));
+  $$("[data-trstop]").forEach(b => b.onclick = () => { S.trs.playing = false; save(); render(); });
+  $$("[data-tro]").forEach(b => b.onclick = () => { const T = S.trs; if (T.pick !== null) return; T.pick = +b.dataset.tro; trainMark(T.deck[T.i], T.pick === 0); save(); render(); });
+}
+
 /* ===================== rendu principal ===================== */
 let lastRouteKey = "";
-const VIEWS = { home: [viewHome, bindHome], cours: [viewCours, bindCours], defs: [viewDefs, bindDefs], qcm: [viewQcm, bindQuiz], open: [viewOpen, bindOpen], etudes: [viewStudies, bindStudies], exos: [viewExos, bindExos], formulas: [viewFormulas, () => {}], english: [viewEnglish, bindEnglish], exbook: [viewExbook, bindExbook], exam: [viewExam, bindExam], errors: [viewErrors, bindErrors] };
+const VIEWS = { home: [viewHome, bindHome], cours: [viewCours, bindCours], defs: [viewDefs, bindDefs], qcm: [viewQcm, bindQuiz], open: [viewOpen, bindOpen], etudes: [viewStudies, bindStudies], exos: [viewExos, bindExos], formulas: [viewFormulas, () => {}], english: [viewEnglish, bindEnglish], exbook: [viewExbook, bindExbook], exam: [viewExam, bindExam], errors: [viewErrors, bindErrors], train: [viewTrain, bindTrain] };
 function render() {
   const r = parseRoute(), key = r.view + (r.ch ? r.ch.id : ""), [view, bind] = VIEWS[r.view];
   renderSide(r);
@@ -668,6 +804,13 @@ document.addEventListener("keydown", e => {
   if (tag === "textarea" || tag === "input" || tag === "select") return;
   if (e.target.classList && e.target.classList.contains("t") && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); e.target.classList.toggle("on"); return; }
   const r = parseRoute();
+  if (r.view === "train" && S.trs && S.trs.playing && S.trs.i < S.trs.deck.length) {
+    const qb = $$("[data-tro]:not([disabled])"), n = { "1": 0, "2": 1, "3": 2, "4": 3 }[e.key];
+    if (n !== undefined && qb[n]) { qb[n].click(); return; }
+    const b = (e.key === " " || e.key === "Enter") ? $("[data-trshow], [data-trnext]") : e.key === "ArrowRight" ? $('[data-trrate="ok"]') : e.key === "ArrowLeft" ? $('[data-trrate="ko"]') : null;
+    if (b) { e.preventDefault(); b.click(); }
+    return;
+  }
   if (r.view === "defs" && $("#flash")) {
     if (e.key === " ") { e.preventDefault(); $("#flash").click(); }
     else if (e.key === "ArrowRight") fcMark(r.ch, "known");
@@ -731,7 +874,19 @@ function mathify(root) {
     const tpl = doc.createElement("template"); tpl.innerHTML = html; n.replaceWith(tpl.content);
   });
 }
-new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => mathify(n.nodeType === 3 ? n.parentElement : n)))).observe(document.documentElement, { childList: true, subtree: true });
+/* Matière en LaTeX (SUBJECT.latex) : les formules s’écrivent $…$ (en ligne) ou $$…$$ (centrées) et sont rendues par KaTeX
+   (engine/vendor/katex, chargé par l’index.html de la matière) ; mathify() n’est alors pas utilisé. Dans les données,
+   écrire \lt et \gt plutôt que < et > (le HTML lirait « <t » comme une balise). */
+const KATEX_OPTS = {
+  delimiters: [{ left: "$$", right: "$$", display: true }, { left: "\\[", right: "\\]", display: true }, { left: "$", right: "$", display: false }, { left: "\\(", right: "\\)", display: false }],
+  ignoredClasses: ["katex", "katex-display", "nomath"], throwOnError: false,
+  macros: Object.assign({ "\\E": "\\mathbb{E}", "\\P": "\\mathbb{P}", "\\Q": "\\mathbb{Q}", "\\R": "\\mathbb{R}", "\\N": "\\mathbb{N}", "\\F": "\\mathcal{F}", "\\Var": "\\operatorname{Var}", "\\Cov": "\\operatorname{Cov}", "\\Corr": "\\operatorname{Corr}", "\\1": "\\mathbf{1}", "\\dd": "\\mathrm{d}", "\\indep": "\\perp\\!\\!\\!\\perp", "\\Norm": "\\mathcal{N}", "\\eps": "\\varepsilon" }, CFG.macros)
+};
+function texify(el) {
+  if (!el || el.nodeType !== 1 || typeof renderMathInElement !== "function" || !el.isConnected || el.closest(".katex, textarea, code")) return;
+  try { renderMathInElement(el, KATEX_OPTS); } catch (e) { /* rendu impossible : le texte LaTeX brut reste affiché */ }
+}
+new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => (CFG.latex ? texify : mathify)(n.nodeType === 3 ? n.parentElement : n)))).observe(document.documentElement, { childList: true, subtree: true });
 
 function boot() {
   $("#menuBtn").onclick = () => setMenu(!menuOpen);

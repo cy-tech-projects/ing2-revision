@@ -56,6 +56,16 @@ const errors = [];
   go("exam"); $("#exGo").click(); let k = 0;
   while ($("[data-exoi]") && k < 80) { $("[data-exoi]").click(); k++; if (w.eval("EX.items.every(x => x.pick !== null)")) break; }
   $("#exEnd").click(); ok($(".result"), "résultat de l’examen blanc");
+  if (w.eval("CFG.train")) {   // mode train : une session complète, carte par carte
+    go("train"); ok($("#trGo"), "réglages du mode train"); $("#trGo").click(); let c = 0;
+    while (!$(".result") && c < 400) {
+      ok(!/undefined|NaN/.test($("#wrap").textContent), "undefined/NaN dans une carte du mode train");
+      const b = $("[data-tro]:not([disabled])") || $("[data-trnext]") || $("[data-trshowall]") || $("[data-trshow]") || $('[data-trrate="ok"]');
+      if (!b) { ok(false, "carte du mode train sans bouton"); break; }
+      b.click(); c++;
+    }
+    ok($(".result"), "fin de session du mode train");
+  }
   if (w.eval("EXBOOK.length")) { go("exbook"); $("[data-ebp]").click(); ok($$(".sa").length >= 1, "corrigé d’exercise book"); }
   console.log(errors.length ? errors.join("\n") : `UI OK — ${chs.length} chapitres, toutes les vues et interactions fonctionnent`);
   process.exitCode = errors.length ? 1 : 0;

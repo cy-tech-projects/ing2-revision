@@ -23,7 +23,7 @@ const isPair = p => Array.isArray(p) && p.length === 2 && typeof p[0] === "strin
 let totLong = 0, totQ = 0, totStrict = 0;
 for (const ch of C) {
   const secs = new Set(ch.sections.map(s => s.id));
-  if (!ch.id || !ch.num || !ch.title) bad(ch.id, "id / num / title manquant");
+  if (!ch.id || ch.num == null || !ch.title) bad(ch.id, "id / num / title manquant");
   ch.sections.forEach(s => { if (/undefined|NaN/.test(s.html)) bad(ch.id, "section", s.id, "contient undefined/NaN"); });
   (ch.defs || []).forEach((d, i) => { if (!isPair(d.t) || !isPair(d.d)) bad(ch.id, "définition", i); if (!secs.has(d.s)) bad(ch.id, "définition", i, "section inconnue", d.s); });
   let longN = 0;

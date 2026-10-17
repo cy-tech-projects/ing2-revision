@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<script src="../gate.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#23407a">
+<title>Révisions Calcul stochastique</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="../engine/vendor/katex/katex.min.css">
+<link rel="stylesheet" href="../engine/style.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side" aria-label="Navigation">
+    <a class="brand" href="#home">
+      <svg class="brand-mark" viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="8" fill="var(--accent)"/><path d="M5 22 L9 17 L12 20 L16 11 L19 16 L22 13 L25 18 L29 8" fill="none" stroke="var(--accent-ink)" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="29" cy="8" r="2" fill="var(--amber)"/></svg>
+      <span><b>Calcul stochastique</b><small>Actifs contingents 1 · ING2</small></span>
+    </a>
+    <a class="btn sm ghost" href="../index.html" style="justify-content:flex-start;margin:-6px 6px 0">← Toutes les matières</a>
+    <nav class="nav" id="nav"></nav>
+    <div class="side-foot">
+      <span>Progression enregistrée dans ce navigateur uniquement.</span>
+      <span>Une fois ouvert avec du réseau, le site marche hors connexion (tunnels, train).</span>
+      <div><button class="btn sm ghost" id="resetBtn">Réinitialiser la progression</button></div>
+      <div id="resetBox"></div>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" hidden></div>
+  <div style="min-width:0">
+    <div class="topbar"><button class="icon-btn" id="menuBtn" aria-label="Ouvrir le menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><b>Calcul stochastique</b><a class="btn sm" href="#train" style="margin-left:auto">Mode train</a></div>
+    <main class="main"><div class="wrap" id="wrap"></div></main>
+  </div>
+</div>
+<script>
+/* Configuration de la matière, lue par ../engine/app.js */
+const SUBJECT = {
+  key: "calcul-stochastique-v1",
+  name: "Calcul stochastique",
+  bilingual: false,
+  latex: true,
+  train: true,
+  eyebrow: "Calcul stochastique et évaluation des actifs contingents 1 · T. Guillaume",
+  h1: "Réviser le <em>calcul stochastique</em>",
+  intro: "Tout est écrit en LaTeX : définitions, théorèmes, démonstrations à refaire, exercices du cours corrigés pas à pas et formulaire. Le <b>mode train</b> propose des sessions de cartes une par une, faites pour le téléphone. L’examen est un écrit de 2 h 30 sans document ni calculatrice : il faut savoir refaire les calculs à la main.",
+  tape: ["$\\Cov(B_s,B_t)=s\\wedge t$", "$(\\dd B_t)^2=\\dd t$", "$\\E[e^{\\lambda Z}]=e^{\\lambda^2\\sigma^2/2}$", "$\\dd f=f_t\\,\\dd t+f_x\\,\\dd X+\\tfrac12 f_{xx}(\\dd X)^2$", "$\\E\\big[(\\int_0^T X\\,\\dd B)^2\\big]=\\E\\int_0^T X^2\\,\\dd t$", "$S_t=S_0e^{(\\mu-\\sigma^2/2)t+\\sigma B_t}$", "$\\tilde B_t=B_t-\\int_0^t\\theta_s\\,\\dd s$", "$C=S_0N(d_1)-Ke^{-rT}N(d_2)$", "$Y=\\rho X+\\sqrt{1-\\rho^2}\\,V$"],
+  search: "ex. martingale, Girsanov, isométrie…",
+  exbook: { title: "Annales corrigées", sub: "Sujets d’examen avec correction complète", nav: "Annales corrigées" },
+  macros: { "\\Pt": "\\tilde{P}", "\\qv": "\\langle #1\\rangle", "\\LdT": "\\mathcal{L}^2_T", "\\KdT": "\\mathcal{K}^2_T", "\\EsT": "\\mathcal{E}^2_T" }
+};
+</script>
+<script src="../engine/vendor/katex/katex.min.js"></script>
+<script src="../engine/vendor/katex/auto-render.min.js"></script>
+<script src="../engine/helpers.js"></script>
+<!-- chapitres : un fichier data/chN.js par chapitre -->
+<script src="data/ch0.js"></script>
+<script src="data/ch1.js"></script>
+<script src="data/ch2.js"></script>
+<script src="data/ch3.js"></script>
+<script src="data/ch4.js"></script>
+<script src="data/ch5.js"></script>
+<script src="data/ch6.js"></script>
+<script src="data/ch7.js"></script>
+<script src="data/ch8.js"></script>
+<script src="data/exbook.js"></script>
+<script src="js/gen.js"></script>
+<script src="../engine/app.js"></script>
+<script>if (typeof navigator !== "undefined" && "serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>
