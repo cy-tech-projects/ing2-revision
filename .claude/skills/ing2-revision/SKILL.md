@@ -5,7 +5,7 @@ description: Construire et améliorer la plateforme de révision ING2 (dépôt i
 
 # Plateforme de révision ING2
 
-Une plateforme web statique (https://ing2-revision.URL-A-COMPLETER.workers.dev) où chaque matière de l'ING2 Maths-Finance (CY Tech, FISA) a son site de révision : fiche de cours, flashcards, QCM, questions ouvertes, études de cas, exercices chiffrés générés à l'infini, examen blanc. Plusieurs étudiants y contribuent, chacun avec Claude Code : ce skill garantit que tout le monde produit la même qualité et le même format.
+Une plateforme web statique (https://ing2-revision.simon-hamelin11.workers.dev) où chaque matière de l'ING2 Maths-Finance (CY Tech, FISA) a son site de révision : fiche de cours, flashcards, QCM, questions ouvertes, études de cas, exercices chiffrés générés à l'infini, examen blanc. Plusieurs étudiants y contribuent, chacun avec Claude Code : ce skill garantit que tout le monde produit la même qualité et le même format.
 
 Le but est de **préparer le partiel**, pas de faire joli : le contenu doit coller au cours (formulations des slides), être concis, et être **difficile** — niveau ING2, c'est-à-dire master 1. Un étudiant qui réussit les QCM « Difficile » et « Expert » doit être prêt pour l'examen.
 
