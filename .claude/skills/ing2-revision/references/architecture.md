@@ -26,10 +26,11 @@ ing2-revision/
 │   └── js/gen.js           générateurs d'exercices de la matière
 ├── equity/                 ancien site autonome (son propre moteur, contenu en français) — ne pas le migrer sans demande
 ├── .claude/skills/ing2-revision/   ce skill
-└── .github/workflows/      déploiement GitHub Pages à chaque push sur main
+├── wrangler.jsonc          déploiement Cloudflare Workers (site statique) à chaque push sur main
+└── .assetsignore           fichiers du dépôt à ne pas publier (.claude, .git, CLAUDE.md…)
 ```
 
-Site 100 % statique : pas de build. Chaque `index.html` s'ouvre en local par double-clic et sur GitHub Pages.
+Site 100 % statique : pas de build. Chaque `index.html` s'ouvre en local par double-clic et sur Cloudflare.
 
 ## 2. Une matière : index.html et SUBJECT
 

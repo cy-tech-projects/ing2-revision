@@ -1,0 +1,11 @@
+# Fichiers du dépôt à ne pas publier sur Cloudflare (même syntaxe que .gitignore)
+.git
+.github
+.claude
+.wrangler
+node_modules
+CLAUDE.md
+wrangler.jsonc
+.assetsignore
+.gitignore
+.nojekyll

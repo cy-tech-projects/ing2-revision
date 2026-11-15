@@ -1,11 +1,11 @@
 ---
 name: ing2-revision
-description: Construire et améliorer la plateforme de révision ING2 (dépôt ing2-revision, GitHub Pages) — ajouter une matière ou un chapitre à partir des cours PDF, écrire fiches, flashcards, QCM sur 4 niveaux, questions ouvertes, études de cas et exercices générés, traduire les slides en français (ChX_slides_FR.pdf), vérifier et publier. Utilise ce skill dès qu'on travaille dans le dépôt ing2-revision ou qu'on parle de réviser une matière de l'ING2 / CY Tech Maths-Finance, de « faire le site de révision », d'ajouter un cours, des QCM, des questions d'examen, de traduire un chapitre, de préparer un partiel, même si le mot « skill » ou « plateforme » n'est pas prononcé.
+description: Construire et améliorer la plateforme de révision ING2 (dépôt ing2-revision, Cloudflare Workers) — ajouter une matière ou un chapitre à partir des cours PDF, écrire fiches, flashcards, QCM sur 4 niveaux, questions ouvertes, études de cas et exercices générés, traduire les slides en français (ChX_slides_FR.pdf), vérifier et publier. Utilise ce skill dès qu'on travaille dans le dépôt ing2-revision ou qu'on parle de réviser une matière de l'ING2 / CY Tech Maths-Finance, de « faire le site de révision », d'ajouter un cours, des QCM, des questions d'examen, de traduire un chapitre, de préparer un partiel, même si le mot « skill » ou « plateforme » n'est pas prononcé.
 ---
 
 # Plateforme de révision ING2
 
-Une plateforme web statique (https://simonhamel1.github.io/ing2-revision/) où chaque matière de l'ING2 Maths-Finance (CY Tech, FISA) a son site de révision : fiche de cours, flashcards, QCM, questions ouvertes, études de cas, exercices chiffrés générés à l'infini, examen blanc. Plusieurs étudiants y contribuent, chacun avec Claude Code : ce skill garantit que tout le monde produit la même qualité et le même format.
+Une plateforme web statique (https://ing2-revision.URL-A-COMPLETER.workers.dev) où chaque matière de l'ING2 Maths-Finance (CY Tech, FISA) a son site de révision : fiche de cours, flashcards, QCM, questions ouvertes, études de cas, exercices chiffrés générés à l'infini, examen blanc. Plusieurs étudiants y contribuent, chacun avec Claude Code : ce skill garantit que tout le monde produit la même qualité et le même format.
 
 Le but est de **préparer le partiel**, pas de faire joli : le contenu doit coller au cours (formulations des slides), être concis, et être **difficile** — niveau ING2, c'est-à-dire master 1. Un étudiant qui réussit les QCM « Difficile » et « Expert » doit être prêt pour l'examen.
 
@@ -65,7 +65,7 @@ La méthode et les outils (`pdf_course.py blocks`, `pdf_overlay.py`, `html_to_pd
 
 ## D. Moteur commun
 
-Toutes les matières (sauf `equity/`, ancien moteur autonome) partagent `engine/app.js`, `engine/helpers.js` et `engine/style.css`. Une modification du moteur touche **toutes** les matières : après un changement, lance les contrôles sur chaque dossier de matière. Garde le site statique (pas de build, pas de framework) : il doit s'ouvrir en double-cliquant sur `index.html` et tourner sur GitHub Pages.
+Toutes les matières (sauf `equity/`, ancien moteur autonome) partagent `engine/app.js`, `engine/helpers.js` et `engine/style.css`. Une modification du moteur touche **toutes** les matières : après un changement, lance les contrôles sur chaque dossier de matière. Garde le site statique (pas de build, pas de framework) : il doit s'ouvrir en double-cliquant sur `index.html` et être servi tel quel par Cloudflare (aucune commande de build).
 
 ## Contrôles (obligatoires avant de dire « c'est fini »)
 

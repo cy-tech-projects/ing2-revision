@@ -1,6 +1,6 @@
 # ing2-revision
 
-Plateforme de révision des matières de l'ING2 Maths-Finance (CY Tech), publiée sur https://simonhamel1.github.io/ing2-revision/ à chaque push sur `main`.
+Plateforme de révision des matières de l'ING2 Maths-Finance (CY Tech), publiée sur Cloudflare Workers (https://ing2-revision.URL-A-COMPLETER.workers.dev) à chaque push sur `main` ; config dans `wrangler.jsonc`, fichiers non publiés dans `.assetsignore`.
 
 Pour toute tâche dans ce dépôt (nouvelle matière, chapitre, QCM, traduction de slides, correction du site, publication), utilise le skill **ing2-revision** (`.claude/skills/ing2-revision/SKILL.md`) : il décrit l'architecture, le niveau attendu (master 1, pas trop facile), les contrôles à lancer et la façon de travailler à plusieurs.
 

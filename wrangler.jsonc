@@ -1,0 +1,10 @@
+// Déploiement Cloudflare Workers (site statique) : chaque push sur main est publié par Workers Builds.
+// Les fichiers exclus de la publication sont listés dans .assetsignore.
+{
+  "name": "ing2-revision",
+  "compatibility_date": "2026-11-15",
+  "assets": {
+    "directory": "./",
+    "html_handling": "auto-trailing-slash"
+  }
+}

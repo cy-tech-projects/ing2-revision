@@ -33,7 +33,7 @@ Claude ne pousse sur `main`, ne merge et ne publie que si l'utilisateur le deman
 
 ## Publication
 
-- Le site est publié par GitHub Actions (`.github/workflows/jekyll-gh-pages.yml`) à chaque push sur `main` ; compter 1 à 2 minutes. Suivi : `gh run list --limit 3` puis `gh run watch <id>`.
+- Le site est publié par Cloudflare Workers Builds (`wrangler.jsonc`) à chaque push sur `main` ; compter 1 à 2 minutes. Suivi : tableau de bord Cloudflare > Workers & Pages > ing2-revision > Deployments (le statut apparaît aussi sur le commit dans GitHub). Un nouveau dossier à ne pas publier → l'ajouter à `.assetsignore`.
 - Le site publié est public (même si le dépôt est privé), seulement masqué par le mot de passe ci-dessus.
 - Ne pas versionner les cours PDF, les slides traduites ni les captures de slides : ils restent sur la machine de chacun (droits d'auteur, taille du dépôt). Les corrigés de TD dont l'énoncé porte une mention « ne pas diffuser » ne sont publiés que si le propriétaire du dépôt l'a décidé (c'est le cas pour les exercise books de Corporate Finance).
 
