@@ -2,10 +2,10 @@
    Stratégie : réseau d’abord (pour avoir la dernière version), avec un délai de 3 s, puis le cache.
    À la première visite en ligne, tout ce qui sert à la matière est mis en cache.
    Ajouter ici tout nouveau fichier de la matière (data/chN.js…) et changer VERSION pour forcer le renouvellement. */
-const VERSION = "calcsto-v1";
+const VERSION = "calcsto-v2";
 const KATEX_FONTS = ["AMS-Regular", "Caligraphic-Bold", "Caligraphic-Regular", "Fraktur-Bold", "Fraktur-Regular", "Main-Bold", "Main-BoldItalic", "Main-Italic", "Main-Regular", "Math-BoldItalic", "Math-Italic", "SansSerif-Bold", "SansSerif-Italic", "SansSerif-Regular", "Script-Regular", "Size1-Regular", "Size2-Regular", "Size3-Regular", "Size4-Regular", "Typewriter-Regular"];
 const PRECACHE = [
-  "./", "index.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png",
+  "./", "index.html", "demos-ito.html", "manifest.json", "icon.svg", "icon-180.png", "icon-192.png",
   "data/ch0.js", "data/ch1.js", "data/ch2.js", "data/ch3.js", "data/ch4.js", "data/ch5.js", "data/ch6.js", "data/ch7.js", "data/ch8.js", "data/exbook.js", "js/gen.js",
   "../gate.js", "../engine/app.js", "../engine/helpers.js", "../engine/style.css",
   "../engine/vendor/katex/katex.min.js", "../engine/vendor/katex/katex.min.css", "../engine/vendor/katex/auto-render.min.js",
