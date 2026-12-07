@@ -40,7 +40,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-
 <header class="top"><div class="in">
 <a class="back" href="index.html">← Calcul stochastique</a>
 <h1>Reconstruire les démos de l'intégrale d'Itô</h1>
-<p>Polycopié « L'intégrale d'Itô » (T. Guillaume) · 14 démonstrations : 7 du cours, 7 exercices corrigés · chaque démo part de l'énoncé du prof, puis se reconstruit étape par étape.</p>
+<p>Polycopié « L'intégrale d'Itô » (T. Guillaume) · les 7 démonstrations du cours (p. 3 à 10) · chaque démo part de l'énoncé du prof, puis se reconstruit étape par étape.</p>
 <nav class="modes" aria-label="Mode de révision">
 <button id="m-demo" aria-pressed="true">Une démo du début à la fin</button>
 <button id="m-mix" aria-pressed="false">Toutes les étapes mélangées</button>
@@ -63,7 +63,7 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--yel);outline-
 .reset{margin-top:14px;background:none;border:0;color:var(--mute);font-size:13px;text-decoration:underline;min-height:44px;padding:0 4px}
 </style>
 <main class="wrap">
-<aside class="list"><h2>Les 14 démonstrations du poly</h2><ol id="list"></ol><button class="reset" id="reset">Effacer ma progression</button></aside>
+<aside class="list"><h2>Les 7 démonstrations du cours</h2><ol id="list"></ol><button class="reset" id="reset">Effacer ma progression</button></aside>
 
 <style>
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 1px 0 var(--line),0 18px 40px -28px rgba(10,30,25,.45);padding:clamp(18px,3vw,32px)}
@@ -209,108 +209,7 @@ s:[
 {n:'Sous-suites',q:R`Relie $U$, $V$ et $W$.`,a:R`$\big(I_T(Z^{(2k)})\big)=\big(I_T(X^{(2k)})\big)$ est une sous-suite des deux suites : elle tend vers $U$ et vers $W$.<br>De même $\big(I_T(Z^{(2k+1)})\big)=\big(I_T(Y^{(2k+1)})\big)$ tend vers $V$ et vers $W$.`,w:R`Toute sous-suite d'une suite convergente converge vers la même limite.`},
 {n:'Conclusion',q:R`Conclus.`,a:R`Unicité de la limite dans un espace métrique : $U=W$ et $V=W$, donc $U=V$ (presque sûrement, comme éléments de $L^2(\Omega)$).`,w:R`$L^2(\Omega)$ est un espace métrique : une suite y a au plus une limite.`},
 {n:'Variante directe',q:R`Bonus : une preuve en une ligne avec l'isométrie ?`,a:R`$$\big\|I_T(X^{(n)})-I_T(Y^{(n)})\big\|_{L^2(\Omega)}=\big\|X^{(n)}-Y^{(n)}\big\|\le\big\|X^{(n)}-X\big\|+\big\|X-Y^{(n)}\big\|\to0$$ donc $U-V=0$.`,w:R`Hors poly : isométrie appliquée à $X^{(n)}-Y^{(n)}$, puis inégalité triangulaire. Utile seulement si tu oublies l'entrelacement : au partiel, rédige celle du prof.`}],
-tr:[]},
-
-{id:'ex1',t:'Ex. 1 — Convergence en moyenne quadratique',p:'10, 12–13',st:'Exercice corrigé',src:'Poly, exercice 1 (corrigé p. 12–13)',
-en:R`<p>Si une suite de variables aléatoires $(X_n)_{n\in\mathbb N}$ converge vers $X$ en moyenne quadratique (dans $L^2$), montrer que :</p><p>(i) $E[X_n]\to E[X]$<br>(ii) $E[X_n^2]\to E[X^2]$<br>(iii) $\operatorname{var}[X_n]\to\operatorname{var}[X]$</p>`,
-but:R`Les trois limites (i), (ii), (iii).`,
-cle:R`(i) une variance est positive ; (ii) écrire $X_n^2-X^2$ avec $(X_n-X)^2$ et finir par Cauchy–Schwarz ; (iii) combiner (i) et (ii).`,
-s:[
-{n:'Hypothèse',q:R`Que signifie « $X_n\to X$ en moyenne quadratique » ?`,a:R`$$\lim_{n\to\infty}E\big[(X_n-X)^2\big]=0$$`,w:R`Définition de la convergence dans $L^2$.`},
-{n:'(i) Variance positive',q:R`(i) Quelle inégalité de départ utilise le prof ?`,a:R`$$\operatorname{var}[X_n-X]\ge0\iff E\big[(X_n-X)^2\big]-\big(E[X_n-X]\big)^2\ge0\iff E\big[(X_n-X)^2\big]\ge\big(E[X_n]-E[X]\big)^2$$`,w:R`$\operatorname{var}[Y]=E[Y^2]-(E[Y])^2\ge0$ avec $Y=X_n-X$, et linéarité de l'espérance.`},
-{n:'(i) Conclure',q:R`(i) Conclus.`,a:R`$$0\le\big(E[X_n]-E[X]\big)^2\le E\big[(X_n-X)^2\big]\to0\quad\Longrightarrow\quad\lim_{n\to\infty}E[X_n]=E[X]$$`,w:R`Un carré n'est pas négatif : il est coincé entre $0$ et une quantité qui tend vers $0$.`},
-{n:'(ii) Identité',q:R`(ii) Comment écrire $X_n^2-X^2$ pour faire apparaître $(X_n-X)^2$ ?`,a:R`$$X_n^2-X^2=(X_n-X)^2-2X(X-X_n)$$ donc $$E[X_n^2]-E[X^2]=E\big[(X_n-X)^2\big]-2E\big[X(X-X_n)\big]$$`,w:R`Vérification : $(X_n-X)^2-2X(X-X_n)=X_n^2-2XX_n+X^2-2X^2+2XX_n=X_n^2-X^2$.`},
-{n:'(ii) Cauchy–Schwarz',q:R`(ii) Comment contrôler $E[X(X-X_n)]$ ?`,a:R`$$\big|E\big[X(X-X_n)\big]\big|\le\sqrt{E[X^2]}\,\sqrt{E\big[(X-X_n)^2\big]}\to0$$`,w:R`Inégalité de Cauchy–Schwarz ; $E[X^2]<\infty$ car $X\in L^2$, et le second facteur tend vers $0$ par hypothèse.`},
-{n:'(ii) Conclure',q:R`(ii) Conclus.`,a:R`Les deux termes tendent vers $0$, donc $$\lim_{n\to\infty}\big(E[X_n^2]-E[X^2]\big)=0\iff\lim_{n\to\infty}E[X_n^2]=E[X^2]$$`,w:R`Somme de deux suites qui tendent vers $0$.`},
-{n:'(iii)',q:R`(iii) Conclus pour la variance.`,a:R`$$\operatorname{var}[X_n]=E[X_n^2]-\big(E[X_n]\big)^2\ \longrightarrow\ E[X^2]-\big(E[X]\big)^2=\operatorname{var}[X]$$`,w:R`(ii) pour $E[X_n^2]$ ; (i) et la continuité de la fonction carré pour $\big(E[X_n]\big)^2$.`}],
-tr:[{f:R`Passer à la limite dans $\big(E[X_n]\big)^2$ sans justification.`,b:R`Le prof le précise : on passe la limite à l'intérieur du carré par continuité de la fonction carré, appliquée à la suite de nombres $(E[X_n])$, qui n'est pas une suite de variables aléatoires.`}]},
-
-{id:'l2',t:'Ex. 2 — Appartenance à L²_T',p:'10–11, 13–14',nt:'46–47',st:'Exercice corrigé',src:'Poly, exercice 2 (corrigé p. 13–14)',
-en:R`<p>Soit $\mathcal F_t$ la filtration naturelle du mouvement brownien $B(t)$.</p><p>Les intégrales suivantes sont-elles des intégrales d'Itô dans $L^2$ ?</p><p>(i) $\displaystyle\int_0^1e^{B(t)}\,dB(t)$ &nbsp;&nbsp; (ii) $\displaystyle\int_0^1B(t)\,dB(t)$ &nbsp;&nbsp; (iii) $\displaystyle\int_0^1e^{B(t)^2}\,dB(t)$</p>`,
-but:R`Pour chaque intégrande, vérifier les critères d'appartenance à $L^2_T$.`,
-cle:R`On teste l'intégrande $X$, pas l'intégrale : adapté, mesurable, et $E\int_0^TX_t^2\,dt<\infty$.`,
-s:[
-{n:'Critères',q:R`Quels sont les critères pour que $X\in L^2_T$ ?`,a:R`(a) $X_t$ est $\mathcal F_t$-adapté ;<br>(b) $X$ est mesurable (par exemple continu, càdlàg ou càglàd) ;<br>(c) $$E\Big[\int_0^TX_t^2\,dt\Big]<\infty.$$`,w:R`Définition de la classe des intégrandes $L^2_T$.`},
-{n:'(a) et (b)',q:R`Vérifie (a) et (b) pour les trois intégrandes.`,a:R`$e^{B_t}$, $B_t$ et $e^{B_t^2}$ sont des fonctions continues de $B_t$ : ils sont adaptés et continus en $t$. « Mesurabilité : triviale. » Tout se joue sur (c).`,w:R`Une fonction continue d'un processus adapté continu est adaptée et continue.`},
-{n:'(i)',q:R`Calcule le critère (c) pour $e^{B_t}$.`,a:R`$$E\int_0^1e^{2B_t}\,dt=\int_0^1E\big[e^{2B_t}\big]\,dt=\int_0^1e^{2t}\,dt=\frac{e^2-1}{2}<\infty$$ Oui.`,w:R`Fubini (intégrande positif) ; fonction génératrice $E[e^{\theta B_t}]=e^{\theta^2t/2}$ avec $\theta=2$.`},
-{n:'(ii)',q:R`Pour $B_t$ ?`,a:R`$$E\int_0^1B_t^2\,dt=\int_0^1t\,dt=\frac12<\infty$$ Oui.`,w:R`$E[B_t^2]=\operatorname{Var}(B_t)=t$.`},
-{n:'(iii)',q:R`Pour $e^{B_t^2}$ ? Écris l'espérance avec la densité de $B_t$.`,a:R`$$E\big[e^{2B_t^2}\big]=\int_{-\infty}^{+\infty}e^{2x^2}\,\frac{e^{-x^2/(2t)}}{\sqrt{2\pi t}}\,dx,\qquad\text{exposant }\Big(2-\frac{1}{2t}\Big)x^2$$ Finie seulement si $2-\frac1{2t}<0$, c'est-à-dire $t<\frac14$ (elle vaut alors $(1-4t)^{-1/2}$). Pour $t\ge\frac14$ elle est infinie, donc $E\int_0^1e^{2B_t^2}dt=+\infty$ : Non. L'intégrale peut exister comme limite en probabilité (espace $K^2_T$), mais pas en moyenne quadratique.`,w:R`Intégrale gaussienne : $\int e^{-\beta x^2}dx=\sqrt{\pi/\beta}$ si $\beta>0$, divergente sinon.`}],
-tr:[
-{f:R`Les notes manuscrites (p. 47) : « $\int_0^1e^{B_t^2}dB_t=\int_0^1E[e^{2B_t^2}]\,dt$ ».`,b:R`On n'égale pas l'intégrale à son critère : on calcule $E\int_0^1X_t^2\,dt$ pour l'intégrande $X_t=e^{B_t^2}$.`},
-{f:R`Conclure « continu et adapté, donc c'est une $L^2$-intégrale ».`,b:R`Insuffisant : (iii) est continu et adapté mais son énergie est infinie sur $[0,1]$. Le critère (c) est indispensable.`}]},
-
-{id:'bdb',t:'Ex. 3 — Intégrale de B_t dB_t',p:'11, 14',nt:'47 et 50',st:'Exercice corrigé',src:'Poly, exercice 3 (corrigé p. 14) ; méthode 2 : poly « Différentielle stochastique »',
-en:R`<p>En utilisant la définition de l'intégrale d'Itô, montrer que $$\int_0^TB(t)\,dB(t)=\frac{B(T)^2}{2}-\frac T2.$$</p><p><i>Bonus (autre poly) : retrouver ce résultat à l'aide de la formule d'Itô.</i></p>`,
-but:R`$$\int_0^TB(t)\,dB(t)=\frac{B(T)^2}{2}-\frac T2$$`,
-cle:R`Somme à gauche + identité algébrique $\Rightarrow$ somme télescopique. Ce qui reste est la variation quadratique, qui tend vers $T$.`,
-s:[
-{n:'Approximation',q:R`Quelle suite de processus simples approche $B$ ? Pourquoi converge-t-elle ?`,a:R`Subdivision uniforme $t_i=iT/n$ et valeurs à gauche : $$B^{(n)}(t)=\sum_{i=0}^{n-1}B(t_i)\,\mathbf 1_{[t_i,t_{i+1}[}(t),\qquad E\int_0^T\big(B^{(n)}-B\big)^2dt=\sum_i\int_{t_i}^{t_{i+1}}(t-t_i)\,dt=\frac{T^2}{2n}\to0.$$`,w:R`$E[(B_t-B_{t_i})^2]=t-t_i$ ; et $B\in L^2_T$ (démonstration précédente).`},
-{n:'La somme',q:R`Écris $I_T(B^{(n)})$.`,a:R`$$I_T(B^{(n)})=\sum_{i=0}^{n-1}B(t_i)\,\big(B(t_{i+1})-B(t_i)\big)$$`,w:R`Définition de l'intégrale d'un processus simple.`},
-{n:'Identité',q:R`Quelle identité algébrique utiliser, avec $x=B(t_i)$ et $y=B(t_{i+1})$ ?`,a:R`$$x(y-x)=\frac12\big(y^2-x^2\big)-\frac12(y-x)^2$$`,w:R`Vérification : $\frac12y^2-\frac12x^2-\frac12y^2+xy-\frac12x^2=xy-x^2$.`},
-{n:'Télescopage',q:R`Somme sur $i$. Que reste-t-il ?`,a:R`$$I_T(B^{(n)})=\frac12\sum_i\big(B(t_{i+1})^2-B(t_i)^2\big)-\frac12\sum_i(\Delta_iB)^2=\frac12B(T)^2-\frac12S_n,\qquad S_n=\sum_{i=0}^{n-1}(\Delta_iB)^2$$`,w:R`Somme télescopique, et $B(0)=0$.`},
-{n:'Variation quadratique',q:R`Vers quoi tend $S_n$, et en quel sens ?`,a:R`$$E[S_n]=\sum_i(t_{i+1}-t_i)=T,\qquad E\big[(S_n-T)^2\big]=\operatorname{Var}(S_n)=\sum_i2\,(t_{i+1}-t_i)^2=\frac{2T^2}{n}\to0$$`,w:R`Les $(\Delta_iB)^2$ sont indépendants et $\operatorname{Var}\big((\Delta_iB)^2\big)=3\Delta t_i^2-\Delta t_i^2=2\Delta t_i^2$ (moment d'ordre 4 d'une gaussienne).`},
-{n:'Conclusion',q:R`Conclus par la définition.`,a:R`$$E\Big[\Big(I_T(B^{(n)})-\tfrac12\big(B(T)^2-T\big)\Big)^2\Big]=\frac14E\big[(S_n-T)^2\big]=\frac{T^2}{2n}\to0$$ donc $$\int_0^TB(t)\,dB(t)=\frac{B(T)^2}{2}-\frac T2.$$`,w:R`L'intégrale est la limite (unique) dans $L^2$ des $I_T(B^{(n)})$.`},
-{n:'Méthode 2 : Itô',q:R`Retrouve le résultat avec la formule d'Itô (page 50).`,a:R`$f(x)=x^2$, $f'(x)=2x$, $f''(x)=2$ : $$d(B_t^2)=2B_t\,dB_t+\frac12\cdot2\,dt=2B_t\,dB_t+dt.$$ On intègre de $0$ à $T$ : $B_T^2=2\int_0^TB_t\,dB_t+T$, d'où le résultat.`,w:R`$df(B_t)=f'(B_t)\,dB_t+\frac12f''(B_t)\,dt$, et $B_0=0$.`}],
-tr:[{f:R`Oublier le $-\frac T2$ (calcul « comme en analyse classique »).`,b:R`Contrôle rapide : une intégrale d'Itô est centrée, or $E\big[B_T^2/2\big]=T/2\ne0$. Le $-\frac T2$ est la correction d'Itô.`}]},
-
-{id:'sin',t:'Ex. 4 — Martingale e^{t/2} sin(B_t)',p:'11, 14–15',nt:'47–48',st:'Exercice corrigé',src:'Poly, exercice 4 (corrigé p. 14–15)',
-en:R`<p>Soit $M$ le processus défini, pour tout $t\ge0$, par : $M(t)=\exp(t/2)\sin\big(B(t)\big)$. Montrer que $M$ est une martingale par rapport à la filtration naturelle de $B$.</p>`,
-but:R`$M$ est une martingale (vraie, pas seulement locale).`,
-cle:R`Formule d'Itô : le terme en $dt$ s'annule. Puis on vérifie que l'intégrande est dans $L^2_T$ pour avoir une vraie martingale.`,
-s:[
-{n:'Plan',q:R`Quelle stratégie ?`,a:R`Écrire $M_t=f(t,B_t)$ avec $f(t,x)=e^{t/2}\sin x$ et appliquer Itô : $$df(t,B_t)=\Big(f_t+\frac12f_{xx}\Big)dt+f_x\,dB_t.$$ Montrer que le terme en $dt$ est nul et que $f_x(t,B_t)\in L^2_T$.`,w:R`Une intégrale d'Itô d'un intégrande de $L^2_T$ est une martingale.`},
-{n:'Dérivées',q:R`Calcule $f_t$, $f_x$ et $f_{xx}$.`,a:R`$$f_t=\frac12e^{t/2}\sin x,\qquad f_x=e^{t/2}\cos x,\qquad f_{xx}=-e^{t/2}\sin x$$`,w:R`Dérivées partielles usuelles.`},
-{n:'Itô',q:R`Écris $dM_t$.`,a:R`$$dM_t=\Big(\frac12e^{t/2}\sin B_t-\frac12e^{t/2}\sin B_t\Big)dt+e^{t/2}\cos(B_t)\,dB_t=e^{t/2}\cos(B_t)\,dB_t$$`,w:R`$f_t+\frac12f_{xx}=0$ : le facteur $e^{t/2}$ compense exactement la correction d'Itô.`},
-{n:'Forme intégrale',q:R`Passe à la forme intégrale.`,a:R`$$M_t=M_0+\int_0^te^{s/2}\cos(B_s)\,dB_s=\int_0^te^{s/2}\cos(B_s)\,dB_s$$`,w:R`$M_0=e^0\sin(B_0)=\sin 0=0$.`},
-{n:'Critère L²',q:R`Vérifie que l'intégrande est dans $L^2_T$.`,a:R`Il est adapté et continu, et $$E\int_0^te^{s}\cos^2(B_s)\,ds\le\int_0^te^{s}\,ds=e^t-1<\infty.$$`,w:R`$\cos^2\le1$.`},
-{n:'Conclusion',q:R`Conclus.`,a:R`$M$ est l'intégrale d'Itô d'un intégrande de $L^2_T$ : c'est une martingale pour la filtration naturelle de $B$ (intégrable, adaptée, propriété conditionnelle).`,w:R`Propriété de martingale démontrée en discret (page 42), conservée par passage à la limite dans $L^2$.`}],
-tr:[
-{f:R`Les notes manuscrites : « $M_t=\int_0^te^{s/2}\cos^2(B_s)\,dB_s$ ? »`,b:R`Pas de carré dans l'intégrale : $M_t=\int_0^te^{s/2}\cos(B_s)\,dB_s$. Le carré n'apparaît que dans le critère $E\int(\cdot)^2ds$.`},
-{f:R`S'arrêter à « le terme en $dt$ est nul, donc martingale ».`,b:R`Ça ne donne qu'une martingale locale. Il faut le contrôle $L^2$ de l'intégrande pour conclure à une vraie martingale.`}]},
-{id:'ex5',t:'Ex. 5 — Mouvement brownien intégré',p:'11, 15',nt:'48',st:'Marqué EXAM dans les notes manuscrites',src:'Poly, exercice 5 (corrigé p. 15)',
-en:R`<p>Montrer que, pour tout $t\ge0$ fixé, le mouvement brownien intégré $X$, défini par $$X(t)=\int_0^tB(s)\,ds,$$ suit une loi normale d'espérance nulle et de variance $t^3/3$.</p>`,
-but:R`$$X(t)\sim\mathcal N\Big(0,\ \frac{t^3}{3}\Big)$$`,
-cle:R`Règle du produit sur $tB(t)$ : on transforme $\int B(s)\,ds$ en intégrale d'Itô d'une fonction déterministe, $\int_0^t(t-s)\,dB(s)$.`,
-s:[
-{n:'Idée',q:R`Comment transformer $\int_0^tB(s)\,ds$ en intégrale d'Itô ?`,a:R`Appliquer la règle stochastique du produit à $tB(t)$.`,w:R`Le produit fait apparaître à la fois $B(t)\,dt$ (ce qu'on veut) et $t\,dB(t)$ (une intégrale d'Itô).`},
-{n:'Règle du produit',q:R`Écris $d\big(tB(t)\big)$.`,a:R`$$d\big(tB(t)\big)=B(t)\,dt+t\,dB(t)$$`,w:R`$t$ est à variation finie : pas de terme de covariation entre $t$ et $B$.`},
-{n:'Intégrer',q:R`Passe à la forme intégrale et isole $\int_0^tB(s)\,ds$.`,a:R`$$\int_0^tB(s)\,ds=tB(t)-\int_0^ts\,dB(s)$$`,w:R`On intègre de $0$ à $t$, et $0\cdot B(0)=0$.`},
-{n:'Regrouper',q:R`Comment écrire le tout comme une seule intégrale d'Itô ?`,a:R`$$\int_0^tB(s)\,ds=\int_0^t(t-s)\,dB(s)$$`,w:R`$t$ est fixé : $tB(t)=\int_0^tt\,dB(s)$.`},
-{n:'Loi',q:R`Pourquoi est-ce une loi normale centrée ?`,a:R`La fonction intégrée $s\mapsto t-s$ est déterministe : l'intégrale d'Itô suit une loi normale. C'est une $L^2$-intégrale d'Itô ($\int_0^t(t-s)^2ds<\infty$), donc son espérance est nulle.`,w:R`Remarque 1 du poly (p. 7) : si $X$ est déterministe, $\int_0^tX(s)\,dB(s)\sim\mathcal N\big(0,\int_0^tX^2(s)\,ds\big)$.`},
-{n:'Variance',q:R`Calcule la variance.`,a:R`$$\operatorname{var}\Big[\int_0^t(t-s)\,dB(s)\Big]=\int_0^t(t-s)^2\,ds=\Big[-\frac{(t-s)^3}{3}\Big]_0^t=\frac{t^3}{3}$$`,w:R`Isométrie.`}],
-tr:[{f:R`Écrire $\operatorname{var}\Big[\int_0^tB(s)\,ds\Big]=\int_0^t\operatorname{var}[B(s)]\,ds=\frac{t^2}{2}$.`,b:R`Faux : la variance d'une somme n'est pas la somme des variances, car les $B(s)$ sont corrélés. On passe par $\int_0^t(t-s)\,dB(s)$ et l'isométrie.`}]},
-
-{id:'ex6',t:'Ex. 6 — Pont brownien',p:'11, 15–16',nt:'48',st:'Marqué EXAM dans les notes manuscrites',src:'Poly, exercice 6 (corrigé p. 15–16)',
-en:R`<p>Soit $X$ le processus régi par : $$\begin{cases}dX(t)=\dfrac{X(t)}{t-1}\,dt+dB(t), & 0\le t<1\\ X(0)=0\end{cases}$$</p><p>(i) Vérifier que $X(t)=(1-t)\displaystyle\int_0^t\frac{dB(s)}{1-s}$, $0\le t<1$.<br>(ii) Calculer l'espérance et la fonction de covariance de $X$.<br>(iii) En déduire que $\lim_{t\to1}X(t)=0$.</p>`,
-but:R`$E[X(t)]=0$, $\operatorname{cov}[X(s),X(t)]=s(1-t)$ pour $s\le t$, et $X(t)\to0$.`,
-cle:R`Écrire $X=(1-t)\,Y$ avec $Y$ intégrale d'Itô d'une fonction déterministe. Covariance : couper $\int_0^t$ en $\int_0^s+\int_s^t$, isométrie sur le premier morceau, conditionnement par $\mathcal F_s$ sur le second.`,
-s:[
-{n:'(i) Poser',q:R`(i) Comment écrire $X$ ?`,a:R`$$X(t)=(1-t)\,Y(t),\qquad Y(t)=\int_0^t\frac{dB(s)}{1-s},\qquad dY(t)=\frac{dB(t)}{1-t}$$`,w:R`On sépare la partie déterministe $(1-t)$ et l'intégrale d'Itô $Y$.`},
-{n:'(i) Règle du produit',q:R`(i) Applique la règle du produit à $(1-t)Y(t)$.`,a:R`$$dX(t)=(-dt)\int_0^t\frac{dB(s)}{1-s}+(1-t)\frac{dB(t)}{1-t}=-\frac{X(t)}{1-t}\,dt+dB(t)=\frac{X(t)}{t-1}\,dt+dB(t)$$ et $X(0)=0$.`,w:R`$d(1-t)=-dt$ est à variation finie : pas de terme croisé. Et $\int_0^t\frac{dB(s)}{1-s}=\frac{X(t)}{1-t}$.`},
-{n:'(ii) Espérance',q:R`(ii) Pourquoi $E[X(t)]=0$ ?`,a:R`$\displaystyle\int_0^t\frac{dB(s)}{1-s}$ est une intégrale d'Itô bien définie et $\displaystyle\int_0^t\frac{ds}{(1-s)^2}<\infty$ pour $t<1$, donc $E[X(t)]=0$.`,w:R`Intégrande déterministe de carré intégrable : $L^2$-intégrale d'Itô, donc centrée.`},
-{n:'(ii) Découper',q:R`(ii) Pour $s\le t$, comment commencer $E[X(s)X(t)]$ ?`,a:R`$$E[X(s)X(t)]=(1-s)(1-t)\,E\Big[\int_0^s\frac{dB(u)}{1-u}\Big(\int_0^s\frac{dB(v)}{1-v}+\int_s^t\frac{dB(v)}{1-v}\Big)\Big]$$`,w:R`On sort les constantes, puis on coupe $\int_0^t=\int_0^s+\int_s^t$ (Chasles).`},
-{n:'(ii) Premier morceau',q:R`(ii) Que vaut $E\Big[\Big(\int_0^s\frac{dB(u)}{1-u}\Big)^2\Big]$ ?`,a:R`$$E\Big[\Big(\int_0^s\frac{dB(u)}{1-u}\Big)^2\Big]=\int_0^s\frac{du}{(1-u)^2}$$`,w:R`Isométrie.`},
-{n:'(ii) Second morceau',q:R`(ii) Et le terme croisé avec $\int_s^t$ ?`,a:R`$$E\Big[\int_0^s\frac{dB(u)}{1-u}\,E\Big[\int_s^t\frac{dB(v)}{1-v}\,\Big|\,\mathcal F_s\Big]\Big]=E\Big[\int_0^s\frac{dB(u)}{1-u}\int_s^t\frac{E[dB(v)\mid\mathcal F_s]}{1-v}\Big]=0$$`,w:R`Tour, puis $\int_0^s$ est $\mathcal F_s$-mesurable et sort. $v$ varie entre $s$ et $t$ : par la propriété de Markov, $E[dB(v)\mid\mathcal F_s]=E[dB(v)]=0$.`},
-{n:'(ii) Covariance',q:R`(ii) Conclus.`,a:R`$$\int_0^s\frac{du}{(1-u)^2}=\Big[\frac1{1-u}\Big]_0^s=\frac{s}{1-s}\quad\Longrightarrow\quad\operatorname{cov}[X(s),X(t)]=(1-s)(1-t)\frac{s}{1-s}=s(1-t)$$`,w:R`$\frac1{1-s}-1=\frac{s}{1-s}$. Pour $s\le t$ : $\operatorname{cov}=\min(s,t)-st$.`},
-{n:'(iii) Limite',q:R`(iii) Déduis-en la limite en $1$.`,a:R`$$\lim_{t\to1}E[X(t)]=0,\qquad\lim_{t\to1}\operatorname{var}[X(t)]=\lim_{t\to1}\operatorname{cov}[X(t),X(t)]=\lim_{t\to1}t(1-t)=0$$ donc $\lim_{t\to1}X(t)=0$.`,w:R`$E[X(t)^2]=\operatorname{var}[X(t)]+(E[X(t)])^2\to0$ : la convergence obtenue est en moyenne quadratique.`}],
-tr:[{f:R`Prendre directement la limite $t\to1$ dans $(1-t)\int_0^t\frac{dB(s)}{1-s}$.`,b:R`Interdit, le poly le signale : $\lim_{t\to1}\int_0^t\frac{dB(s)}{1-s}$ n'est pas défini (sa variance $\frac{t}{1-t}$ explose). On passe par l'espérance et la variance.`},
-{f:R`Confondre $\frac{X(t)}{t-1}$ et $\frac{X(t)}{1-t}$.`,b:R`$\frac{X(t)}{t-1}=-\frac{X(t)}{1-t}$ : c'est ce signe moins qui ramène $X$ vers $0$. Vérifie-le à la fin de (i).`}]},
-
-{id:'ex7',t:'Ex. 7 — Brownien non martingale',p:'11–12, 16–17',nt:'48–49',st:'Marqué EXAM dans les notes manuscrites',src:'Poly, exercice 7 (corrigé p. 16–17)',
-en:R`<p>Soit $Z$ le processus défini par : $$Z(t)=B(t)-\int_0^t\frac{B(u)}{u}\,du.$$</p><p>Montrer que, bien que $Z$ soit un mouvement brownien, il n'est pas une martingale par rapport à la filtration naturelle de $B$.</p>`,
-but:R`$\operatorname{cov}[Z(s),Z(t)]=\min(s,t)$, mais $E[Z(t+s)\mid\mathcal F_t]\ne Z(t)$.`,
-cle:R`Brownien : processus gaussien centré de covariance $\min(s,t)$, calculée avec $E[B(u)B(v)]=\min(u,v)$. Non-martingale : sachant $\mathcal F_t$, le morceau $\int_t^{t+s}\frac{B(u)}{u}du$ devient $B(t)\ln\frac{t+s}{t}$, qui ne disparaît pas.`,
-s:[
-{n:'Plan',q:R`Que faut-il montrer, dans quel ordre ?`,a:R`(a) $Z$ est un mouvement brownien : processus gaussien, centré, de covariance $\min(s,t)$.<br>(b) $Z$ n'est pas une martingale pour $\mathcal F_t$ : calculer $E[Z(t+s)\mid\mathcal F_t]$.`,w:R`Un processus gaussien centré continu, nul en $0$, de covariance $\min(s,t)$ est un mouvement brownien.`},
-{n:'Gaussien centré',q:R`Pourquoi $Z$ est-il gaussien et centré ?`,a:R`$Z$ s'obtient linéairement à partir de la trajectoire de $B$ (limite de combinaisons linéaires des $B(u)$) : c'est un processus gaussien. Et $$E[Z(t)]=E[B(t)]-\int_0^t\frac{E[B(u)]}{u}\,du=0.$$`,w:R`Le poly : « il est facile de vérifier que $Z(t)$ est un processus gaussien tel que $E[Z(t)]=0$ ».`},
-{n:'Covariance : 4 termes',q:R`Pour $s\le t$, développe $E[Z(s)Z(t)]$.`,a:R`$$E[Z(s)Z(t)]=E[B(s)B(t)]-E\Big[B(s)\int_0^t\frac{B(v)}{v}dv\Big]-E\Big[B(t)\int_0^s\frac{B(u)}{u}du\Big]+E\Big[\int_0^s\frac{B(u)}{u}du\int_0^t\frac{B(v)}{v}dv\Big]$$ Le premier terme vaut $s$.`,w:R`Développement du produit ; on rentre l'espérance dans les intégrales (Fubini) et on utilise $E[B(u)B(v)]=\min(u,v)$.`},
-{n:'Termes 2 et 3',q:R`Calcule les deux termes du milieu.`,a:R`$$E\Big[B(s)\int_0^t\frac{B(v)}{v}dv\Big]=\int_0^s\frac{v}{v}dv+\int_s^t\frac{s}{v}dv=s+s\ln\frac ts$$ $$E\Big[B(t)\int_0^s\frac{B(u)}{u}du\Big]=\int_0^s\frac{u}{u}du=s$$`,w:R`$E[B(s)B(v)]=\min(s,v)$ : on coupe en $v<s$ et $v>s$. Pour le second, $u\le s\le t$ donc $\min(t,u)=u$.`},
-{n:'Terme 4',q:R`Calcule le dernier terme.`,a:R`$$\int_0^s\Big(\int_0^u\frac{v}{uv}dv+\int_u^t\frac{u}{uv}dv\Big)du=\int_0^s\Big(1+\ln\frac tu\Big)du=2s+s\ln\frac ts$$`,w:R`Même découpage en $v<u$ et $v>u$ ; puis $\int_0^s\ln u\,du=s\ln s-s$. Le poly dit : « fastidieux mais simple ».`},
-{n:'Brownien',q:R`Assemble les quatre termes.`,a:R`$$\operatorname{cov}[Z(s),Z(t)]=s-\Big(s+s\ln\frac ts\Big)-s+\Big(2s+s\ln\frac ts\Big)=s=\min(s,t)$$ Donc $Z$ est un mouvement brownien.`,w:R`Gaussien, centré, covariance $\min(s,t)$.`},
-{n:'Non-martingale : découper',q:R`Pour $s>0$, commence le calcul de $E[Z(t+s)\mid\mathcal F_t]$.`,a:R`$$E\Big[B(t+s)-\int_0^{t+s}\frac{B(u)}{u}du\,\Big|\,\mathcal F_t\Big]=B(t)-\int_0^t\frac{B(u)}{u}du-E\Big[\int_t^{t+s}\frac{B(u)}{u}du\,\Big|\,\mathcal F_t\Big]$$`,w:R`$B$ est une martingale : $E[B(t+s)\mid\mathcal F_t]=B(t)$. On coupe l'intégrale en $\int_0^t+\int_t^{t+s}$ ; le morceau $\int_0^t$ est $\mathcal F_t$-mesurable.`},
-{n:'Le morceau futur',q:R`Que vaut $E\Big[\int_t^{t+s}\frac{B(u)}{u}du\,\Big|\,\mathcal F_t\Big]$ ?`,a:R`$$\int_t^{t+s}\frac{E[B(u)\mid\mathcal F_t]}{u}du=\int_t^{t+s}\frac{B(t)}{u}du=B(t)\ln\frac{t+s}{t}$$`,w:R`Pour $u\ge t$, $E[B(u)\mid\mathcal F_t]=B(t)$ (martingale).`},
-{n:'Conclusion',q:R`Conclus.`,a:R`$$E[Z(t+s)\mid\mathcal F_t]=B(t)-\int_0^t\frac{B(u)}{u}du-B(t)\ln\frac{t+s}{t}\ \ne\ B(t)-\int_0^t\frac{B(u)}{u}du=Z(t)$$`,w:R`$\ln\frac{t+s}{t}>0$ et $B(t)\ne0$ avec probabilité 1 : $Z$ n'est pas une martingale pour la filtration naturelle de $B$.`}],
-tr:[{f:R`« $Z$ est un mouvement brownien, donc c'est une martingale. »`,b:R`Un brownien est une martingale pour sa propre filtration. La filtration de $B$ contient plus d'information : sachant $\mathcal F_t$, l'accroissement $Z(t+s)-Z(t)$ n'est plus centré.`}]}
+tr:[]}
 ];
 
 const NAMES={l2:R`Ex. 2 — Appartenance à $L^2_T$`,bdb:R`Ex. 3 — Intégrale de $B_t\,dB_t$`,sin:R`Ex. 4 — Martingale $e^{t/2}\sin(B_t)$`,iso1:R`Isométrie discrète — $E_1$`,iso2:R`Isométrie discrète — $E_2$`};
